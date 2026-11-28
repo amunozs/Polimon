@@ -98,3 +98,13 @@
 
 /* Distintivo de preproducción */
 .prebadge{position:fixed;top:6px;left:6px;z-index:999;background:#ff8a00;color:#1c1a24;font:800 11px/1 system-ui,sans-serif;letter-spacing:1px;padding:4px 7px;border-radius:6px;box-shadow:0 2px 0 #0006;pointer-events:none}
+
+/* Modo online: retar a un amigo */
+#btnReto{flex:none;padding-left:12px;padding-right:12px}
+body.retado #btnReto{display:none}
+.retob{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#f3c34d;color:#1c1a24;font-weight:700;font-size:14px}
+.olink{margin:4px 0 10px;padding:10px 12px;border:2px dashed var(--ink);border-radius:10px;background:#fff;font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;user-select:all}
+.olbtns{display:flex;gap:8px}.olbtns .btn{flex:1}
+.olst{margin:12px 0 4px;font-weight:700}
+.olnote{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.olwarn{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:30;max-width:92%;padding:8px 12px;border-radius:10px;background:#1c1a24;color:#ffd84d;font-weight:700;font-size:13px;box-shadow:0 4px 0 #0006}

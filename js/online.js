@@ -1,0 +1,251 @@
+'use strict';
+/* =====================================================================
+   MODO ONLINE: retar a un amigo con un enlace y combatir en directo.
+
+   Cómo funciona:
+   - Quien reta crea una sala con un código y comparte el enlace (?reto=CÓDIGO).
+   - Los dos móviles se encuentran a través del servicio público gratuito de PeerJS
+     y luego hablan directamente entre ellos (WebRTC). No hay servidor propio.
+   - Los dos móviles ejecutan exactamente el mismo combate: misma semilla de azar
+     y las mismas decisiones. Solo se envían las decisiones de cada jugador
+     (ataque o cambio, relevo tras un KO, carpeta de Gestión).
+   - El que reta es el lado 0 y el retado el lado 1; cada uno se ve abajo a sí mismo.
+
+   Para pruebas en un mismo navegador: añadir &local=1 al enlace (usa un canal local).
+   Para quitar el modo online basta con borrar este archivo, su <script> y el botón «Retar».
+   ===================================================================== */
+
+const ONLINE_V=1;
+const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const SALA='polimon-reto-';
+const URLP=new URLSearchParams(location.search);
+const PRUEBA_LOCAL=URLP.has('local');
+const RETO=(URLP.get('reto')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||null;
+// Versión publicada de este código (la pone la publicación en el ?v= de los scripts); en local, vacía
+const VERSION_WEB=(()=>{try{return new URL(document.querySelector('script[src*="combate.js"]').src).searchParams.get('v')||'';}catch(_){return '';}})();
+
+function codigoReto(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function enlaceReto(code){return location.origin+location.pathname+'?reto='+code+(PRUEBA_LOCAL?'&local=1':'');}
+function cargarPeerJS(){
+  if(window.Peer)return Promise.resolve();
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src=PEERJS_URL;s.onload=()=>res();s.onerror=()=>rej(new Error('carga'));document.head.appendChild(s);});
+}
+
+/* ---------- Canal entre los dos móviles ---------- */
+// ev: {msg(d), cerrado()}. Devuelve {send(d), cerrar()}.
+async function canalAnfitrion(code,ev){
+  if(PRUEBA_LOCAL){
+    const bc=new BroadcastChannel(SALA+code);bc.onmessage=e=>{if(e.data.para==='host')ev.msg(e.data.d);};
+    return {send:d=>bc.postMessage({para:'guest',d}),cerrar:()=>bc.close()};
+  }
+  await cargarPeerJS();
+  return new Promise((res,rej)=>{
+    const peer=new Peer(SALA+code,{debug:0});let conn=null,cerrado=false;
+    const c={send:d=>{if(conn&&conn.open)conn.send(d);},cerrar:()=>{cerrado=true;try{peer.destroy();}catch(_){}}};
+    peer.on('open',()=>res(c));
+    peer.on('connection',k=>{
+      if(conn&&conn.open){k.on('open',()=>k.close());return;}
+      conn=k;k.on('data',d=>ev.msg(d));k.on('close',()=>{if(!cerrado)ev.cerrado();});k.on('error',()=>{if(!cerrado)ev.cerrado();});
+    });
+    // si el móvil se va a WhatsApp y vuelve, la sala se recupera
+    peer.on('disconnected',()=>{if(!cerrado&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(_){}},800);});
+    peer.on('error',e=>{if(!conn)rej(e);});
+  });
+}
+async function canalInvitado(code,ev){
+  if(PRUEBA_LOCAL){
+    const bc=new BroadcastChannel(SALA+code);bc.onmessage=e=>{if(e.data.para==='guest')ev.msg(e.data.d);};
+    return {send:d=>bc.postMessage({para:'host',d}),cerrar:()=>bc.close()};
+  }
+  await cargarPeerJS();
+  return new Promise((res,rej)=>{
+    const peer=new Peer({debug:0});let cerrado=false,ok=false;
+    const t=setTimeout(()=>{if(!ok){try{peer.destroy();}catch(_){}rej(new Error('tiempo'));}},25000);
+    peer.on('open',()=>{
+      const k=peer.connect(SALA+code,{reliable:true});
+      k.on('open',()=>{ok=true;clearTimeout(t);res({send:d=>{if(k.open)k.send(d);},cerrar:()=>{cerrado=true;try{peer.destroy();}catch(_){}}});});
+      k.on('data',d=>ev.msg(d));
+      k.on('close',()=>{if(ok&&!cerrado)ev.cerrado();});k.on('error',()=>{if(ok&&!cerrado)ev.cerrado();});
+    });
+    peer.on('error',e=>{if(!ok){clearTimeout(t);try{peer.destroy();}catch(_){}rej(new Error(e&&e.type==='peer-unavailable'?'noexiste':'red'));}});
+  });
+}
+
+/* ---------- Sesión de combate: decisiones de cada lado ---------- */
+// Huella del estado del combate, para detectar si los dos móviles dejan de coincidir
+function huella(){
+  if(!B)return 0;
+  const t=JSON.stringify([B.act,B.field.w,B.teams.map(x=>x.map(m=>[m.hp,m.status,m.stages,m.moves.map(v=>v.pp)]))]);
+  let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h;
+}
+function sesionOnline(canal){
+  const cola=[];let espera=null;const cnt=[0,0];let avisado=false;
+  const desincro=info=>{console.error('Polimón online: los móviles no coinciden',info);if(avisado)return;avisado=true;evento('online/desincronizado');
+    const d=document.createElement('div');d.className='olwarn';d.textContent='⚠️ Los dos móviles no coinciden: el combate puede verse distinto en cada uno.';document.body.appendChild(d);setTimeout(()=>d.remove(),6000);};
+  const S={
+    canal,terminado:false,
+    recibir(d){
+      if(d.t==='d'){if(espera){const w=espera;espera=null;w(d);}else cola.push(d);}
+      else if(d.t==='adios')rivalFuera('Tu rival ha abandonado el debate.');
+    },
+    // decisión de este móvil: se toma aquí y se envía al rival
+    async decide(k,fn){
+      const i=++cnt[ME],h=huella();const v=await fn();
+      canal.send({t:'d',k,i,v,h});return v;
+    },
+    // decisión del rival: se espera a que llegue
+    async espera(k){
+      const i=++cnt[1-ME],h=huella();
+      let d=cola.shift();
+      if(!d){
+        $('#controls').className='controls';$('#controls').innerHTML='<p class="wait">⏳ Esperando a que tu rival elija…</p>';
+        d=await new Promise((res,rej)=>{espera=res;S.cancelar=()=>{espera=null;rej(ABORTERR);};});
+        S.cancelar=null;waitControls();
+      }
+      if(d.k!==k||d.i!==i)desincro({esperaba:[k,i],llega:[d.k,d.i]});
+      else if(d.h!==h)desincro({paso:[k,i],aqui:h,alli:d.h});
+      return d.v;
+    },
+    cancelar:null,
+    cerrar(){S.terminado=true;try{canal.cerrar();}catch(_){}},
+    abandonar(){try{canal.send({t:'adios'});}catch(_){}setTimeout(()=>S.cerrar(),300);}
+  };
+  return S;
+}
+function pararCombate(){ABORT=true;if(skipFn)skipFn();if(B)B.over=true;if(ONLINE&&ONLINE.cancelar)ONLINE.cancelar();}
+function rivalFuera(txt){
+  if(!ONLINE||ONLINE.terminado)return;
+  if(B&&B.over&&$('#end').classList.contains('on'))return;
+  pararCombate();ONLINE.cerrar();
+  evento('online/rival-fuera');
+  openSheet(`<h2>Fin del debate</h2><p style="margin:10px 0 14px">${esc(txt)}</p><button class="btn" type="button" id="olBack">Volver al menú</button>`);
+  alCerrarHoja=volverMenuOnline;
+  $('#olBack').onclick=()=>closeSheet();
+}
+function volverMenuOnline(){
+  if(ONLINE)ONLINE.cerrar();ONLINE=null;ME=0;azar=Math.random;
+  if(RETO)history.replaceState(null,'',location.pathname+(PRUEBA_LOCAL?'?local=1':''));
+  $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
+  modoReto(false);show('select');renderGrid();SND.music('title');
+}
+// Al terminar: el botón de revancha pasa a ser «Volver al menú»
+function finOnline(won){
+  evento(won?'online/victoria':'online/derrota');
+  ONLINE.terminado=true;
+  const a=$('#eAgain');a.textContent='Volver al menú';a.onclick=volverMenuOnline;
+  const n=$('#eNew');if(n)n.hidden=true;
+}
+
+/* ---------- Combate online ---------- */
+async function empezarOnline(teams,me,seed,canal,ses){
+  ABORT=false;if(skipFn)skipFn();
+  ME=me;azar=semilla(seed);ONLINE=ses;orientar();
+  lastTeam=teams[me].slice();
+  evento('online/partida');
+  B={teams:[teams[0].map(id=>makeMon(id,0)),teams[1].map(id=>makeMon(id,1))],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,
+     field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
+  closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
+  show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
+  const R=1-ME;
+  try{
+    await say('¡Empieza el debate online!',`Tu rival trae a ${B.teams[R].map(m=>m.name).join(', ')}.`);
+    SND.cry(active(R).p.id);if(active(R).p.legend)await legendIntro(R);await say(`El rival saca a ${active(R).name}.`,null,{bub:{s:R,m:active(R),line:active(R).p.entry}});
+    SND.cry(active(ME).p.id);if(active(ME).p.legend)await legendIntro(ME);updateMusic();await say(`¡Adelante, ${active(ME).name}!`,null,{bub:{s:ME,m:active(ME),line:active(ME).p.entry}});
+    await onEntry(1);await onEntry(0);await checkRivalry();
+    const myB=B;
+    while(B===myB&&!B.over){
+      const mia=await ONLINE.decide('act',()=>getPlayerAction());if(B!==myB)return;
+      $('#msgText').textContent='Esperando a tu rival…';$('#msgSub').hidden=true;
+      const suya=await ONLINE.espera('act');if(B!==myB)return;
+      const acts=[];acts[ME]=mia;acts[R]=suya;
+      await runTurn(acts);
+    }
+  }catch(e){if(e!==ABORTERR)console.error(e);}
+}
+
+/* ---------- Quien reta ---------- */
+async function crearReto(){
+  if(picked.length!==3)return;
+  const equipo=picked.slice();let code=codigoReto();let canal=null,ses=null,empezado=false;
+  const link=()=>enlaceReto(code);
+  openSheet(`<h2>👥 Retar a un amigo</h2>
+    <p style="margin:8px 0 10px">Mándale este enlace. Cuando lo abra y elija a sus 3 políticos, empezáis el debate.</p>
+    <div class="olink" id="olLink">Preparando la sala…</div>
+    <div class="olbtns"><button class="btn" type="button" id="olShare" disabled>📤 Compartir enlace</button><button class="btn ghost" type="button" id="olCopy" disabled>📋 Copiar</button></div>
+    <p class="olst" id="olSt">Preparando la sala…</p>
+    <p class="olnote">No cierres esta página mientras esperas. Los dos tenéis que estar conectados a la vez.</p>`);
+  alCerrarHoja=()=>{if(!empezado&&canal)canal.cerrar();};
+  const st=t=>{const e=$('#olSt');if(e)e.textContent=t;};
+  const ev={
+    msg(d){
+      if(d.t==='hola'&&!empezado){
+        if(d.v!==ONLINE_V||(d.w&&VERSION_WEB&&d.w!==VERSION_WEB)){canal.send({t:'version'});st('Tu amigo tiene otra versión del juego. Que recargue la página y vuelva a abrir el enlace.');return;}
+        if(!Array.isArray(d.equipo)||d.equipo.length!==3||!d.equipo.every(id=>POLBY[id])){st('El equipo de tu amigo no es válido.');return;}
+        empezado=true;alCerrarHoja=null;
+        const seed=(Math.random()*4294967296)>>>0,teams=[equipo,d.equipo];
+        canal.send({t:'empieza',seed,teams});
+        empezarOnline(teams,0,seed,canal,ses);
+      }else if(ses)ses.recibir(d);
+    },
+    cerrado(){if(empezado)rivalFuera('Se ha perdido la conexión con tu rival.');else st('⏳ Esperando a que tu amigo abra el enlace…');}
+  };
+  for(let intento=0;intento<3&&!canal;intento++){
+    try{canal=await canalAnfitrion(code,ev);}catch(e){if(e&&e.type==='unavailable-id'){code=codigoReto();continue;}break;}
+  }
+  if(!$('#sheet').classList.contains('on')){if(canal)canal.cerrar();return;}
+  if(!canal){st('No se ha podido crear la sala. Comprueba tu conexión e inténtalo de nuevo.');$('#olLink').textContent='—';return;}
+  ses=sesionOnline(canal);
+  evento('online/reto-creado');
+  $('#olLink').textContent=link();
+  $('#olShare').disabled=false;$('#olCopy').disabled=false;
+  st('⏳ Esperando a que tu amigo abra el enlace…');
+  const txt=`¡Te reto a un debate en Polimón! Elige a tus 3 políticos y nos vemos en el plató:`;
+  $('#olShare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Polimón',text:txt,url:link()});return;}}catch(_){return;}copiar();};
+  const copiar=async()=>{try{await navigator.clipboard.writeText(link());$('#olCopy').textContent='✔ Copiado';}catch(_){const r=document.createRange();r.selectNodeContents($('#olLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#olCopy').textContent='Cópialo';}};
+  $('#olCopy').onclick=copiar;
+}
+
+/* ---------- Quien recibe el reto ---------- */
+function modoReto(on){
+  document.body.classList.toggle('retado',on);
+  $('#btnGo').textContent=on?'¡Aceptar reto!':'¡Al debate!';
+  if(!on&&typeof irAlDebate==='function')$('#btnGo').onclick=irAlDebate;
+  const t=$('#retoBanner');if(t)t.hidden=!on;
+}
+async function aceptarReto(){
+  if(picked.length!==3||!RETO)return;
+  const equipo=picked.slice();let canal=null,ses=null,empezado=false;
+  openSheet(`<h2>🥊 Aceptar el reto</h2><p class="olst" id="olSt" style="margin-top:12px">Conectando con tu amigo…</p>`);
+  const st=t=>{const e=$('#olSt');if(e)e.textContent=t;};
+  alCerrarHoja=()=>{if(!empezado&&canal)canal.cerrar();};
+  const ev={
+    msg(d){
+      if(d.t==='empieza'&&!empezado){empezado=true;alCerrarHoja=null;empezarOnline(d.teams,1,d.seed>>>0,canal,ses);}
+      else if(d.t==='version')st('Tenéis versiones distintas del juego. Recargad la página los dos y volved a probar.');
+      else if(ses)ses.recibir(d);
+    },
+    cerrado(){if(empezado)rivalFuera('Se ha perdido la conexión con tu rival.');else st('Se ha cortado la conexión antes de empezar. Pide a tu amigo que cree otro reto.');}
+  };
+  try{canal=await canalInvitado(RETO,ev);}
+  catch(e){
+    const m=e&&e.message;
+    st(m==='noexiste'?'Este reto ya no está disponible: puede que tu amigo haya cerrado la página. Pídele que cree otro.':m==='carga'?'No se ha podido cargar la conexión. Comprueba tu internet.':'No se ha podido conectar con tu amigo. Probad otra vez o con otra red (por ejemplo, datos móviles).');
+    $('#pane').insertAdjacentHTML('beforeend','<button class="btn ghost" type="button" id="olSolo" style="margin-top:10px">Jugar contra la máquina</button>');
+    $('#olSolo').onclick=()=>{closeSheet();volverMenuOnline();};
+    return;
+  }
+  if(!$('#sheet').classList.contains('on')){canal.cerrar();return;}
+  ses=sesionOnline(canal);
+  st('¡Conectado! Esperando a que empiece el debate…');
+  canal.send({t:'hola',v:ONLINE_V,w:VERSION_WEB,equipo});
+}
+
+/* ---------- Arranque ---------- */
+const irAlDebate=$('#btnGo').onclick;
+$('#btnReto').onclick=()=>{SND.init();crearReto();};
+if(RETO){
+  modoReto(true);
+  $('#btnGo').onclick=()=>{if(picked.length===3)aceptarReto();};
+  show('select');renderGrid();
+  evento('online/enlace-abierto');
+}

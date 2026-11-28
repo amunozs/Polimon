@@ -31,7 +31,7 @@ $('#msg').addEventListener('click',()=>{if(skipFn)skipFn();});
 $('#btnSpeed').onclick=()=>{MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 
-$('#btnQuit').onclick=()=>{ABORT=true;if(skipFn)skipFn();if(B)B.over=true;closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());show('select');SND.music('title');};
+$('#btnQuit').onclick=()=>{if(ONLINE){const o=ONLINE;if(o.cancelar)o.cancelar();o.abandonar();ONLINE=null;ME=0;azar=Math.random;}ABORT=true;if(skipFn)skipFn();if(B)B.over=true;closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());show('select');SND.music('title');};
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.music(null);else if($('#scr-battle').classList.contains('on')&&B&&!B.over)SND.music('battle');else if($('#scr-select').classList.contains('on'))SND.music('title');});
 renderGrid();renderTitle();syncSoundBtns();

@@ -70,6 +70,16 @@ Los ficheros se cargan en ese orden desde `index.html`. Todos comparten las mism
 
 **Cambiar la dificultad:** `config.js` → `rival`. Con `'facil'` la máquina ataca al azar (descarta los ataques que no afectan y curarse con la vida llena), nunca cambia de polímon por gusto y, si le eliminan uno, saca otro al azar. Con `'listo'` vuelve el rival que calcula daños y cambia cuando le conviene.
 
+## Modo online (retar a un amigo)
+
+Botón **👥 Retar** en la elección de equipo: crea una sala y da un enlace (`?reto=CÓDIGO`). Quien lo abre elige equipo, pulsa «¡Aceptar reto!» y entráis los dos al combate.
+
+- Sin servidor propio: los móviles se encuentran con el servicio público gratuito de PeerJS y luego hablan directamente (WebRTC).
+- Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
+- Código: `js/online.js`. Para probarlo en un solo navegador: `?local=1`.
+- Pruebas: `python3 pruebas/online.py [combates]` (canal local) o con `--real` (PeerJS por internet). En GitHub se lanzan solas con cada cambio en `pre` (pestaña Actions, «Prueba online»).
+- Para quitarlo: borrar `js/online.js`, su `<script>` y el botón `btnReto` de `index.html`.
+
 ## Entornos
 
 | Rama   | Dirección                                   | Uso |

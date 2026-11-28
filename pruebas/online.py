@@ -1,0 +1,110 @@
+# Prueba del modo online: abre dos «móviles» (dos pestañas), uno reta y el otro acepta,
+# y juegan solos combates completos pulsando botones al azar. Comprueba que:
+#   - los dos terminan con el mismo resultado (vida de cada personaje y ganador),
+#   - no aparece el aviso de que los móviles no coinciden,
+#   - no hay errores de JavaScript,
+#   - si uno abandona, al otro le llega el aviso.
+#
+# Uso:
+#   python3 pruebas/online.py [combates]            → canal local del navegador (sin internet)
+#   python3 pruebas/online.py [combates] --real     → conexión real con PeerJS (necesita internet)
+#   --chrome RUTA  usa ese Chrome en vez del de Playwright
+# Sale con código 1 si algo falla.
+import asyncio, sys, pathlib, threading, functools, http.server, socketserver, random
+from playwright.async_api import async_playwright
+
+RAIZ=pathlib.Path(__file__).resolve().parent.parent
+args=[a for a in sys.argv[1:]]
+REAL='--real' in args
+CHROME=args[args.index('--chrome')+1] if '--chrome' in args else None
+nums=[a for a in args if a.isdigit()]
+N=int(nums[0]) if nums else 5
+LOCAL='' if REAL else '&local=1'
+T_CONEXION=60000 if REAL else 15000
+
+# Servidor web local (el canal del navegador y PeerJS necesitan http, no file://)
+class Silencio(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+def servir():
+    h=functools.partial(Silencio,directory=str(RAIZ))
+    s=socketserver.ThreadingTCPServer(('127.0.0.1',0),h);s.daemon_threads=True
+    threading.Thread(target=s.serve_forever,daemon=True).start()
+    return s,f'http://127.0.0.1:{s.server_address[1]}/'
+
+# Jugador automático: pulsa al azar ataques, relevos y carpetas de Gestión
+AUTO="""(()=>{window.__res=undefined;
+  const of=finish;finish=function(w){window.__res=w;window.__hp=JSON.stringify(B.teams.map(t=>t.map(m=>m.hp)));return of.apply(this,arguments);};
+  setInterval(()=>{const b=[...document.querySelectorAll('#controls .move:not([disabled]), #controls .swi:not([disabled]), #controls .gbtn')];if(b.length)b[Math.floor(Math.random()*b.length)].click();},60);})()"""
+EQUIPO_A="picked=shuffle(POL.filter(p=>!p.legend).map(p=>p.id)).slice(0,3);if(Math.random()<.3)picked[0]='felipe';if(!picked.includes('feijoo'))picked[1]='feijoo';renderGrid();"
+EQUIPO_B="picked=shuffle(POL.filter(p=>!p.legend&&p.id!=='feijoo').map(p=>p.id)).slice(0,3);if(!picked.includes('puigdemont'))picked[2]='puigdemont';renderGrid();"
+
+def escucha(pg,nombre,errs):
+    ign=('favicon','Failed to load resource')
+    pg.on('pageerror',lambda e:errs.append(f'{nombre}: {e}'))
+    pg.on('console',lambda m:errs.append(f'{nombre}: {m.text}') if m.type=='error' and not any(i in m.text for i in ign) else None)
+
+async def conectar(ctx,url,errs,rapido=True,auto=True):
+    A=await ctx.new_page();Bp=await ctx.new_page()
+    escucha(A,'reta',errs);escucha(Bp,'retado',errs)
+    await A.goto(url+'?x=1'+LOCAL)
+    if rapido:await A.evaluate('SPEED=0')
+    if auto:await A.evaluate(AUTO)
+    await A.evaluate(EQUIPO_A+"show('select');crearReto();")
+    await A.wait_for_function("document.querySelector('#olLink')&&document.querySelector('#olLink').textContent.includes('reto=')",timeout=T_CONEXION)
+    enlace=await A.evaluate("document.querySelector('#olLink').textContent")
+    await Bp.goto(enlace)
+    if rapido:await Bp.evaluate('SPEED=0')
+    if auto:await Bp.evaluate(AUTO)
+    await Bp.evaluate(EQUIPO_B+"document.querySelector('#btnGo').click();")
+    await A.wait_for_function("document.querySelector('#scr-battle').classList.contains('on')",timeout=T_CONEXION)
+    await Bp.wait_for_function("document.querySelector('#scr-battle').classList.contains('on')",timeout=T_CONEXION)
+    return A,Bp
+
+async def combate(ctx,url,k):
+    errs=[]
+    try:
+        A,Bp=await conectar(ctx,url,errs)
+    except Exception as e:
+        print(f'combate {k}: NO CONECTA ({e.__class__.__name__})',errs[:3],flush=True);return False
+    ok=True
+    try:
+        await A.wait_for_function('window.__res!==undefined',timeout=300000)
+        await Bp.wait_for_function('window.__res!==undefined',timeout=60000)
+    except Exception:
+        ok=False;print(f'combate {k}: NO TERMINA','|',await A.evaluate("document.querySelector('#msgText').textContent"),'|',await Bp.evaluate("document.querySelector('#msgText').textContent"))
+    ra=await A.evaluate('[window.__res,window.__hp]');rb=await Bp.evaluate('[window.__res,window.__hp]')
+    aviso=await A.evaluate("!!document.querySelector('.olwarn')") or await Bp.evaluate("!!document.querySelector('.olwarn')")
+    if ok:ok=ra[0] is not None and rb[0] is not None and ra[0]!=rb[0] and ra[1]==rb[1] and not aviso and not errs
+    print(f"combate {k}: {'OK' if ok else 'FALLA'} · gana {'quien reta' if ra[0] else 'el retado'} · vida {ra[1]}"+('' if ok else f' · otro móvil {rb} · aviso {aviso} · errores {errs[:3]}'),flush=True)
+    await A.close();await Bp.close()
+    return ok
+
+async def abandono(ctx,url):
+    errs=[]
+    try:A,Bp=await conectar(ctx,url,errs,auto=False)
+    except Exception as e:
+        print('abandono: NO CONECTA',e.__class__.__name__);return False
+    await A.wait_for_selector('#controls .move',timeout=60000)
+    await A.click('#btnQuit')
+    try:
+        await Bp.wait_for_function("document.querySelector('#sheet').classList.contains('on')&&document.querySelector('#pane').innerText.includes('abandonado')",timeout=20000)
+        ok=not errs
+    except Exception:ok=False
+    print(f"abandono: {'OK' if ok else 'FALLA'}"+('' if ok else f' · errores {errs[:3]}'),flush=True)
+    await A.close();await Bp.close()
+    return ok
+
+async def main():
+    srv,url=servir()
+    print(f"Modo online · {'PeerJS real' if REAL else 'canal local'} · {N} combates",flush=True)
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path=CHROME,args=['--disable-features=WebRtcHideLocalIpsWithMdns'])
+        ctx=await b.new_context(viewport={'width':390,'height':760})
+        res=[await combate(ctx,url,k) for k in range(N)]
+        res.append(await abandono(ctx,url))
+        await b.close()
+    srv.shutdown()
+    bien=sum(res);print(f'Resultado: {bien}/{len(res)} pruebas bien')
+    sys.exit(0 if bien==len(res) else 1)
+
+asyncio.run(main())

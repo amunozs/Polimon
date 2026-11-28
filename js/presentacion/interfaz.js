@@ -20,11 +20,11 @@ function waitTap(){$('#msg').classList.add('ready');return new Promise(r=>{skipF
 function bubble(s,m,line){
   if(SPEED===0||!line)return null;
   const f=$('#field'),fr=f.getBoundingClientRect(),r=$('#sp'+s).getBoundingClientRect();
-  const b=document.createElement('div');b.className='bub b'+s;
+  const b=document.createElement('div');b.className='bub b'+(s===ME?0:1);
   b.innerHTML=`<small style="--nc:${TYPES[m.p.types[0]].c}">${esc(m.name)}</small>${esc(line.replace(/^«|»$/g,''))}`;
   f.appendChild(b);
   const h=b.offsetHeight,fh=f.clientHeight;
-  if(s===0){b.style.left=Math.max(6,r.left-fr.left+r.width*.45-24)+'px';b.style.top=Math.max(4,r.top-fr.top+6-h-18)+'px';}
+  if(s===ME){b.style.left=Math.max(6,r.left-fr.left+r.width*.45-24)+'px';b.style.top=Math.max(4,r.top-fr.top+6-h-18)+'px';}
   else{b.style.right=Math.max(6,fr.right-r.right+r.width*.45-24)+'px';b.style.top=Math.min(fh-h-4,r.bottom-fr.top-6+18)+'px';}
   const R=e=>({l:e.offsetLeft,t:e.offsetTop,r:e.offsetLeft+e.offsetWidth,b:e.offsetTop+e.offsetHeight}),nb=R(b);document.querySelectorAll('.bub:not(.out)').forEach(o=>{if(o===b)return;const q=R(o);if(q.l<nb.r&&nb.l<q.r&&q.t<nb.b&&nb.t<q.b)unbubble(o);});
   if(!RM)$('#sp'+s).animate([{transform:'none'},{transform:'translateY(-10px) scale(1.06)',offset:.4},{transform:'none'}],{duration:380});
@@ -58,7 +58,7 @@ function plateHTML(s){
   return `<div class="top"><span class="nm">${m.p.legend?`<span class="lgt">${m.pana?'FORMA 82':'LEGENDARIO'}</span>`:''}${esc(dispName(m))}</span><span class="lv">Nv${LV}</span></div>
   <div class="mid"><span class="chips">${m.types.map(t=>`<span class="chip" style="--tc:${TYPES[t].c}">${TYPES[t].e}</span>`).join('')}${st?`<span class="st" style="background:${st[1]}">${st[0]}</span>`:''}${extra}</span><span class="pips">${pips}</span></div>
   <div class="hp${hpCls(m)}"><i style="width:${(m.hp/m.max*100).toFixed(1)}%"></i></div>
-  ${s===0?`<div class="hpnum">${m.hp}/${m.max}</div>`:`<div class="hpnum">${Math.ceil(m.hp/m.max*100)}%</div>`}`;
+  ${s===ME?`<div class="hpnum">${m.hp}/${m.max}</div>`:`<div class="hpnum">${Math.ceil(m.hp/m.max*100)}%</div>`}`;
 }
 function renderField(){
   const w=B.field.w;$('#wx').className=w||'';
@@ -76,17 +76,23 @@ function renderField(){
     if(isAway(m)&&!el.classList.contains('gone')&&!B.animating)el.classList.add('gone');
     if(!isAway(m))el.classList.remove('gone');
   }
-  const dz=!!(active(0).vol.confuse&&active(0).hp>0);
+  const dz=!!(active(ME).vol.confuse&&active(ME).hp>0);
   $('#field').classList.toggle('dizzy',dz&&!RM);
 }
 function renderPlates(){if(!B)return;for(const s of [0,1]){const m=active(s),pl=$('#plate'+s);pl.innerHTML=plateHTML(s);pl.classList.toggle('legend',!!m.p.legend);pl.classList.toggle('f82',!!m.pana);}renderField();drunkVisuals();}
+// Pone los identificadores del plató según quién juega en este móvil: el lado ME siempre se dibuja abajo.
+function orientar(){
+  const abajo=document.querySelector('#field .row:not(.foe-row)'),arriba=document.querySelector('#field .foe-row');
+  abajo.querySelector('.sprite').id='sp'+ME;abajo.querySelector('.deco').id='deco'+ME;abajo.querySelector('.plate').id='plate'+ME;
+  arriba.querySelector('.sprite').id='sp'+(1-ME);arriba.querySelector('.deco').id='deco'+(1-ME);arriba.querySelector('.plate').id='plate'+(1-ME);
+}
 function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet">🏡</span><span class="vase">🏺</span><span class="shades">🕶️</span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';}
 function flash(s){const el=$('#sp'+s);el.classList.remove('hit','in');void el.offsetWidth;el.classList.add('hit');}
 function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82');el.classList.add('out');}
 
 function waitControls(){$('#controls').className='controls';$('#controls').innerHTML='<p class="wait">Toca el cuadro de texto para avanzar.</p>';}
 function getPlayerAction(){
-  const m=active(0);
+  const m=active(ME);
   if(isAway(m))return Promise.resolve({type:'move',away:true});
   if(m.vol.vase>0)return Promise.resolve({type:'move',vase:true});
   if(m.vol.charging)return Promise.resolve({type:'move',forced:true});
@@ -94,7 +100,7 @@ function getPlayerAction(){
 }
 function choose(a){SND.sfx('blip');const r=B.resolve;B.resolve=null;waitControls();if(r)r(a);}
 function showMoves(){
-  const m=active(0),foe=active(1);
+  const m=active(ME),foe=active(1-ME);
   const dk=!!m.vol.drunk,dz=!!m.vol.confuse||dk;
   $('#msgText').textContent=`¿Qué argumento usa ${dispName(m)}?`;$('#msgSub').hidden=true;$('#msg').classList.remove('ready','tweet','tilt');
   const any=m.moves.some(x=>x.pp>0);
@@ -105,8 +111,8 @@ function showMoves(){
       ${et?`<span class="ef${e<1?' bad':''}">${et}</span>`:''}<b>${esc(dk?slur(mv.name,true):mv.name)}</b>
       <small>${shown.cut?'✂️ Recortado':`${TYPES[mv.type].e} ${pw} · PP ${shown.pp}/${mv.pp}`}</small></button>`;}).join('')
     :`<button class="move" type="button" data-struggle="1" style="--tc:#c3bcb1;grid-column:1/-1"><b>Pataleta</b><small>Sin PP: patalea y se hace daño</small></button>`;
-  const trapped=B.sides[0].obras>0;
-  const canSwitch=!trapped&&B.teams[0].some((x,i)=>i!==B.act[0]&&x.hp>0);
+  const trapped=B.sides[ME].obras>0;
+  const canSwitch=!trapped&&B.teams[ME].some((x,i)=>i!==B.act[ME]&&x.hp>0);
   $('#controls').className='controls'+(dk&&!RM?' drunkc p'+dkPhase(m):dz&&!RM?' dizzy':'');
   $('#controls').innerHTML=`${dk?`<div class="dzhint drunkh">${DKCHIP[dkPhase(m)]}: los botones bailan y a saber qué hace.</div>`:dz?'<div class="dzhint">💫 Estás liado: los botones no dicen la verdad.</div>':''}<div class="moves">${btns}</div>
     <div class="cbar"><button class="btn ghost" type="button" id="cSw" ${canSwitch?'':'disabled'}>${trapped?'🚧 Calle cortada':'🔁 Cambiar'}</button><button class="btn ghost" type="button" id="cInfo">ⓘ Ficha</button></div>`;
@@ -116,13 +122,13 @@ function showMoves(){
 }
 function askSwitch(forced){
   return new Promise(res=>{
-    const list=B.teams[0].map((m,i)=>{const dis=m.hp<=0||i===B.act[0];
+    const list=B.teams[ME].map((m,i)=>{const dis=m.hp<=0||i===B.act[ME];
       return `<button class="swi" type="button" data-i="${i}" ${dis?'disabled':''}>
         ${avs(m.p)}
-        <div class="grow"><b>${esc(m.name)}</b> <span style="font-size:12px;color:#6c6577">${m.fled?'🚗 Huido a Waterloo':`${m.hp}/${m.max} PS`}${i===B.act[0]&&m.hp>0?' · en combate':''}${m.status?' · '+STLBL[m.status][0].toLowerCase():''}</span>
+        <div class="grow"><b>${esc(m.name)}</b> <span style="font-size:12px;color:#6c6577">${m.fled?'🚗 Huido a Waterloo':`${m.hp}/${m.max} PS`}${i===B.act[ME]&&m.hp>0?' · en combate':''}${m.status?' · '+STLBL[m.status][0].toLowerCase():''}</span>
         <div class="hp${hpCls(m)}"><i style="width:${(m.hp/m.max*100).toFixed(1)}%"></i></div></div></button>`;}).join('');
     $('#controls').className='controls';
-    $('#controls').innerHTML=`<div class="swl"><h3>${forced?'¿A quién sacas ahora?':'¿A quién sacas?'}</h3>${B.sides[0].caganer?'<div class="dzhint">💩 Ojo: hay un caganer. Quien entre perderá algo de vida.</div>':''}${list}${forced?'':'<button class="btn ghost" type="button" id="swBack">Volver</button>'}</div>`;
+    $('#controls').innerHTML=`<div class="swl"><h3>${forced?'¿A quién sacas ahora?':'¿A quién sacas?'}</h3>${B.sides[ME].caganer?'<div class="dzhint">💩 Ojo: hay un caganer. Quien entre perderá algo de vida.</div>':''}${list}${forced?'':'<button class="btn ghost" type="button" id="swBack">Volver</button>'}</div>`;
     if(forced){$('#msgText').textContent='Elige a quién sacas al debate.';$('#msgSub').hidden=true;$('#msg').classList.remove('ready','tweet');}
     $('#controls').querySelectorAll('.swi').forEach(b=>b.onclick=()=>{waitControls();res(+b.dataset.i);});
     if(!forced)$('#swBack').onclick=()=>res(null);

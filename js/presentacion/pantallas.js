@@ -21,7 +21,7 @@ function renderGrid(){
       <button class="fx" type="button" data-ficha="${p.id}">Ver ficha</button>
     </div>`;}).join('');
   $('#slots').innerHTML=[0,1,2].map(i=>{const p=POLBY[picked[i]];return p?`<div class="slot full" style="--c1:${c1(p)}"><img src="${IMG(p.id)}" alt="${esc(p.name)}"></div>`:'<div class="slot"></div>';}).join('');
-  $('#btnGo').disabled=picked.length!==3;
+  $('#btnGo').disabled=picked.length!==3;const br=$('#btnReto');if(br)br.disabled=picked.length!==3;
 }
 function togglePick(id){
   const p=POLBY[id];
@@ -36,8 +36,9 @@ function renderTitle(){
   $('#parade').innerHTML=one+one;
   $('#ttNew').innerHTML=UNL.felipe?'⭐ Tienes desbloqueado a <b>Felipe GALzález</b>, legendario. Llévalo al debate.':'🆕 Hay un político <b>LEGENDARIO</b> escondido. Gana un combate para desbloquearlo.';
 }
-function openSheet(html){$('#pane').innerHTML=`<button class="x" type="button" id="sheetX">Cerrar</button>`+html;$('#sheet').classList.add('on');$('#sheetX').onclick=closeSheet;$('#sheetX').focus();}
-function closeSheet(){$('#sheet').classList.remove('on');}
+function openSheet(html){alCerrarHoja=null;$('#pane').innerHTML=`<button class="x" type="button" id="sheetX">Cerrar</button>`+html;$('#sheet').classList.add('on');$('#sheetX').onclick=closeSheet;$('#sheetX').focus();}
+let alCerrarHoja=null; // qué hacer cuando se cierra la hoja (lo usa el modo online)
+function closeSheet(){$('#sheet').classList.remove('on');if(alCerrarHoja){const f=alCerrarHoja;alCerrarHoja=null;f();}}
 function moveMeta(m,pp){
   if(m.cat==='X')return `Estado · PP ${pp}${m.prio?' · Prioridad +'+m.prio:''}`;
   const pw=m.eruption?'≤'+m.power:m.multi?`${m.power} ×${m.multi===2?'3-6':'2-5'}`:m.power;
@@ -67,6 +68,7 @@ function openTypeChart(){
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));if(id==='title')renderTitle();}
 async function startBattle(ids){
   ABORT=false;if(skipFn)skipFn();
+  if(ONLINE)ONLINE.cerrar();ME=0;ONLINE=null;azar=Math.random;orientar();
   lastTeam=ids.slice();
   evento('partida-empezada');ids.forEach(id=>evento('personaje/'+id));
   const foeIds=shuffle(POL.filter(p=>!p.legend).map(p=>p.id).filter(id=>!ids.includes(id))).slice(0,3);
@@ -97,7 +99,7 @@ function headline(){
 }
 function finish(won){
   evento(won?'victoria':'derrota');
-  const left=B.teams[0].filter(m=>m.hp>0).length;
+  const left=B.teams[ME].filter(m=>m.hp>0).length;
   const{h,sub}=headline();
   $('#field').classList.remove('dizzy');
   const paper=`<div class="news"><div class="mast">EL HEMICICLO · Edición 29‑N</div><div class="hl" id="hl">${esc(h)}</div><div class="sb">${esc(sub)}</div></div>`;
@@ -110,6 +112,7 @@ function finish(won){
   else setTimeout(()=>$('#end').classList.add('on'),900*SPEED);
   $('#eCopy').onclick=async()=>{const txt=`${h}. ${sub} #Polimón`;try{await navigator.clipboard.writeText(txt);$('#eCopy').textContent='✔ Copiado';}catch(_){const r=document.createRange();r.selectNodeContents($('#hl'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#eCopy').textContent='Selecciónalo y cópialo';}};
   $('#eAgain').onclick=()=>startBattle(lastTeam);
+  if(ONLINE)finOnline(won);
   $('#eNew').onclick=()=>{$('#end').classList.remove('on');show('select');SND.music('title');};
 }
 function showUnlock(){
