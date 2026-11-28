@@ -179,43 +179,60 @@ const FX={
   peugeot:async c=>{const dir=c.s===0?-1:1;await all(pop('🔑',up(c.a,50),{size:30,d:500}),glow(c.s,'#ffd27a',500));await sprA(c.s,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],350);$('#sp'+c.s).classList.add('gone');await all(fly('🚗',P(c.a.x,c.a.y+30),P(c.a.x+dir*320,c.a.y+30),{d:900,size:42,ease:'ease-in'}),burst('💨',P(c.a.x,c.a.y+36),{n:5,r:30}));},
   peugeotBack:async c=>{const dir=c.s===0?-1:1;await fly('🚗',P(c.a.x+dir*320,c.a.y+30),P(c.a.x,c.a.y+30),{d:800,size:42,ease:'ease-out'});$('#sp'+c.s).classList.remove('gone');await all(sprA(c.s,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],350),rise(['✨','💚'],c.a,{n:7}),word('¡HE VUELTO!',up(c.a,62),{size:22}));},
   dondedije:async c=>{await all(sprA(c.s,[{transform:'none'},{transform:'rotateY(180deg)'},{transform:'rotateY(360deg)'}],700),word('¿Dije?',up(c.a,58),{size:24,d:800}),tint(c.s,'hue-rotate(160deg) saturate(1.6)',900));},
-  tezanazo:async c=>{ // La cocina del CIS: la encuesta se cocina en directo y le cae encima
-    const f=$('#field'),W=f.clientWidth,H=f.clientHeight,dir=c.b.x>c.a.x?1:-1,fr=f.getBoundingClientRect();
-    const riv=active(c.t),yo=active(c.s),at=P(W/2,H*.5);
+  tezanazo:async c=>{ // La cocina del CIS: el rojo se come el hemiciclo, se sale del gráfico y pasa rodando por encima
+    const f=$('#field'),W=f.clientWidth,H=f.clientHeight,dir=c.b.x>c.a.x?1:-1,ns='http://www.w3.org/2000/svg';
+    const at=P(W/2,H*.48);
+    // reparto inicial (de izquierda a derecha): morado, ROJO, gris, azul, verde
+    const P0=[{c:'#7b4fb0',v:12},{c:'#e5533d',v:29,yo:1},{c:'#9aa0ad',v:12},{c:'#2f6fd0',v:33},{c:'#3fa34d',v:14}];
     const pn=document.createElement('div');pn.className='cis';
-    pn.innerHTML=`<div class="cish">ENCUESTA CIS<small>Estimación de voto</small></div><div class="cisg"><div class="cisb"><b></b><i style="background:${TYPES[riv.types[0]].c}"></i><span>${esc(riv.name)}</span></div><div class="cisb s"><b></b><i></i><span>${esc(yo.name)}</span></div></div>`;
-    pn.style.transform=T(P(at.x+dir*W,at.y));$('#fx').appendChild(pn);
-    const [br,bs]=[...pn.querySelectorAll('.cisb')];
-    const set=(bar,v)=>{const h=Math.max(2,v*.9);bar.querySelector('i').style.height=h+'px';bar.querySelector('b').style.bottom=(h+3)+'px';bar.querySelector('b').textContent=Math.round(v)+'%';};
-    set(br,31);set(bs,29);
+    pn.innerHTML=`<div class="cish">ENCUESTA CIS<small>Estimación de voto</small></div><svg class="hemi" viewBox="0 0 200 116"><g class="segs"></g><line class="hbase" x1="8" y1="104" x2="192" y2="104" stroke="#1c1a24" stroke-width="2"/><text class="hpct" x="100" y="98" text-anchor="middle">29%</text></svg>`;
+    const g=pn.querySelector('.segs'),txt=pn.querySelector('.hpct');
+    const segs=P0.map(x=>{const e=document.createElementNS(ns,'circle');e.setAttribute('cx',100);e.setAttribute('cy',104);e.setAttribute('r',70);e.setAttribute('fill','none');e.setAttribute('stroke',x.c);e.setAttribute('stroke-width',36);e.setAttribute('pathLength',360);g.appendChild(e);return e;});
+    // un rótulo con el porcentaje dentro de cada trozo (el rojo, además, con «PSOE»)
+    const labs=P0.map(x=>{const e=document.createElementNS(ns,'text');e.setAttribute('class','hlab'+(x.yo?' yo':''));e.setAttribute('text-anchor','middle');g.appendChild(e);return e;});
+    // dibuja el reparto: p = % del rojo. Hasta 100 se come a los demás; después sigue dando la vuelta y crece
+    const draw=p=>{
+      const rest=Math.max(0,100-p)/71;let a=0;
+      P0.forEach((x,k)=>{const v=x.yo?p:x.v*rest;const span=Math.min(360,v*1.8);
+        const m=(180+a+Math.min(span,330)/2)*Math.PI/180,lx=100+70*Math.cos(m),ly=104+70*Math.sin(m),L=labs[k];
+        if(x.yo)L.innerHTML=`<tspan x="${lx}" y="${ly-3}">PSOE</tspan><tspan x="${lx}" y="${ly+11}" class="n">${Math.round(p)}%</tspan>`;
+        else{L.setAttribute('x',lx);L.setAttribute('y',ly+5);L.textContent=Math.round(v)+'%';L.style.opacity=v>=5?1:0;}
+        segs[k].setAttribute('stroke-dasharray',`${Math.max(0,span-(x.yo?0:.6))} 360`);
+        segs[k].setAttribute('transform',`rotate(${180+a} 100 104)`);a+=span;});
+      const k=p>200?1+(p-200)/110:1;g.setAttribute('transform',`translate(100 104) scale(${k}) translate(-100 -104)`);
+      txt.textContent=Math.round(p)+'%';pn.querySelector('.hbase').style.opacity=p>100?0:1;txt.setAttribute('font-size',p>100?26+Math.min(14,(p-100)/14):22);
+    };
+    draw(29);pn.style.transform=T(P(at.x+dir*W,at.y));$('#fx').appendChild(pn);
     SND.sfx('news');
     await anim(pn,[{transform:T(P(at.x+dir*W,at.y),.8,8),opacity:0},{transform:T(at,1,-2),opacity:1}],420,{ease:'cubic-bezier(.2,1.3,.5,1)'});
     // la cocina
     const ch=P(Math.max(34,at.x-132),at.y+40);
-    pop('👨‍🍳',ch,{size:46,d:2300});pop('🍲',P(ch.x+2,ch.y+36),{size:32,d:2300});
-    rise('♨️',P(ch.x+2,ch.y+22),{n:6,size:18,spread:26,d:900,stagger:170});
+    pop('👨‍🍳',ch,{size:46,d:2900});pop('🍲',P(ch.x+2,ch.y+36),{size:32,d:2900});
+    rise('♨️',P(ch.x+2,ch.y+22),{n:7,size:18,spread:26,d:900,stagger:170});
     fly('🧂',P(ch.x+26,ch.y-34),P(ch.x+10,ch.y+16),{d:520,size:22,arc:24,spin:-70,delay:300});
-    await sleep(750);
-    // la barra se dispara y rompe el gráfico
-    let v=29,cr=false;
-    for(let k=1;k<=36;k++){const t=k/36;v=29+(232-29)*t*t;set(bs,v);set(br,31-28*t);
-      if(k%3===0)SND.sfx('blipbeep');
-      if(v>115&&!cr){cr=true;const pr=pn.getBoundingClientRect(),rb=bs.getBoundingClientRect();SND.sfx('crit');shake(260,6);burst(['💥','🧱'],P(rb.left-fr.left+rb.width/2,pr.top-fr.top),{n:6,r:44,size:20,d:600});}
-      await sleep(32);}
-    await sleep(160);
+    await sleep(700);
+    // el rojo crece cada vez más rápido
+    const N=64;let next=0,cr=false,p=29;
+    for(let k=1;k<=N;k++){const t=k/N;p=29+(380-29)*t*t*t;draw(p);
+      if(k>=next){SND.sfx('blipbeep');next=k+Math.max(1,Math.round(6*(1-t)));}
+      if(p>205&&!cr){cr=true;SND.sfx('crit');shake(300,7);const pr=pn.getBoundingClientRect(),fr=f.getBoundingClientRect();burst(['💥','🧱'],P(pr.left-fr.left+pr.width/2,pr.top-fr.top+20),{n:8,r:70,size:20,d:650});}
+      await sleep(30);}
+    await sleep(220);
+    // la rueda roja pasa rodando por encima del rival
     SND.sfx('whoosh');
-    await all(anim(bs.querySelector('i'),[{transform:'none'},{transform:'translateY(-520px)'}],300,{ease:'ease-in'}),anim(pn,[{opacity:1},{opacity:0,offset:1}],420,{delay:120}));
-    // y le cae encima
-    const drop=document.createElement('div');drop.className='cisdrop';drop.innerHTML=`<b>${Math.round(v)}%</b>`;$('#fx').appendChild(drop);
-    const land=P(c.b.x,c.b.y-64);
-    await anim(drop,[{transform:T(P(c.b.x,-170))},{transform:T(land)}],320,{ease:'ease-in'});
-    SND.sfx('pow');SND.sfx('thud');
-    const sp=$('#sp'+c.t);sp.style.transformOrigin='50% 100%';
-    await all(shake(650,16),flashScr('#ffffff',260),
-      sprA(c.t,[{transform:'none'},{transform:'scale(1.3,.5)',offset:.2},{transform:'scale(.92,1.1)',offset:.6},{transform:'none'}],800),
-      anim(drop,[{transform:T(land)},{transform:T(land,1,0),offset:.45},{transform:T(P(c.b.x+dir*50,c.b.y+16),1,dir*85),opacity:0}],950,{ease:'ease-in',delay:120}),
-      burst('💨',P(c.b.x,c.b.y+38),{n:8,r:72,size:26,d:750}),
-      stamp('CIS',clampX(up(c.b,72),70),{d:1100,delay:250}));
+    anim(pn,[{opacity:1},{opacity:0}],260);
+    const R=58,y=c.b.y-R+34,x0=c.b.x-dir*(W+R),x1=c.b.x+dir*(W+R),dist=Math.abs(x1-x0);
+    const wh=document.createElement('div');wh.className='ciswheel';
+    wh.innerHTML=`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="#1c1a24" stroke-width="34"/><circle cx="60" cy="60" r="44" fill="none" stroke="#e5533d" stroke-width="28"/><circle cx="60" cy="60" r="44" fill="none" stroke="#ff8a75" stroke-width="4" stroke-dasharray="14 10"/><text x="60" y="68" text-anchor="middle">${Math.round(p)}%</text></svg>`;
+    $('#fx').appendChild(wh);
+    const roll=dist/(Math.PI*2*R)*360*dir,sp=$('#sp'+c.t);sp.style.transformOrigin='50% 100%';
+    const dRoll=1100,hitAt=.5;
+    setTimeout(()=>{SND.sfx('pow');SND.sfx('thud');shake(600,16);flashScr('#ffffff',220);
+      sprA(c.t,[{transform:'none'},{transform:'scale(1.35,.22)',offset:.12},{transform:'scale(1.35,.22)',offset:.55},{transform:'scale(.9,1.12)',offset:.8},{transform:'none'}],1300);
+      burst('💨',P(c.b.x,c.b.y+38),{n:9,r:80,size:26,d:800});
+      stamp('CIS',clampX(up(c.b,74),70),{d:1200,delay:250});},dRoll*hitAt*FXS());
+    await anim(wh,[{transform:T(P(x0,y),1,0)},{transform:T(P(c.b.x,y),1,roll/2),offset:hitAt},{transform:T(P(c.b.x+dir*14,y-16),1,roll/2+dir*20),offset:hitAt+.06},{transform:T(P(x1,y),1,roll)}],dRoll,{ease:'linear'});
+    await sleep(700);
     sp.style.transformOrigin='';
   },
   falcon:async c=>{await all(fly('✈️',c.a,c.b,{arc:110,size:42,d:800,spin:25}),lunge(c,{dist:20,d:300}),cam(c,{z:1.08,d:700}));shake(500,10);await all(burst(['💥','🔥','💨'],c.b,{n:8,size:28}),flashScr('#ffd27a',300));},
