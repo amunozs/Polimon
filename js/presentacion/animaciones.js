@@ -176,8 +176,8 @@ async function fxHeroina(c){
 }
 
 const FX={
-  peugeot:async c=>{const dir=c.s===0?-1:1;await all(pop('🔑',up(c.a,50),{size:30,d:500}),glow(c.s,'#ffd27a',500));await sprA(c.s,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],350);$('#sp'+c.s).classList.add('gone');await all(fly('🚗',P(c.a.x,c.a.y+30),P(c.a.x+dir*320,c.a.y+30),{d:900,size:42,ease:'ease-in'}),burst('💨',P(c.a.x,c.a.y+36),{n:5,r:30}));},
-  peugeotBack:async c=>{const dir=c.s===0?-1:1;await fly('🚗',P(c.a.x+dir*320,c.a.y+30),P(c.a.x,c.a.y+30),{d:800,size:42,ease:'ease-out'});$('#sp'+c.s).classList.remove('gone');await all(sprA(c.s,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],350),rise(['✨','💚'],c.a,{n:7}),word('¡HE VUELTO!',up(c.a,62),{size:22}));},
+  peugeot:async c=>{const dir=c.s===ME?-1:1;await all(pop('🔑',up(c.a,50),{size:30,d:500}),glow(c.s,'#ffd27a',500));await sprA(c.s,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.6)'}],350);$('#sp'+c.s).classList.add('gone');await all(fly('🚗',P(c.a.x,c.a.y+30),P(c.a.x+dir*320,c.a.y+30),{d:900,size:42,ease:'ease-in'}),burst('💨',P(c.a.x,c.a.y+36),{n:5,r:30}));},
+  peugeotBack:async c=>{const dir=c.s===ME?-1:1;await fly('🚗',P(c.a.x+dir*320,c.a.y+30),P(c.a.x,c.a.y+30),{d:800,size:42,ease:'ease-out'});$('#sp'+c.s).classList.remove('gone');await all(sprA(c.s,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],350),rise(['✨','💚'],c.a,{n:7}),word('¡HE VUELTO!',up(c.a,62),{size:22}));},
   dondedije:async c=>{await all(sprA(c.s,[{transform:'none'},{transform:'rotateY(180deg)'},{transform:'rotateY(360deg)'}],700),word('¿Dije?',up(c.a,58),{size:24,d:800}),tint(c.s,'hue-rotate(160deg) saturate(1.6)',900));},
   tezanazo:async c=>{ // La cocina del CIS: el rojo se come el hemiciclo, se sale del gráfico y pasa rodando por encima
     const f=$('#field'),W=f.clientWidth,H=f.clientHeight,dir=c.b.x>c.a.x?1:-1,ns='http://www.w3.org/2000/svg';

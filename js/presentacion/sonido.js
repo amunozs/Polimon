@@ -3,7 +3,7 @@
    SONIDO: música y efectos sintetizados al estilo 8 bits (no usa ficheros de audio).
    ===================================================================== */
 
-function updateMusic(){if(!B||B.over)return;const m=active(0);if(m.p.legend&&m.hp>0)SND.music(m.pana?'legend82':'legend');else SND.music('battle');}
+function updateMusic(){if(!B||B.over)return;const m=active(ME);if(m.p.legend&&m.hp>0)SND.music(m.pana?'legend82':'legend');else SND.music('battle');}
 const SND=(()=>{
   let ctx=null,master,mus,fx,nbuf=null,on=true,song=null,timer=null,step=0,nextT=0;
   try{on=localStorage.getItem(KEY('sonido'))!=='off';}catch(_){}

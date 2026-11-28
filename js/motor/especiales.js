@@ -49,12 +49,12 @@ async function getDrunk(m,s){
 async function drunkAct(s,a){
   const u=active(s),t=active(1-s);
   await hiccup(s);
-  if(Math.random()>=DKCHAOS[dkPhase(u)]){await say(dkGood(u));return false;}
+  if(azar()>=DKCHAOS[dkPhase(u)]){await say(dkGood(u));return false;}
   const ph=dkPhase(u);
   await dkBanner(s,'¡LA HA LIADO!',DKCHIP[ph]);
-  const r=Math.random();
+  const r=azar();
   if(r<.5){
-    const id=LEFTY[rnd(LEFTY.length)];
+    const id=LEFTY[rndE(LEFTY.length)];
     await say(dkLine(u),`…y se le escapa ${MOVES[id].name}.`,{tilt:true});
     await execMove(s,id,false);
     if(u.hp>0&&!B.over)await say(`💬 ${label(u)}`,null,{bub:{s,m:u,line:'¿He dicho yo eso? ¡Hic!'}});
@@ -197,11 +197,11 @@ async function abilityBanner(s,name,sub){
   SND.sfx('chime');
   await fxRun(c=>{const W=$('#field').clientWidth;const at=P(W/2,c.a.y-70<40?60:c.a.y-70);
     return run(mk(`<div class="drunkbn" style="background:linear-gradient(#fff6c8,#ffd36b)"><small>⭐ HABILIDAD</small>${esc(name)}<small style="margin-top:3px;letter-spacing:0;font-size:11px">${esc(sub)}</small></div>`,16),
-      [{transform:T(P(c.s===0?-200:W+200,at.y),1,0),opacity:1},{transform:T(at,1,-3),opacity:1,offset:.18},{transform:T(at,1,-3),opacity:1,offset:.85},{transform:T(at,1,-3),opacity:0}],1700,{ease:'ease-out'});},s);
+      [{transform:T(P(c.s===ME?-200:W+200,at.y),1,0),opacity:1},{transform:T(at,1,-3),opacity:1,offset:.18},{transform:T(at,1,-3),opacity:1,offset:.85},{transform:T(at,1,-3),opacity:0}],1700,{ease:'ease-out'});},s);
 }
 async function fxTrunk(c,escape){
-  const f=$('#field'),W=f.clientWidth,dir=c.s===0?1:-1,y=c.a.y+22;
-  const from=P(c.s===0?-70:W+70,y),at=P(c.a.x+dir*58,y);
+  const f=$('#field'),W=f.clientWidth,dir=c.s===ME?1:-1,y=c.a.y+22;
+  const from=P(c.s===ME?-70:W+70,y),at=P(c.a.x+dir*58,y);
   SND.sfx('screech');SND.sfx('engine');
   const car=mk(`<div style="position:relative;display:inline-block"><span style="display:inline-block;font-size:76px;transform:scaleX(${dir>0?-1:1})">🚗</span><div class="trunk" style="position:absolute;${dir>0?'left':'right'}:2px;top:22px;width:30px;height:16px;background:#7a0d12;border:3px solid #1c1a24;border-radius:3px;transform-origin:${dir>0?'left':'right'} bottom;transform:rotate(0deg)"></div></div>`,16);
   car.style.opacity='1';const lid=car.querySelector('.trunk');
@@ -215,10 +215,10 @@ async function fxTrunk(c,escape){
     lid.animate([{transform:`rotate(${dir>0?-110:110}deg)`},{transform:'rotate(0deg)'}],{duration:150*FXS(),fill:'forwards'});SND.sfx('thud');
     word('¡PLAM!',P(at.x,y-50),{color:'#ff7a7a',size:20,d:600});await sleep(350);
     // señal de Waterloo
-    const sx=c.s===0?W-70:70,sign=mk('<div style="background:#1a4fb3;color:#fff;border:3px solid #fff;outline:2px solid #1a4fb3;border-radius:6px;padding:5px 9px;font:800 13px/1 system-ui;white-space:nowrap">WATERLOO '+(dir>0?'→':'←')+'</div>',13);
+    const sx=c.s===ME?W-70:70,sign=mk('<div style="background:#1a4fb3;color:#fff;border:3px solid #fff;outline:2px solid #1a4fb3;border-radius:6px;padding:5px 9px;font:800 13px/1 system-ui;white-space:nowrap">WATERLOO '+(dir>0?'→':'←')+'</div>',13);
     const sy=c.s===1?c.a.y+78:c.a.y-120;sign.animate([{transform:T(P(sx,sy),.2,0),opacity:0},{transform:T(P(sx,sy),1,0),opacity:1}],{duration:250*FXS(),fill:'forwards'});
     SND.sfx('engine');
-    await all(car.animate([{transform:T(at,1,0)},{transform:T(P(c.s===0?W+90:-90,y),1,0)}],{duration:800*FXS(),easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}),
+    await all(car.animate([{transform:T(at,1,0)},{transform:T(P(c.s===ME?W+90:-90,y),1,0)}],{duration:800*FXS(),easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}),
       rain('💨',P(at.x,y+8),{n:6,size:22,spread:90,h:6,stagger:50,d:600}),word('BRRRUM',P(W/2,y-30),{size:22,d:800,delay:150}));
     await sleep(500);
   }else{
@@ -227,12 +227,12 @@ async function fxTrunk(c,escape){
     const fl=document.createElement('div');fl.className='fxflash';fl.style.opacity='0';$('#fx').appendChild(fl);
     fl.animate([{opacity:0,background:'#e5333d'},{opacity:.28,background:'#e5333d',offset:.25},{opacity:.28,background:'#2f6bff',offset:.5},{opacity:.28,background:'#e5333d',offset:.75},{opacity:0,background:'#2f6bff'}],{duration:1400*FXS(),iterations:1});
     const pol=mk(`<span style="display:inline-block;font-size:70px;transform:scaleX(${dir>0?1:-1})">🚓</span>`,16);pol.style.opacity='1';
-    const pfrom=P(c.s===0?W+80:-80,y),pat=P(at.x+dir*96,y);
+    const pfrom=P(c.s===ME?W+80:-80,y),pat=P(at.x+dir*96,y);
     await all(pol.animate([{transform:T(pfrom,1,0)},{transform:T(pat,1,0)}],{duration:600*FXS(),easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}),
       word('¡ALTO, POLICÍA!',P(W/2,y-70),{color:'#fff',size:24,d:1500,delay:250}));
     lid.animate([{transform:`rotate(${dir>0?-110:110}deg)`},{transform:'rotate(0deg)'}],{duration:150*FXS(),fill:'forwards'});SND.sfx('thud');
     await all(pop('🚫',up(at,44),{size:40,d:900}),sprA(c.s,[{transform:'none'},{transform:'translateY(-8px) rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'none'}],600),word('¡NO TE VAS!',up(c.a,80),{color:'#ff7a7a',size:20,d:900}));
-    await all(car.animate([{transform:T(at,1,0)},{transform:T(P(c.s===0?-90:W+90,y),1,0)}],{duration:600*FXS(),easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}),
+    await all(car.animate([{transform:T(at,1,0)},{transform:T(P(c.s===ME?-90:W+90,y),1,0)}],{duration:600*FXS(),easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}),
       pol.animate([{transform:T(pat,1,0)},{transform:T(pat,1,0)}],{duration:600*FXS(),fill:'forwards'}).finished.catch(()=>{}));
   }
 }
@@ -240,7 +240,7 @@ async function koWarning(s){
   SND.sfx('beat');
   await fxRun(async c=>{
     const pl=$('#plate'+s);if(pl)pl.animate([{boxShadow:'0 0 0 0 #e5333d00'},{boxShadow:'0 0 0 5px #e5333d'},{boxShadow:'0 0 0 0 #e5333d00'},{boxShadow:'0 0 0 5px #e5333d'},{boxShadow:'0 0 0 0 #e5333d00'}],{duration:1100*FXS()});
-    await all(pop('☠️',up(c.a,58),{size:44,d:1200}),word('¡ESTE GOLPE LE DEJA KO!',P($('#field').clientWidth/2,c.s===1?c.a.y+70:c.a.y-110),{color:'#ff5a5a',size:19,d:1300}),
+    await all(pop('☠️',up(c.a,58),{size:44,d:1200}),word('¡ESTE GOLPE LE DEJA KO!',P($('#field').clientWidth/2,c.s!==ME?c.a.y+70:c.a.y-110),{color:'#ff5a5a',size:19,d:1300}),
       sprA(c.s,[{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-5px)'},{transform:'none'}],500));
   },s);
 }
@@ -253,7 +253,7 @@ async function trunkEscape(s){
   spriteOut(s);$('#sp'+s).style.opacity='';
   m.hp=0;m.fled=true;m.status=null;renderPlates();
   await say(`¡${m.name} huye en un maletero rumbo a Waterloo!`,'🚗 Se salva del golpe… pero ya no vuelve a este debate. Y deja a otro dando la cara.');
-  const idx=s===0?await askSwitch(true):aiReplace();
+  const idx=await pedirRelevo(s);
   await doSwitch(s,idx,true);
   const n=active(s);
   await fxRun(c=>all(word('¡TE TOCA!',up(c.a,80),{color:'#ff7a7a',size:22,d:900}),sprA(c.s,[{transform:'none'},{transform:'translateY(-8px) rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'none'}],600)),s);
@@ -282,19 +282,23 @@ function gestionIA(s){
 function recortables(m){const u=m.moves.filter(x=>x.pp>0);return u.length>1?u:[];}
 // El jugador elige carpeta en los botones de abajo
 function elegirGestion(s){
+  if(ONLINE)return s===ME?ONLINE.decide('gestion',()=>elegirCarpeta()):ONLINE.espera('gestion');
   if(s!==0||SPEED===0)return Promise.resolve(gestionIA(s));
+  return elegirCarpeta();
+}
+function elegirCarpeta(){
   return new Promise(res=>{
-    $('#msgText').textContent=`¿Qué gestiona ${active(0).name}?`;$('#msgSub').hidden=true;$('#msg').classList.remove('ready','tweet','tilt');
+    $('#msgText').textContent=`¿Qué gestiona ${active(ME).name}?`;$('#msgSub').hidden=true;$('#msg').classList.remove('ready','tweet','tilt');
     $('#controls').className='controls';
     $('#controls').innerHTML=`<div class="gbtns">${GESTION.map((g,i)=>`<button class="gbtn" type="button" data-i="${i}"><span class="gtab"></span><span class="glbl">GESTIÓN</span><span class="gi">${g.ico}</span><small>${g.n}</small></button>`).join('')}</div>`;
-    $('#controls').querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{SND.sfx('blip');waitControls();$('#msgText').textContent=`${active(0).name} firma el plan de ${GESTION[+b.dataset.i].n}.`;res(+b.dataset.i);});
+    $('#controls').querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{SND.sfx('blip');waitControls();$('#msgText').textContent=`${active(ME).name} firma el plan de ${GESTION[+b.dataset.i].n}.`;res(+b.dataset.i);});
   });
 }
 async function gestion(s){
   const u=active(s),t=active(1-s);
   const i=await elegirGestion(s);const g=GESTION[i];
   const d=i===0?Math.min(t.hp,Math.max(1,Math.floor(t.max/4))):0;
-  const rc=i===1?recortables(t):[];const slot=rc.length?rc[rnd(rc.length)]:null;
+  const rc=i===1?recortables(t):[];const slot=rc.length?rc[rndE(rc.length)]:null;
   await fxRun(c=>fxGestion(c,i),s,{frac:d/t.max,mv:slot&&MOVES[slot.id]});
   if(i===0){
     hurt(t,d);if(t.hp<=0)B.lastKO={by:u,victim:t,move:'Gestión'};flash(1-s);renderPlates();

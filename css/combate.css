@@ -47,7 +47,7 @@
 .sprite{position:relative;z-index:1;width:108px;height:108px;margin-bottom:10px;transition:transform .35s,opacity .4s;filter:drop-shadow(0 4px 0 #00000066)}
 .pod.me .sprite{width:130px;height:130px;margin-bottom:8px}
 .sprite img{width:100%;height:100%;object-fit:contain;transition:opacity .3s}
-#sp0 img{transform:scaleX(-1)}
+.pod.me .sprite img{transform:scaleX(-1)}
 .sprite .chalet{position:absolute;inset:0;display:none;place-items:end center;font-size:84px;line-height:1}
 .pod.me .sprite .chalet{font-size:100px}
 .sprite.subbed img{opacity:0}

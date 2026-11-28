@@ -8,10 +8,14 @@ let ABORT=false, skipFn=null, SPEED=1;
 const MODES={normal:{lbl:'⏩ Normal',type:26,read:1},fast:{lbl:'⏩⏩ Rápido',type:10,read:.5},tap:{lbl:'👆 A mi ritmo',type:26,read:0}};
 let MODE='normal';try{const m=localStorage.getItem(KEY('ritmo'));if(MODES[m])MODE=m;}catch(_){}
 let B=null;
+// ME: el lado que controla este móvil. Fuera del modo online siempre es 0.
+// En el online el motor es idéntico en los dos móviles (el que reta es el 0, el retado el 1)
+// y solo cambia qué lado se dibuja abajo y quién elige qué.
+let ME=0,ONLINE=null;
 function makeMon(id,side){const p=POLBY[id];const st=calcStats(p.base);
   return{p,side,name:p.short,types:p.types.slice(),max:st.hp,hp:st.hp,st,moves:p.moves.map(m=>({id:m,pp:MOVES[m].pp})),status:null,slp:0,stages:{atk:0,def:0,spa:0,spd:0,spe:0},vol:{},fainted:false};}
 const active=s=>B.teams[s][B.act[s]];
-const label=m=>m.side===1?`${m.name} (rival)`:m.name;
+const label=m=>m.side!==ME?`${m.name} (rival)`:m.name;
 const isAway=m=>m.vol.away!==undefined;
 function mult(s){return s>=0?(2+s)/2:2/(2-s);}
 function stat(m,k,critMode){let s=m.stages[k];if(critMode==='atk'&&s<0)s=0;if(critMode==='def'&&s>0)s=0;let v=m.st[k]*mult(s);if(k==='spe'&&m.status==='par')v*=.5;return v;}
@@ -40,11 +44,11 @@ function calcDamage(u,t,mv,crit,rand){
   return Math.max(1,d);
 }
 function accuracyOK(s,mv){
-  const tt=active(1-s);if(tt&&tt.vol.isidoro>0&&Math.random()<.5)return false;
+  const tt=active(1-s);if(tt&&tt.vol.isidoro>0&&azar()<.5)return false;
   if(!mv.acc)return true;
   if(B.field.w==='rain'&&mv.type==='gal')return true;
   let acc=mv.acc;if(B.sides[1-s].publico>0)acc-=10;
-  return Math.random()*100<acc;
+  return azar()*100<acc;
 }
 
 async function boost(m,b,src,abil){
@@ -59,14 +63,14 @@ async function boost(m,b,src,abil){
 function immuneTo(t,st){return(st==='par'&&t.types.includes('gal'))||(st==='brn'&&t.types.includes('cas'))||(st==='frz'&&t.types.includes('hem'));}
 async function inflict(t,st,msg){
   if(t.status||immuneTo(t,st))return false;
-  if(st==='slp'){t.status='slp';t.slp=1+rnd(2);SND.sfx('yawn');if(t===active(t.side))fxRun(c=>all(rise(['💤','💤','💤'],up(c.a,30),{n:3,size:26}),sprA(c.s,[{transform:'none'},{transform:'rotate(-8deg) translateY(4px)'},{transform:'rotate(-8deg) translateY(4px)'}],700)),t.side);await say(msg?msg.replace('{t}',label(t)):`¡${label(t)} se ha quedado roque!`,'💤 Se pasará uno o dos turnos durmiendo.');return true;}
+  if(st==='slp'){t.status='slp';t.slp=1+rndE(2);SND.sfx('yawn');if(t===active(t.side))fxRun(c=>all(rise(['💤','💤','💤'],up(c.a,30),{n:3,size:26}),sprA(c.s,[{transform:'none'},{transform:'rotate(-8deg) translateY(4px)'},{transform:'rotate(-8deg) translateY(4px)'}],700)),t.side);await say(msg?msg.replace('{t}',label(t)):`¡${label(t)} se ha quedado roque!`,'💤 Se pasará uno o dos turnos durmiendo.');return true;}
   t.status=st;SND.sfx(st==='par'?'zap':st==='brn'?'fire':'ice');
   if(st==='par')await say(`${label(t)} se queda en blanco. Puede que no reaccione.`);
   if(st==='brn')await say(`${label(t)} se ha quemado.`);
   if(st==='frz')await say(`${label(t)} se queda de piedra.`);
   return true;
 }
-async function confuse(t){if(t.vol.confuse)return false;if(t.vol.drunk){await say(`A ${label(t)} le da todo igual: ya va mareada de serie.`);return false;}SND.sfx('wobble');t.vol.confuse=2+rnd(4);if(t===active(t.side))fxRun(c=>all(orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2}),orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2,phase:Math.PI*2/3}),orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2,phase:Math.PI*4/3})),t.side);await say(`${label(t)} se hace un lío.`,t.side===0?'Cuidado: tus botones ya no dicen la verdad.':null);return true;}
+async function confuse(t){if(t.vol.confuse)return false;if(t.vol.drunk){await say(`A ${label(t)} le da todo igual: ya va mareada de serie.`);return false;}SND.sfx('wobble');t.vol.confuse=2+rndE(4);if(t===active(t.side))fxRun(c=>all(orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2}),orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2,phase:Math.PI*2/3}),orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2,phase:Math.PI*4/3})),t.side);await say(`${label(t)} se hace un lío.`,t.side===ME?'Cuidado: tus botones ya no dicen la verdad.':null);return true;}
 async function stepAside(m){
   if(m.p.ability==='regeneracion'&&!m.stepped&&m.hp>0&&m.hp<=m.max/2){m.stepped=true;heal(m,Math.floor(m.max/3));renderPlates();await say(`Paso al lado: ${label(m)} se aparta un momento y recupera PS.`);}
 }
@@ -78,7 +82,7 @@ async function runTurn(acts){
   for(const s of [0,1])if(acts[s].type==='switch'){await doSwitch(s,acts[s].idx,false);B.acted.add(s);await faintCheck();if(dead())return;}
   const movers=[0,1].filter(s=>acts[s].type==='move');
   const pr={};movers.forEach(s=>pr[s]=actionPrio(s,acts[s]));
-  movers.sort((a,b)=>{if(pr[a]!==pr[b])return pr[b]-pr[a];const sa=stat(active(a),'spe'),sb=stat(active(b),'spe');if(sa!==sb)return sb-sa;return Math.random()-.5;});
+  movers.sort((a,b)=>{if(pr[a]!==pr[b])return pr[b]-pr[a];const sa=stat(active(a),'spe'),sb=stat(active(b),'spe');if(sa!==sb)return sb-sa;return azar()-.5;});
   const start=[active(0),active(1)];
   for(const s of movers){
     if(dead())return;const u=active(s);if(u.hp<=0||u!==start[s])continue;
@@ -98,14 +102,14 @@ async function useMove(s,a){
   if(a.forced)id=u.vol.charging;
   else if(a.struggle)id='pataleta';
   else{const slot=u.moves[a.idx];id=slot.id;slot.pp=Math.max(0,slot.pp-(t.hp>0&&t.p.ability==='presion'?2:1));}
-  if(u.status==='frz'){if(Math.random()<.2){u.status=null;await say(`${label(u)} reacciona por fin.`);}else{cancelCharge(u);await say(`${label(u)} sigue de piedra.`);return;}}
+  if(u.status==='frz'){if(azar()<.2){u.status=null;await say(`${label(u)} reacciona por fin.`);}else{cancelCharge(u);await say(`${label(u)} sigue de piedra.`);return;}}
   if(u.status==='slp'){if(u.slp>0){u.slp--;cancelCharge(u);await say(`${label(u)} sigue de siesta. Zzz…`);return;}u.status=null;await say(`¡${label(u)} se despierta de la siesta!`);}
   if(u.vol.flinch){cancelCharge(u);await say(`${label(u)} se arruga y no responde.`);return;}
   if(u.vol.confuse){u.vol.confuse--;
     if(u.vol.confuse<=0){delete u.vol.confuse;await say(`${label(u)} sale del lío.`);}
     else{await say(`${label(u)} tiene un lío tremendo…`);
-      if(Math.random()<1/3){cancelCharge(u);await fxRun(FX_CONFUSED,s);const d=calcDamage(u,u,{power:40,cat:'P',type:null},false,.85+Math.random()*.15);hurt(u,d);flash(s);await say('¡Se lía y se hace daño a sí mismo!',null,{tilt:true});return;}}}
-  if(u.status==='par'&&Math.random()<.25){cancelCharge(u);await say(`${label(u)} se queda en blanco y no reacciona.`);return;}
+      if(azar()<1/3){cancelCharge(u);await fxRun(FX_CONFUSED,s);const d=calcDamage(u,u,{power:40,cat:'P',type:null},false,.85+azar()*.15);hurt(u,d);flash(s);await say('¡Se lía y se hace daño a sí mismo!',null,{tilt:true});return;}}}
+  if(u.status==='par'&&azar()<.25){cancelCharge(u);await say(`${label(u)} se queda en blanco y no reacciona.`);return;}
   if(u.vol.drunk&&!a.forced&&!a.struggle){if(await drunkAct(s,a))return;}
   await execMove(s,id,!!a.forced);
 }
@@ -145,19 +149,19 @@ async function attack(s,mv,id){
   let e=eff(mv.type,t.types);
   if(e===0){await say(`No le afecta a ${label(t)}. Ni se inmuta.`);return;}
   if(mv.coin){
-    const heads=Math.random()<.5;await fxRun(c=>fxCoin(c,heads),s);
+    const heads=azar()<.5;await fxRun(c=>fxCoin(c,heads),s);
     if(!heads){heal(t,Math.floor(t.max/4));await say('¡Cruz! Al final le da la razón al rival.',`${label(t)} recupera PS.`);return;}
     await say('¡Cara! Esta vez sí que sí.');
   }
   if(mv.bulo){
-    const isB=Math.random()<mv.bulo;await fxRun(c=>fxMenas(c,isB),s);
+    const isB=azar()<mv.bulo;await fxRun(c=>fxMenas(c,isB),s);
     if(isB){const d=Math.max(1,Math.floor(calcDamage(u,t,mv,false,.925)/4));hurt(u,d);flash(s);renderPlates();await say(`¡BULO! A ${label(u)} le rebota el cartel y pierde ${d} PS.`,'¡El chaval del cartel era una foto de banco de imágenes!');return;}
   }
   if(mv.veto){
-    const vetoed=Math.random()<mv.veto;await fxRun(c=>fxVote(c,vetoed),s);
+    const vetoed=azar()<mv.veto;await fxRun(c=>fxVote(c,vetoed),s);
     if(vetoed){await say('¡El Congreso la tumba!','Habrá que volver a registrarla.');return;}
   }
-  if(mv.intercept&&Math.random()<mv.intercept){
+  if(mv.intercept&&azar()<mv.intercept){
     await fxRun(fxInterceptada,s);
     await say('¡La interceptan a 80 millas de la costa!','La flotilla no llega… pero ya hay un directo desde el aeropuerto.');
     await fxRun(fxHeroina,s);
@@ -166,15 +170,15 @@ async function attack(s,mv,id){
     return;
   }
   let pre=null;
-  if(t.p.ability==='maletero'&&!t.trunkUsed&&!(t.vol.sub>0)){const crit=(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||Math.random()<1/24||(mv.highCrit&&Math.random()<1/4);const roll=.85+Math.random()*.15;pre={crit,roll};
+  if(t.p.ability==='maletero'&&!t.trunkUsed&&!(t.vol.sub>0)){const crit=(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||azar()<1/24||(mv.highCrit&&azar()<1/4);const roll=.85+azar()*.15;pre={crit,roll};
     if(calcDamage(u,t,mv,crit,roll)>=t.hp){t.trunkUsed=true;if(B.teams[1-s].some(m=>m!==t&&m.hp>0)){await trunkEscape(1-s);if(B.over)return;t=active(1-s);e=eff(mv.type,t.types);pre=null;}else{await koWarning(1-s);await abilityBanner(1-s,'MALETERO',`${t.name} intenta huir…`);await fxRun(c=>fxTrunk(c,false),1-s);await say('¡La policía para el coche antes de que arranque!',`Ya no le queda nadie que dé la cara por él: a ${t.name} le toca aguantar el golpe.`);}}}
   await playFX(id,s);
-  const n=mv.multi===2?3+rnd(4):mv.multi?(r=>r<.35?2:r<.7?3:r<.85?4:5)(Math.random()):1;
+  const n=mv.multi===2?3+rndE(4):mv.multi?(r=>r<.35?2:r<.7?3:r<.85?4:5)(azar()):1;
   let total=0,hitSub=false,anyCrit=false,landed=0,capped=false,vaseNow=false,escaped=false;
   for(let i=0;i<n;i++){
     if(t.hp<=0)break;
-    const crit=i===0&&pre?pre.crit:(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||Math.random()<1/24||(mv.highCrit&&Math.random()<1/4);
-    let dmg=calcDamage(u,t,mv,crit,i===0&&pre?pre.roll:.85+Math.random()*.15);
+    const crit=i===0&&pre?pre.crit:(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||azar()<1/24||(mv.highCrit&&azar()<1/4);
+    let dmg=calcDamage(u,t,mv,crit,i===0&&pre?pre.roll:.85+azar()*.15);
     if(mv.multi&&PERHIT[id])fxRun(PERHIT[id],s);
     if(t.vol.sub>0&&!mv.sound){
       hitSub=true;SND.sfx('build');const d=Math.min(dmg,t.vol.sub);t.vol.sub-=d;total+=d;flash(1-s);
@@ -206,34 +210,34 @@ async function attack(s,mv,id){
   if(!hitSub)await stepAside(t);
   if(!hitSub&&t.hp>0){
     if(mv.type==='cas'&&t.status==='frz'){t.status=null;await say(`${label(t)} reacciona por fin.`);}
-    if(mv.sec&&Math.random()<mv.sec.chance)await inflict(t,mv.sec.status,mv.sec.msg);
-    if(mv.secVol&&Math.random()<mv.secVol.confuse)await confuse(t);
-    if(mv.flinch&&!B.acted.has(1-s)&&Math.random()<mv.flinch)t.vol.flinch=true;
-    if(mv.secTarget&&Math.random()<mv.secTarget.chance)await boost(t,{def:mv.secTarget.def},u);
+    if(mv.sec&&azar()<mv.sec.chance)await inflict(t,mv.sec.status,mv.sec.msg);
+    if(mv.secVol&&azar()<mv.secVol.confuse)await confuse(t);
+    if(mv.flinch&&!B.acted.has(1-s)&&azar()<mv.flinch)t.vol.flinch=true;
+    if(mv.secTarget&&azar()<mv.secTarget.chance)await boost(t,{def:mv.secTarget.def},u);
     if(t.p.ability==='aguante')await boost(t,{def:1},null,'Aguante');
     if(mv.contact&&t.p.ability==='sindicalismo'&&u.hp>0&&!hitSub){const d=Math.max(1,Math.floor(u.max/8));hurt(u,d);SND.sfx('whistle');await fxRun(c=>burst('✊',c.a,{n:5,size:22,r:40}),s);flash(s);await say(`Sindicalismo: ${label(u)} se topa con un piquete.`,`Pierde ${d} PS.`);}
-    if(mv.contact&&t.p.ability==='estatica'&&!u.status&&!u.types.includes('gal')&&Math.random()<.3){u.status='par';await say(`Niebla gallega: ${label(u)} se queda en blanco.`);}
+    if(mv.contact&&t.p.ability==='estatica'&&!u.status&&!u.types.includes('gal')&&azar()<.3){u.status='par';await say(`Niebla gallega: ${label(u)} se queda en blanco.`);}
   }
   if(t.vol.otan&&t.vol.otanHit>0&&t.hp>0&&u.hp>0){const r=Math.max(1,Math.floor(t.vol.otanHit*2*(t.pana?1.5:1)));t.vol.otan=false;SND.sfx('superE');await fxRun(c=>all(word('¡AHORA SÍ!',up(c.a,60),{color:'#e5533d',size:32}),beam(c.a,c.b,{color:'#ff4a3d',w:18,d:600}),shake(500,10)),t.side);hurt(u,r);flash(s);await say('¡AHORA SÍ!',`${label(t)} devuelve el doble: ${label(u)} pierde ${r} PS.`);}
   if(mv.suspend&&total>0&&t.hp>0&&!hitSub){await fxRun(fxSuspend,s);heal(t,Math.floor(total*mv.suspend));await say('¡Suspendida a los 8 segundos!',`${label(t)} recupera parte de los PS.`);}
   if(mv.drain&&total>0&&u.hp>0&&u.hp<u.max){heal(u,Math.max(1,Math.floor(total*mv.drain)));await say(`${label(u)} recupera energía.`);}
   if(mv.recoil&&total>0){hurt(u,Math.max(1,Math.floor(total*mv.recoil)));flash(s);await say(`${label(u)} también se lleva un golpe.`);}
   if(mv.recoilMax){hurt(u,Math.max(1,Math.floor(u.max*mv.recoilMax)));flash(s);await say(`${label(u)} se hace daño pataleando.`);}
-  if(mv.purge){const bench=B.teams[s].filter((m,i)=>i!==B.act[s]&&m.hp>1);if(bench.length){const v=bench[rnd(bench.length)];const d=Math.min(v.hp-1,Math.max(1,Math.floor(v.max/5)));hurt(v,d);await say(`La purga alcanza a ${v.name}, de su propio banquillo.`,`Pierde ${d} PS.`);}}
+  if(mv.purge){const bench=B.teams[s].filter((m,i)=>i!==B.act[s]&&m.hp>1);if(bench.length){const v=bench[rndE(bench.length)];const d=Math.min(v.hp-1,Math.max(1,Math.floor(v.max/5)));hurt(v,d);await say(`La purga alcanza a ${v.name}, de su propio banquillo.`,`Pierde ${d} PS.`);}}
   if(mv.splash){const bench=B.teams[1-s].filter((m,i)=>i!==B.act[1-s]&&m.hp>1);if(bench.length){bench.forEach(m=>hurt(m,Math.min(m.hp-1,Math.max(1,Math.floor(m.max/8)))));renderPlates();await say('¡El AVE también arrolla al banquillo rival!',bench.map(m=>m.name).join(' y ')+' pierden PS.');}}
   if(mv.selfBoost&&u.hp>0)await boost(u,mv.selfBoost,u);
 }
 function bestResist(atkType,cur){
   let best=[],bv=9;
   for(const k of Object.keys(TYPES)){if(k==='mit'||cur.length===1&&cur[0]===k)continue;const v=(CHART[atkType]||{})[k]??1;if(v<bv){bv=v;best=[k];}else if(v===bv)best.push(k);}
-  return best[rnd(best.length)];
+  return best[rndE(best.length)];
 }
 async function statusMove(s,mv,id){
   const u=active(s),t=active(1-s),k=mv.eff.kind;
   if(mv.target==='self'){
     if(k==='heal'){if(u.hp>=u.max&&!mv.eff.charm){await say('¡Pero ya tiene todos los PS!');return;}await playFX(id,s);SND.sfx('heal');heal(u,Math.floor(u.max*mv.eff.frac));await say(`${label(u)} recupera PS.`);if(mv.eff.charm&&t.hp>0&&!isAway(t)&&!(t.vol.sub>0))await boost(t,{atk:-1},u);return;}
     if(k==='boost'){await playFX(id,s);await boost(u,mv.eff.boosts,u);return;}
-    if(k==='protect'){const ch=Math.pow(1/3,u.vol.protectCount||0);if(Math.random()<ch){u.vol.protect=true;u.vol.protectCount=(u.vol.protectCount||0)+1;await playFX(id,s);await say(`${label(u)} se esconde en el maletero. Nadie le encuentra.`);}else{u.vol.protectCount=0;await say('¡Pero esta vez le han pillado! Ha fallado.');}return;}
+    if(k==='protect'){const ch=Math.pow(1/3,u.vol.protectCount||0);if(azar()<ch){u.vol.protect=true;u.vol.protectCount=(u.vol.protectCount||0)+1;await playFX(id,s);await say(`${label(u)} se esconde en el maletero. Nadie le encuentra.`);}else{u.vol.protectCount=0;await say('¡Pero esta vez le han pillado! Ha fallado.');}return;}
     if(k==='sub'){const c=Math.floor(u.max/4);if(u.vol.sub>0){await say('¡Ya está atrincherado en el chalet!');return;}if(u.hp<=c){await say('¡No le quedan fuerzas ni para el chalet!');return;}await playFX(id,s);hurt(u,c);u.vol.sub=c;renderPlates();await say(`${label(u)} se encierra en su chalet.`,'El chalet recibirá los golpes hasta derrumbarse.');return;}
     if(k==='peugeot'){B.animating=true;await playFX('peugeot',s);B.animating=false;u.vol.away=1;$('#sp'+s).classList.add('gone');renderPlates();await say(`${label(u)} se va de gira por España en su Peugeot.`,'Volverá en dos turnos.');return;}
     if(k==='retype'){
@@ -248,7 +252,7 @@ async function statusMove(s,mv,id){
       else{if(u.hp>=u.max){await say('No hay nadie a quien rescatar… y él está perfecto.');return;}heal(u,Math.floor(u.max/2));await say(`No hay nadie a quien rescatar, así que ${label(u)} se rescata a sí mismo.`,'Recupera la mitad de los PS.');}
       return;}
     if(k==='cap'){if(u.vol.cap>0){await say('¡Ya tiene los alquileres limitados!');return;}await playFX(id,s);u.vol.cap=3;renderPlates();await say(`${label(u)} limita los alquileres.`,'Durante 3 turnos, ningún golpe le quitará más de 1/4 de su vida.');return;}
-    if(k==='otan'){const ch=Math.pow(.5,u.vol.otanCount||0);u.vol.otanCount=(u.vol.otanCount||0)+1;if(Math.random()>=ch){await say('¡Pero esta vez no le sale! Ha fallado.');return;}await playFX(id,s);u.vol.otan=true;u.vol.otanHit=0;renderPlates();await say(`${label(u)} se pone en guardia.`,'De entrada, no… Si le golpean, devolverá el doble.');return;}
+    if(k==='otan'){const ch=Math.pow(.5,u.vol.otanCount||0);u.vol.otanCount=(u.vol.otanCount||0)+1;if(azar()>=ch){await say('¡Pero esta vez no le sale! Ha fallado.');return;}await playFX(id,s);u.vol.otan=true;u.vol.otanHit=0;renderPlates();await say(`${label(u)} se pone en guardia.`,'De entrada, no… Si le golpean, devolverá el doble.');return;}
     if(k==='isidoro'){if(u.vol.isidoro>0){await say('¡Ya está en la clandestinidad!');return;}await playFX(id,s);u.vol.isidoro=3;renderPlates();await say(`${label(u)} pasa a la clandestinidad como «Isidoro».`,'3 turnos: le fallan la mitad de los ataques y los suyos son siempre críticos.');return;}
     if(k==='copycat')return;
     return;
@@ -260,7 +264,7 @@ async function statusMove(s,mv,id){
       if(prev)await say(prev==='rain'?'Se acaba la lluvia…':'Se recogen las terrazas…');
       await say(mv.eff.w==='rain'?'¡Empieza a llover sobre el plató!':'¡Se abren las terrazas!',mv.eff.w==='rain'?'Lo Gallego no falla, lo Tuit pega más y lo Castizo menos.':'Lo Castizo pega más y lo Tuit menos.');if(u.p.id==='ayuso'&&mv.eff.w==='sun')await addCana(u,s);return;}
     if(k==='obras'){if(B.sides[1-s].obras>0){await say('¡Pero esa calle ya está cortada!');return;}await playFX(id,s);B.sides[1-s].obras=3;renderPlates();await say(`¡Obras en el lado de ${label(t)}!`,'Durante 3 turnos no puede cambiar de político y pierde vida en el atasco.');return;}
-    if(k==='caganer'){if(B.sides[1-s].caganer){await say('¡Ya hay un caganer ahí!');return;}await playFX(id,s);B.sides[1-s].caganer=true;renderPlates();await say(`¡Hay un caganer en el lado de ${t.side===0?'tu equipo':'el rival'}!`,'Cada político que entre perderá vida al pisarlo.');return;}
+    if(k==='caganer'){if(B.sides[1-s].caganer){await say('¡Ya hay un caganer ahí!');return;}await playFX(id,s);B.sides[1-s].caganer=true;renderPlates();await say(`¡Hay un caganer en el lado de ${t.side===ME?'tu equipo':'el rival'}!`,'Cada político que entre perderá vida al pisarlo.');return;}
     if(k==='publico'){if(B.sides[s].publico>0){await say('¡Su público ya está aplaudiendo!');return;}await playFX(id,s);B.sides[s].publico=5;renderPlates();await say(`¡Llega el público de ${label(u)}!`,'Le aplaudirán todo y abuchearán al rival.');return;}
     return;
   }
@@ -280,7 +284,7 @@ async function statusMove(s,mv,id){
     await inflict(t,k);return;
   }
   if(k==='swaphp'){const fu=u.hp/u.max,ft=t.hp/t.max;u.hp=Math.max(1,Math.round(ft*u.max));t.hp=Math.max(1,Math.round(fu*t.max));renderPlates();await say('¡Por el cambio! Se intercambian la vida.',`${label(u)} queda al ${Math.round(ft*100)}% y ${label(t)} al ${Math.round(fu*100)}%.`);return;}
-  if(k==='parlem'){const ch=Math.pow(.5,u.vol.parlemCount||0);u.vol.parlemCount=(u.vol.parlemCount||0)+1;if(t.vol.parlem||Math.random()>=ch){await say('¡Pero el rival no quiere hablar! Ha fallado.');return;}t.vol.parlem=true;renderPlates();await say(`${label(t)} acepta sentarse a dialogar.`,'Perderá su próximo turno.');return;}
+  if(k==='parlem'){const ch=Math.pow(.5,u.vol.parlemCount||0);u.vol.parlemCount=(u.vol.parlemCount||0)+1;if(t.vol.parlem||azar()>=ch){await say('¡Pero el rival no quiere hablar! Ha fallado.');return;}t.vol.parlem=true;renderPlates();await say(`${label(t)} acepta sentarse a dialogar.`,'Perderá su próximo turno.');return;}
   if(k==='confuse'){if(!(await confuse(t)))await say(`${label(t)} ya está en pleno lío.`);return;}
   if(k==='seed'){if(t.types.includes('asa')){await say(`No le afecta a ${label(t)}. Ya vive en asamblea.`);return;}if(t.vol.seed){await say('¡Pero ya le están escuchando!');return;}t.vol.seed=true;await say(`${label(t)} entra en un proceso de escucha sin fin.`);return;}
 }
@@ -298,11 +302,11 @@ async function endTurn(){
     if(m.hp>0&&B.sides[s].obras>0){const d=Math.max(1,Math.floor(m.max/8));hurt(m,d);flash(s);await say(`${label(m)} sigue atrapado en el atasco de las obras.`);await stepAside(m);}
     if(m.hp>0&&B.field.w==='sun'&&m.p.id==='ayuso'){if(m.hp<m.max){heal(m,Math.max(1,Math.floor(m.max/16)));await say(`${label(m)} se toma algo en la terraza.`,'Recupera un poco de PS.');}await addCana(m,s);}
     if(m.hp>0&&m.vol.drunk){const pp=dkPhase(m);m.vol.drunk--;if(m.vol.drunk){renderPlates();SND.sfx('glug');await fxRun(c=>all(pop('🥃',up(c.a,64),{size:36,d:900}),word('¡HIC!',up(c.a,100),{color:'#ffd36b',size:20,d:800})),s);await say(`¡${m.name} pasa de ${DKPH[pp]} a ${DKPH[dkPhase(m)].toUpperCase()}!`,dkPhase(m)===3?'🍺🍺🍺 Ya no sabe ni dónde está.':'🍺🍺 Cada vez la lía más.');}
-      if(!m.vol.drunk){delete m.vol.drunk;renderPlates();m.status='slp';m.slp=1+rnd(2);SND.sfx('sad');await fxRun(c=>all(pop('🤕',up(c.a,64),{size:40,d:1100}),word('RESACA',up(c.a,100),{color:'#c3bcb1',size:20,d:1100})),s);renderPlates();await say(`A ${label(m)} se le pasa la fiesta… ¡y llega la resaca!`,'🤕 Se echa una siesta.');}}
+      if(!m.vol.drunk){delete m.vol.drunk;renderPlates();m.status='slp';m.slp=1+rndE(2);SND.sfx('sad');await fxRun(c=>all(pop('🤕',up(c.a,64),{size:40,d:1100}),word('RESACA',up(c.a,100),{color:'#c3bcb1',size:20,d:1100})),s);renderPlates();await say(`A ${label(m)} se le pasa la fiesta… ¡y llega la resaca!`,'🤕 Se echa una siesta.');}}
   }
   for(const s of [0,1]){
     const sd=B.sides[s];
-    if(sd.obras>0){sd.obras--;if(!sd.obras){renderPlates();await say(`Terminan las obras en el lado de ${s===0?'tu equipo':'el rival'}.`);}}
+    if(sd.obras>0){sd.obras--;if(!sd.obras){renderPlates();await say(`Terminan las obras en el lado de ${s===ME?'tu equipo':'el rival'}.`);}}
     if(sd.publico>0){sd.publico--;if(!sd.publico){renderPlates();await say('El público de Santi se vuelve en los autobuses.');}}
   }
   if(B.field.w){B.field.turns--;if(B.field.turns<=0){const w=B.field.w;B.field.w=null;renderPlates();await say(w==='rain'?'Deja de llover en el plató.':'Se recogen las terrazas.');}}
@@ -312,25 +316,31 @@ async function endTurn(){
 }
 async function faintCheck(){
   await resistCheck();
-  for(const s of [1,0]){const m=active(s);if(m.hp<=0&&!m.fainted){m.fainted=true;m.status=null;m.vol={};m.types=m.p.types.slice();if(m.p.id==='abascal')B.sides[s].publico=0;if(s===0&&m.p.legend)SND.music('battle');await say(`¡${label(m)} se queda sin argumentos!`,null,{bub:{s,m,line:m.p.ko}});await koFly(s);}}
-  if(B.teams[1].every(m=>m.hp<=0)){B.over=true;finish(true);return;}
-  if(B.teams[0].every(m=>m.hp<=0)){B.over=true;finish(false);return;}
+  for(const s of [1,0]){const m=active(s);if(m.hp<=0&&!m.fainted){m.fainted=true;m.status=null;m.vol={};m.types=m.p.types.slice();if(m.p.id==='abascal')B.sides[s].publico=0;if(s===ME&&m.p.legend)SND.music('battle');await say(`¡${label(m)} se queda sin argumentos!`,null,{bub:{s,m,line:m.p.ko}});await koFly(s);}}
+  // si caen los dos equipos a la vez, gana el lado 0 (igual en los dos móviles)
+  if(B.teams[1].every(m=>m.hp<=0)){B.over=true;finish(ME===0);return;}
+  if(B.teams[0].every(m=>m.hp<=0)){B.over=true;finish(ME===1);return;}
 }
 async function replaceFainted(){
-  while(!B.over&&active(1).hp<=0){await doSwitch(1,aiReplace(),true);await faintCheck();}
-  while(!B.over&&active(0).hp<=0){const idx=await askSwitch(true);await doSwitch(0,idx,true);await faintCheck();}
+  while(!B.over&&active(1).hp<=0){await doSwitch(1,await pedirRelevo(1),true);await faintCheck();}
+  while(!B.over&&active(0).hp<=0){await doSwitch(0,await pedirRelevo(0),true);await faintCheck();}
+}
+// Quién elige al que sale tras un KO: el jugador de este móvil, la máquina o el rival online
+async function pedirRelevo(s){
+  if(ONLINE)return s===ME?ONLINE.decide('relevo',()=>askSwitch(true)):ONLINE.espera('relevo');
+  return s===0?askSwitch(true):aiReplace();
 }
 function resetVol(m){m.vol={};m.stages={atk:0,def:0,spa:0,spd:0,spe:0};m.types=m.p.types.slice();}
 async function doSwitch(s,idx,afterFaint){
   const old=active(s);
   if(!afterFaint&&old.hp>0){
     spriteOut(s);SND.sfx('whoosh');
-    await say(s===0?`¡Vuelve, ${old.name}!`:`El rival retira a ${old.name}.`);
+    await say(s===ME?`¡Vuelve, ${old.name}!`:`El rival retira a ${old.name}.`);
   }
   if(old.p.id==='abascal')B.sides[s].publico=0;
   resetVol(old);
   B.act[s]=idx;const n=active(s);resetVol(n);setSprite(s);SND.cry(n.p.id);if(n.p.legend)await legendIntro(s);updateMusic();
-  await say(s===0?`¡Adelante, ${n.name}!`:`El rival saca a ${n.name}.`,null,{bub:{s,m:n,line:n.p.entry}});
+  await say(s===ME?`¡Adelante, ${n.name}!`:`El rival saca a ${n.name}.`,null,{bub:{s,m:n,line:n.p.entry}});
   if(B.sides[s].caganer){const d=Math.max(1,Math.floor(n.max/8));hurt(n,d);flash(s);await say(`¡${label(n)} pisa el caganer!`,`Pierde ${d} PS.`);}
   if(n.hp>0){await onEntry(s);await checkRivalry();}
 }
