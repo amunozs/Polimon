@@ -43,6 +43,14 @@ jobs:
           rsync -a --exclude '.git' --exclude '.github' --exclude 'pruebas' prod/ _site/
           rsync -a --exclude '.git' --exclude '.github' --exclude 'pruebas' pre/ _site/pre/
           touch _site/.nojekyll
+      - name: Poner la versión en los archivos (para que el móvil no use copias viejas)
+        run: |
+          # Cada .js y .css se pide como archivo.js?v=<último cambio de su rama>.
+          # Cuando hay un cambio, la dirección cambia y el navegador descarga lo nuevo.
+          version() { sed -E -i "s#(src|href)=\"((js/|css/|config\.js)[^\"?]*)\"#\1=\"\2?v=$2\"#g" "$1"; }
+          version _site/index.html "$(git -C prod rev-parse --short HEAD)"
+          version _site/pre/index.html "$(git -C pre rev-parse --short HEAD)"
+          grep -c '?v=' _site/index.html _site/pre/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
