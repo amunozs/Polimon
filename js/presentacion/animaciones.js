@@ -188,10 +188,12 @@ const FX={
     pn.innerHTML=`<div class="cish">ENCUESTA CIS<small>Estimación de voto</small></div><svg class="hemi" viewBox="0 0 200 116"><g class="segs"></g><line class="hbase" x1="8" y1="104" x2="192" y2="104" stroke="#1c1a24" stroke-width="2"/><text class="hpct" x="100" y="98" text-anchor="middle">29%</text></svg>`;
     const g=pn.querySelector('.segs'),txt=pn.querySelector('.hpct');
     const segs=P0.map(x=>{const e=document.createElementNS(ns,'circle');e.setAttribute('cx',100);e.setAttribute('cy',104);e.setAttribute('r',70);e.setAttribute('fill','none');e.setAttribute('stroke',x.c);e.setAttribute('stroke-width',36);e.setAttribute('pathLength',360);g.appendChild(e);return e;});
+    const lab=document.createElementNS(ns,'text');lab.setAttribute('class','hlab');lab.setAttribute('text-anchor','middle');lab.setAttribute('dominant-baseline','central');lab.textContent='PSOE';g.appendChild(lab);
     // dibuja el reparto: p = % del rojo. Hasta 100 se come a los demás; después sigue dando la vuelta y crece
     const draw=p=>{
       const rest=Math.max(0,100-p)/71;let a=0;
       P0.forEach((x,k)=>{const v=x.yo?p:x.v*rest;const span=Math.min(360,v*1.8);
+        if(x.yo){const m=(180+a+Math.min(span,330)/2)*Math.PI/180;lab.setAttribute('x',100+70*Math.cos(m));lab.setAttribute('y',104+70*Math.sin(m));}
         segs[k].setAttribute('stroke-dasharray',`${Math.max(0,span-(x.yo?0:.6))} 360`);
         segs[k].setAttribute('transform',`rotate(${180+a} 100 104)`);a+=span;});
       const k=p>200?1+(p-200)/110:1;g.setAttribute('transform',`translate(100 104) scale(${k}) translate(-100 -104)`);
