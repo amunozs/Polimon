@@ -77,6 +77,7 @@ Botón **👥 Retar** en la elección de equipo: crea una sala y da un enlace (`
 - Sin servidor propio: los móviles se encuentran con el servicio público gratuito de PeerJS y luego hablan directamente (WebRTC).
 - Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
 - Código: `js/online.js`. Para probarlo en un solo navegador: `?local=1`.
+- Pruebas: `python3 pruebas/online.py [combates]` (canal local) o con `--real` (PeerJS por internet). En GitHub se lanzan solas con cada cambio en `pre` (pestaña Actions, «Prueba online»).
 - Para quitarlo: borrar `js/online.js`, su `<script>` y el botón `btnReto` de `index.html`.
 
 ## Entornos

@@ -1,0 +1,32 @@
+# Prueba automática del modo online (pruebas/online.py) cada vez que hay cambios en pre u online.
+# Abre dos navegadores en una máquina de GitHub, uno reta y otro acepta, y juegan combates completos:
+#   1) con un canal local del navegador (prueba la lógica del combate),
+#   2) con la conexión real de PeerJS por internet (prueba crear la sala, el enlace y la conexión).
+# No bloquea la publicación: si falla, sale en rojo en la pestaña Actions del repositorio.
+name: Prueba online
+
+on:
+  push:
+    branches: [pre, online]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar navegador de pruebas
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Combates con canal local
+        run: python pruebas/online.py 3
+      - name: Combates con PeerJS real (por internet)
+        run: python pruebas/online.py 3 --real
