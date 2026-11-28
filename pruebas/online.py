@@ -8,6 +8,7 @@
 # Uso:
 #   python3 pruebas/online.py [combates]            → canal local del navegador (sin internet)
 #   python3 pruebas/online.py [combates] --real     → conexión real con PeerJS (necesita internet)
+#   --url URL      prueba una web ya publicada (p. ej. https://amunozs.github.io/Polimon/) en vez de los archivos locales
 #   --chrome RUTA  usa ese Chrome en vez del de Playwright
 # Sale con código 1 si algo falla.
 import asyncio, sys, pathlib, threading, functools, http.server, socketserver, random
@@ -17,7 +18,8 @@ RAIZ=pathlib.Path(__file__).resolve().parent.parent
 args=[a for a in sys.argv[1:]]
 REAL='--real' in args
 CHROME=args[args.index('--chrome')+1] if '--chrome' in args else None
-nums=[a for a in args if a.isdigit()]
+URL=args[args.index('--url')+1] if '--url' in args else None
+nums=[a for i,a in enumerate(args) if a.isdigit() and (i==0 or args[i-1] not in ('--url','--chrome'))]
 N=int(nums[0]) if nums else 5
 LOCAL='' if REAL else '&local=1'
 T_CONEXION=60000 if REAL else 15000
@@ -95,15 +97,15 @@ async def abandono(ctx,url):
     return ok
 
 async def main():
-    srv,url=servir()
-    print(f"Modo online · {'PeerJS real' if REAL else 'canal local'} · {N} combates",flush=True)
+    srv,url=(None,URL.rstrip('/')+'/') if URL else servir()
+    print(f"Modo online · {'PeerJS real' if REAL else 'canal local'} · {N} combates · {url if URL else 'archivos locales'}",flush=True)
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME,args=['--disable-features=WebRtcHideLocalIpsWithMdns'])
         ctx=await b.new_context(viewport={'width':390,'height':760})
         res=[await combate(ctx,url,k) for k in range(N)]
         res.append(await abandono(ctx,url))
         await b.close()
-    srv.shutdown()
+    if srv:srv.shutdown()
     bien=sum(res);print(f'Resultado: {bien}/{len(res)} pruebas bien')
     sys.exit(0 if bien==len(res) else 1)
 
