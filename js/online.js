@@ -276,7 +276,7 @@ async function aceptarReto(){
   }
   if(!$('#sheet').classList.contains('on')){canal.cerrar();return;}
   ses=sesionOnline(canal);
-  st('¡Conectado! Esperando a que empiece el debate…');
+  st('¡Conectado! Esperando a que empiece el debate… Si tu amigo está en WhatsApp, dile que vuelva a la pantalla del juego.');
   canal.send({t:'hola',v:ONLINE_V,w:VERSION_WEB,equipo});
 }
 
