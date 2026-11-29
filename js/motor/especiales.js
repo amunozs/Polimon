@@ -85,7 +85,7 @@ async function resistCheck(){
   if(!B||!B.teams)return;
   for(const s of [0,1])for(const m of B.teams[s]){
     if(!m.resistPending)continue;delete m.resistPending;renderPlates();
-    if(m===active(s))await resistFX(s);
+    if(m===active(s)){await verHab(m,'Aguanta con 1 PS',true);await resistFX(s);}
     await say(`¡${m.name} todavía resiste!`);
   }
 }
@@ -193,6 +193,12 @@ async function transformPana(s){
 
 /* ---------- Maletero de Puchi ---------- */
 // Rótulo de habilidad: entra desde el lado del personaje (sirve para cualquier habilidad)
+// Cartel de habilidad: la primera vez que salta en el combate (o siempre, si cada=true)
+async function verHab(m,sub,cada){
+  if(!m||!m.p.ability||!ABIL[m.p.ability])return;
+  if(!cada){m.habVista=m.habVista||{};if(m.habVista[m.p.ability])return;m.habVista[m.p.ability]=true;}
+  await abilityBanner(m.side,ABIL[m.p.ability].n.toUpperCase(),sub);
+}
 async function abilityBanner(s,name,sub){
   SND.sfx('chime');
   await fxRun(c=>{const W=$('#field').clientWidth;const at=P(W/2,c.a.y-70<40?60:c.a.y-70);

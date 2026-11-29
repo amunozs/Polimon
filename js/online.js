@@ -36,40 +36,78 @@ function cargarPeerJS(){
 async function canalAnfitrion(code,ev){
   if(PRUEBA_LOCAL){
     const bc=new BroadcastChannel(SALA+code);bc.onmessage=e=>{if(e.data.para==='host')ev.msg(e.data.d);};
-    return {send:d=>bc.postMessage({para:'guest',d}),cerrar:()=>bc.close()};
+    return {send:d=>bc.postMessage({para:'guest',d}),cerrar:()=>bc.close(),reactivar:()=>{}};
   }
   await cargarPeerJS();
-  return new Promise((res,rej)=>{
-    const peer=new Peer(SALA+code,{debug:0});let conn=null,cerrado=false;
-    const c={send:d=>{if(conn&&conn.open)conn.send(d);},cerrar:()=>{cerrado=true;try{peer.destroy();}catch(_){}}};
-    peer.on('open',()=>res(c));
-    peer.on('connection',k=>{
+  let peer=null,conn=null,cerrado=false,abierta=false;
+  const nuevaSala=()=>new Promise((res,rej)=>{
+    const p=new Peer(SALA+code,{debug:0});peer=p;
+    p.on('open',()=>{abierta=true;ev.sala&&ev.sala(true);res();});
+    p.on('connection',k=>{
       if(conn&&conn.open){k.on('open',()=>k.close());return;}
       conn=k;k.on('data',d=>ev.msg(d));k.on('close',()=>{if(!cerrado)ev.cerrado();});k.on('error',()=>{if(!cerrado)ev.cerrado();});
     });
-    // si el móvil se va a WhatsApp y vuelve, la sala se recupera
-    peer.on('disconnected',()=>{if(!cerrado&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(_){}},800);});
-    peer.on('error',e=>{if(!conn)rej(e);});
+    p.on('disconnected',()=>{ev.sala&&ev.sala(false);if(!cerrado)setTimeout(c.reactivar,1500);});
+    p.on('error',e=>{if(e&&e.type==='peer-unavailable')return;rej(e);if(abierta&&!cerrado&&!conn)setTimeout(c.reactivar,3000);});
   });
+  const c={
+    send:d=>{if(conn&&conn.open)conn.send(d);},
+    cerrar:()=>{cerrado=true;document.removeEventListener('visibilitychange',alVolver);try{peer.destroy();}catch(_){}},
+    // Si el móvil se fue a WhatsApp y la página se durmió, la sala se vuelve a abrir con el mismo código
+    reactivar:()=>{
+      if(cerrado||(conn&&conn.open))return;
+      if(peer&&!peer.destroyed&&!peer.disconnected)return;
+      ev.sala&&ev.sala(false);
+      if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect();return;}catch(_){}}
+      try{if(peer)peer.destroy();}catch(_){}
+      nuevaSala().catch(()=>{});
+    }
+  };
+  const alVolver=()=>{if(document.visibilityState==='visible')c.reactivar();};
+  document.addEventListener('visibilitychange',alVolver);
+  addEventListener('online',()=>c.reactivar());
+  await nuevaSala();
+  return c;
 }
+// El retado reintenta durante un rato: el que reta puede tener la página dormida (por ejemplo, en WhatsApp)
 async function canalInvitado(code,ev){
   if(PRUEBA_LOCAL){
     const bc=new BroadcastChannel(SALA+code);bc.onmessage=e=>{if(e.data.para==='guest')ev.msg(e.data.d);};
     return {send:d=>bc.postMessage({para:'host',d}),cerrar:()=>bc.close()};
   }
   await cargarPeerJS();
-  return new Promise((res,rej)=>{
-    const peer=new Peer({debug:0});let cerrado=false,ok=false;
-    const t=setTimeout(()=>{if(!ok){try{peer.destroy();}catch(_){}rej(new Error('tiempo'));}},25000);
-    peer.on('open',()=>{
-      const k=peer.connect(SALA+code,{reliable:true});
-      k.on('open',()=>{ok=true;clearTimeout(t);res({send:d=>{if(k.open)k.send(d);},cerrar:()=>{cerrado=true;try{peer.destroy();}catch(_){}}});});
-      k.on('data',d=>ev.msg(d));
-      k.on('close',()=>{if(ok&&!cerrado)ev.cerrado();});k.on('error',()=>{if(ok&&!cerrado)ev.cerrado();});
-    });
-    peer.on('error',e=>{if(!ok){clearTimeout(t);try{peer.destroy();}catch(_){}rej(new Error(e&&e.type==='peer-unavailable'?'noexiste':'red'));}});
+  const LIMITE=Date.now()+150000;
+  let peer=null,cerrado=false,ok=false;
+  const abrirPeer=()=>new Promise((res,rej)=>{
+    const p=new Peer({debug:0});peer=p;let listo=false;
+    p.on('open',()=>{listo=true;res(p);});
+    p.on('error',e=>{if(!listo){try{p.destroy();}catch(_){}rej(new Error('red'));}else if(e&&e.type==='peer-unavailable'&&p.__fallo)p.__fallo('noexiste');});
+    setTimeout(()=>{if(!listo){try{p.destroy();}catch(_){}rej(new Error('red'));}},15000);
   });
+  const intentar=()=>new Promise(res=>{
+    const k=peer.connect(SALA+code,{reliable:true});let fin=false;
+    const acaba=v=>{if(fin)return;fin=true;peer.__fallo=null;clearTimeout(t);if(!v){try{k.close();}catch(_){}}res(v);};
+    peer.__fallo=()=>acaba(null);
+    const t=setTimeout(()=>acaba(null),12000);
+    k.on('open',()=>acaba(k));
+  });
+  let intento=0;
+  while(Date.now()<LIMITE&&!cerrado){
+    if(!peer||peer.destroyed||peer.disconnected){try{if(peer)peer.destroy();}catch(_){}try{await abrirPeer();}catch(e){if(Date.now()+3000>LIMITE)throw e;await sleepReal(3000);continue;}}
+    const k=await intentar();
+    if(k){
+      ok=true;
+      k.on('data',d=>ev.msg(d));
+      k.on('close',()=>{if(!cerrado)ev.cerrado();});k.on('error',()=>{if(!cerrado)ev.cerrado();});
+      return {send:d=>{if(k.open)k.send(d);},cerrar:()=>{cerrado=true;try{peer.destroy();}catch(_){}}};
+    }
+    intento++;ev.reintento&&ev.reintento(intento);
+    await sleepReal(3000);
+  }
+  try{peer.destroy();}catch(_){}
+  throw new Error('noexiste');
 }
+const sleepReal=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- Sesión de combate: decisiones de cada lado ---------- */
 // Huella del estado del combate, para detectar si los dos móviles dejan de coincidir
@@ -173,7 +211,7 @@ async function crearReto(){
     <div class="olink" id="olLink">Preparando la sala…</div>
     <div class="olbtns"><button class="btn" type="button" id="olShare" disabled>📤 Compartir enlace</button><button class="btn ghost" type="button" id="olCopy" disabled>📋 Copiar</button></div>
     <p class="olst" id="olSt">Preparando la sala…</p>
-    <p class="olnote">No cierres esta página mientras esperas. Los dos tenéis que estar conectados a la vez.</p>`);
+    <p class="olnote"><b>Importante:</b> después de mandar el enlace, vuelve a esta pantalla y déjala abierta hasta que tu amigo entre. Si el móvil la tiene en segundo plano, tu amigo no te encuentra.</p>`);
   alCerrarHoja=()=>{if(!empezado&&canal)canal.cerrar();};
   const st=t=>{const e=$('#olSt');if(e)e.textContent=t;};
   const ev={
@@ -187,7 +225,8 @@ async function crearReto(){
         empezarOnline(teams,0,seed,canal,ses);
       }else if(ses)ses.recibir(d);
     },
-    cerrado(){if(empezado)rivalFuera('Se ha perdido la conexión con tu rival.');else st('⏳ Esperando a que tu amigo abra el enlace…');}
+    cerrado(){if(empezado)rivalFuera('Se ha perdido la conexión con tu rival.');else st('⏳ Esperando a que tu amigo abra el enlace…');},
+    sala(activa){if(!empezado&&canal)st(activa?'⏳ Esperando a que tu amigo abra el enlace…':'🔄 Reactivando la sala…');}
   };
   for(let intento=0;intento<3&&!canal;intento++){
     try{canal=await canalAnfitrion(code,ev);}catch(e){if(e&&e.type==='unavailable-id'){code=codigoReto();continue;}break;}
@@ -224,19 +263,20 @@ async function aceptarReto(){
       else if(d.t==='version')st('Tenéis versiones distintas del juego. Recargad la página los dos y volved a probar.');
       else if(ses)ses.recibir(d);
     },
-    cerrado(){if(empezado)rivalFuera('Se ha perdido la conexión con tu rival.');else st('Se ha cortado la conexión antes de empezar. Pide a tu amigo que cree otro reto.');}
+    cerrado(){if(empezado)rivalFuera('Se ha perdido la conexión con tu rival.');else st('Se ha cortado la conexión antes de empezar. Pide a tu amigo que cree otro reto.');},
+    reintento(n){st(`⏳ Buscando a tu amigo… Si se ha ido a WhatsApp, dile que vuelva a la pantalla del juego. (intento ${n+1})`);}
   };
   try{canal=await canalInvitado(RETO,ev);}
   catch(e){
     const m=e&&e.message;
-    st(m==='noexiste'?'Este reto ya no está disponible: puede que tu amigo haya cerrado la página. Pídele que cree otro.':m==='carga'?'No se ha podido cargar la conexión. Comprueba tu internet.':'No se ha podido conectar con tu amigo. Probad otra vez o con otra red (por ejemplo, datos móviles).');
+    st((m==='noexiste'?'No encuentro a tu amigo: puede que haya cerrado la página o la tenga en segundo plano. Pídele que vuelva al juego o que cree otro reto.':m==='carga'?'No se ha podido cargar la conexión. Comprueba tu internet.':'No se ha podido conectar con tu amigo. Probad otra vez o con otra red (por ejemplo, datos móviles).')+` (código: ${m||'desconocido'})`);
     $('#pane').insertAdjacentHTML('beforeend','<button class="btn ghost" type="button" id="olSolo" style="margin-top:10px">Jugar contra la máquina</button>');
     $('#olSolo').onclick=()=>{closeSheet();volverMenuOnline();};
     return;
   }
   if(!$('#sheet').classList.contains('on')){canal.cerrar();return;}
   ses=sesionOnline(canal);
-  st('¡Conectado! Esperando a que empiece el debate…');
+  st('¡Conectado! Esperando a que empiece el debate… Si tu amigo está en WhatsApp, dile que vuelva a la pantalla del juego.');
   canal.send({t:'hola',v:ONLINE_V,w:VERSION_WEB,equipo});
 }
 

@@ -9,6 +9,11 @@ on:
   push:
     branches: [pre, online]
   workflow_dispatch:
+    inputs:
+      url:
+        description: 'Web publicada a probar (vacío = archivos de la rama)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -27,6 +32,11 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
       - name: Combates con canal local
+        if: ${{ !inputs.url }}
         run: python pruebas/online.py 3
       - name: Combates con PeerJS real (por internet)
+        if: ${{ !inputs.url }}
         run: python pruebas/online.py 3 --real
+      - name: Combates contra la web publicada
+        if: ${{ inputs.url }}
+        run: python pruebas/online.py 3 --real --url "${{ inputs.url }}"
