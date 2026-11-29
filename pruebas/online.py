@@ -3,7 +3,8 @@
 #   - los dos terminan con el mismo resultado (vida de cada personaje y ganador),
 #   - no aparece el aviso de que los móviles no coinciden,
 #   - no hay errores de JavaScript,
-#   - si uno abandona, al otro le llega el aviso.
+#   - si uno abandona, al otro le llega el aviso,
+#   - con --real: si el que reta tiene la página dormida o sin red cuando el otro acepta, al volver se conectan.
 #
 # Uso:
 #   python3 pruebas/online.py [combates]            → canal local del navegador (sin internet)
@@ -96,6 +97,38 @@ async def abandono(ctx,url):
     await A.close();await Bp.close()
     return ok
 
+async def dormido(ctx,url,modo):
+    # El que reta crea la sala y su página se «duerme» (congelada, como en segundo plano) o se queda sin red;
+    # mientras, el amigo acepta. A los 20 s el que reta vuelve: tienen que conectarse y jugar.
+    errs=[]
+    A=await ctx.new_page();Bp=await ctx.new_page();escucha(A,'reta',errs);escucha(Bp,'retado',errs)
+    await A.goto(url+'?x=1'+LOCAL);await A.evaluate('SPEED=0');await A.evaluate(AUTO)
+    await A.evaluate(EQUIPO_A+"show('select');crearReto();")
+    await A.wait_for_function("document.querySelector('#olLink').textContent.includes('reto=')",timeout=T_CONEXION)
+    enlace=await A.evaluate("document.querySelector('#olLink').textContent")
+    cdp=await ctx.new_cdp_session(A)
+    if modo=='congelada':await cdp.send('Page.setWebLifecycleState',{'state':'frozen'})
+    else:
+        await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{'offline':True,'latency':0,'downloadThroughput':-1,'uploadThroughput':-1})
+    await Bp.goto(enlace);await Bp.evaluate('SPEED=0');await Bp.evaluate(AUTO)
+    await Bp.evaluate(EQUIPO_B+"document.querySelector('#btnGo').click();")
+    await asyncio.sleep(20)
+    estado=await Bp.evaluate("(document.querySelector('#olSt')||{}).textContent||''")
+    if modo=='congelada':await cdp.send('Page.setWebLifecycleState',{'state':'active'})
+    else:await cdp.send('Network.emulateNetworkConditions',{'offline':False,'latency':0,'downloadThroughput':-1,'uploadThroughput':-1})
+    await A.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    ok=True
+    try:
+        await A.wait_for_function('window.__res!==undefined',timeout=240000)
+        await Bp.wait_for_function('window.__res!==undefined',timeout=60000)
+        ra=await A.evaluate('[window.__res,window.__hp]');rb=await Bp.evaluate('[window.__res,window.__hp]')
+        ok=ra[0]!=rb[0] and ra[1]==rb[1] and not errs
+    except Exception:
+        ok=False
+    print(f"sala {modo} 20 s: {'OK' if ok else 'FALLA'} · el amigo veía: «{estado.strip()[:90]}»"+('' if ok else f' · reta: «{await A.evaluate("(document.querySelector('#olSt')||{}).textContent||document.querySelector('#msgText').textContent")}» · retado: «{await Bp.evaluate("(document.querySelector('#olSt')||{}).textContent||document.querySelector('#msgText').textContent")}» · errores {errs[:3]}'),flush=True)
+    await A.close();await Bp.close()
+    return ok
+
 async def main():
     srv,url=(None,URL.rstrip('/')+'/') if URL else servir()
     print(f"Modo online · {'PeerJS real' if REAL else 'canal local'} · {N} combates · {url if URL else 'archivos locales'}",flush=True)
@@ -104,6 +137,8 @@ async def main():
         ctx=await b.new_context(viewport={'width':390,'height':760})
         res=[await combate(ctx,url,k) for k in range(N)]
         res.append(await abandono(ctx,url))
+        if REAL:
+            for modo in ('congelada','sin red'):res.append(await dormido(ctx,url,modo))
         await b.close()
     if srv:srv.shutdown()
     bien=sum(res);print(f'Resultado: {bien}/{len(res)} pruebas bien')
