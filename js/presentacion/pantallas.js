@@ -21,7 +21,7 @@ function renderGrid(){
       <button class="fx" type="button" data-ficha="${p.id}">Ver ficha</button>
     </div>`;}).join('');
   $('#slots').innerHTML=[0,1,2].map(i=>{const p=POLBY[picked[i]];return p?`<div class="slot full" style="--c1:${c1(p)}"><img src="${IMG(p.id)}" alt="${esc(p.name)}"></div>`:'<div class="slot"></div>';}).join('');
-  $('#btnGo').disabled=picked.length!==3;const br=$('#btnReto');if(br)br.disabled=picked.length!==3;
+  $('#btnGo').disabled=picked.length!==3;
 }
 function togglePick(id){
   const p=POLBY[id];

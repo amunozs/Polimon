@@ -1,5 +1,5 @@
-# Prueba del modo online: abre dos «móviles» (dos pestañas), uno reta y el otro acepta,
-# y juegan solos combates completos pulsando botones al azar. Comprueba que:
+# Prueba del modo online: abre dos «móviles» (dos pestañas), uno reta, el otro acepta el reto,
+# los dos eligen equipo y juegan solos combates completos pulsando botones al azar. Comprueba que:
 #   - los dos terminan con el mismo resultado (vida de cada personaje y ganador),
 #   - no aparece el aviso de que los móviles no coinciden,
 #   - no hay errores de JavaScript,
@@ -52,16 +52,25 @@ async def conectar(ctx,url,errs,rapido=True,auto=True):
     await A.goto(url+'?x=1'+LOCAL)
     if rapido:await A.evaluate('SPEED=0')
     if auto:await A.evaluate(AUTO)
-    await A.evaluate(EQUIPO_A+"show('select');crearReto();")
+    await A.evaluate("show('select');crearReto();")
     await A.wait_for_function("document.querySelector('#olLink')&&document.querySelector('#olLink').textContent.includes('reto=')",timeout=T_CONEXION)
     enlace=await A.evaluate("document.querySelector('#olLink').textContent")
     await Bp.goto(enlace)
     if rapido:await Bp.evaluate('SPEED=0')
     if auto:await Bp.evaluate(AUTO)
+    await Bp.click('#olAcepta')
+    await elegir(A,Bp)
+    return A,Bp
+
+# Los dos ven «¡Reto aceptado!», pasan a elegir equipo y pulsan «¡Listo!»
+async def elegir(A,Bp):
+    LISTOS="document.body.classList.contains('retado')&&document.querySelector('#scr-select').classList.contains('on')&&!document.querySelector('#sheet').classList.contains('on')"
+    await A.wait_for_function(LISTOS,timeout=T_CONEXION)
+    await Bp.wait_for_function(LISTOS,timeout=T_CONEXION)
+    await A.evaluate(EQUIPO_A+"document.querySelector('#btnGo').click();")
     await Bp.evaluate(EQUIPO_B+"document.querySelector('#btnGo').click();")
     await A.wait_for_function("document.querySelector('#scr-battle').classList.contains('on')",timeout=T_CONEXION)
     await Bp.wait_for_function("document.querySelector('#scr-battle').classList.contains('on')",timeout=T_CONEXION)
-    return A,Bp
 
 async def combate(ctx,url,k):
     errs=[]
@@ -103,7 +112,7 @@ async def dormido(ctx,url,modo):
     errs=[]
     A=await ctx.new_page();Bp=await ctx.new_page();escucha(A,'reta',errs);escucha(Bp,'retado',errs)
     await A.goto(url+'?x=1'+LOCAL);await A.evaluate('SPEED=0');await A.evaluate(AUTO)
-    await A.evaluate(EQUIPO_A+"show('select');crearReto();")
+    await A.evaluate("show('select');crearReto();")
     await A.wait_for_function("document.querySelector('#olLink').textContent.includes('reto=')",timeout=T_CONEXION)
     enlace=await A.evaluate("document.querySelector('#olLink').textContent")
     cdp=await ctx.new_cdp_session(A)
@@ -111,7 +120,7 @@ async def dormido(ctx,url,modo):
     else:
         await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{'offline':True,'latency':0,'downloadThroughput':-1,'uploadThroughput':-1})
     await Bp.goto(enlace);await Bp.evaluate('SPEED=0');await Bp.evaluate(AUTO)
-    await Bp.evaluate(EQUIPO_B+"document.querySelector('#btnGo').click();")
+    await Bp.click('#olAcepta')
     await asyncio.sleep(20)
     estado=await Bp.evaluate("(document.querySelector('#olSt')||{}).textContent||''")
     if modo=='congelada':await cdp.send('Page.setWebLifecycleState',{'state':'active'})
@@ -119,6 +128,7 @@ async def dormido(ctx,url,modo):
     await A.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     ok=True
     try:
+        await elegir(A,Bp)
         await A.wait_for_function('window.__res!==undefined',timeout=240000)
         await Bp.wait_for_function('window.__res!==undefined',timeout=60000)
         ra=await A.evaluate('[window.__res,window.__hp]');rb=await Bp.evaluate('[window.__res,window.__hp]')
