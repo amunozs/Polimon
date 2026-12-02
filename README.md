@@ -60,6 +60,8 @@ Los ficheros se cargan en ese orden desde `index.html`. Todos comparten las mism
 
 **Cambiar la imagen de un personaje:** sustituye `img/<id>.webp` y cambia `version` en `config.js` para que los móviles no se queden con la antigua.
 
+**Versiones nuevas en el móvil:** al publicar, cada `.js` y `.css` lleva `?v=<commit>`. Como GitHub guarda `index.html` unos minutos en caché, el juego pregunta al abrirse (y al volver a la pestaña) por la página sin caché; si hay otra versión, recarga solo. Nunca lo hace a mitad de un combate o de un reto (`comprobarVersion` en `js/inicio.js`).
+
 ### Añadir un personaje nuevo
 
 1. Imagen en `img/<id>.webp` (cuadrada, fondo transparente).

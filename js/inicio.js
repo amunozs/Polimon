@@ -36,6 +36,25 @@ $('#btnQuit').onclick=()=>{if(ONLINE){const o=ONLINE;if(o.cancelar)o.cancelar();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.music(null);else if($('#scr-battle').classList.contains('on')&&B&&!B.over)SND.music('battle');else if($('#scr-select').classList.contains('on'))SND.music('title');});
 renderGrid();renderTitle();syncSoundBtns();
 
+// Versión nueva publicada: GitHub guarda index.html en caché unos minutos, así que el móvil
+// pregunta por la página sin caché y, si los scripts traen otro ?v=, recarga con una dirección nueva.
+// Solo en inicio o elección de equipo, nunca a mitad de un combate ni de un reto.
+const VERSION_PAG=(()=>{try{return new URL(document.querySelector('script[src*="combate.js"]').src).searchParams.get('v')||'';}catch(_){return '';}})();
+async function comprobarVersion(){
+  if(!VERSION_PAG||location.protocol==='file:')return;
+  if(!$('#scr-title').classList.contains('on')&&!$('#scr-select').classList.contains('on'))return;
+  if((typeof ONLINE!=='undefined'&&ONLINE)||(typeof SALAOL!=='undefined'&&SALAOL))return;
+  try{
+    const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/js\/motor\/combate\.js\?v=([a-z0-9]+)/);if(!m||m[1]===VERSION_PAG)return;
+    if(sessionStorage.getItem('polimon-recarga')===m[1])return; // ya lo intentamos con esta versión
+    sessionStorage.setItem('polimon-recarga',m[1]);
+    const u=new URL(location.href);u.searchParams.set('nv',m[1]);location.replace(u.toString());
+  }catch(_){}
+}
+comprobarVersion();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')comprobarVersion();});
+
 // Distintivo de preproducción
 if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE';document.body.appendChild(b);}
 
