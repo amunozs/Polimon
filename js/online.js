@@ -36,6 +36,8 @@ let ICE_CACHE=null;
 async function servidoresIce(){
   const url=(typeof CONFIG!=='undefined'&&CONFIG.online&&CONFIG.online.turn)||'';
   if(!url)return null;
+  // En el ordenador (pruebas) no hace falta y el Worker no atiende a estas direcciones
+  if(location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return null;
   if(ICE_CACHE&&Date.now()-ICE_CACHE.t<6*3600e3)return ICE_CACHE.ice;
   try{
     const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
