@@ -33,7 +33,7 @@ js/
   motor/
     combate.js          daño, turnos, estados, cambios, KO
     especiales.js       borrachera de Isabel, Resistencia de Sanxe, Chaqueta de pana, Culpar a los menas,
-                        y lo de José María Azores (Pies sobre la mesa, Afeitar el bigote con el plató
+                        y lo de José María Azores (Dar la chapa, Afeitar el bigote con el plató
                         del PP, Catalán en la intimidad, Váyase y armas de destrucción masiva)
     ia.js               cómo juega la máquina (rival fácil y rival listo)
   presentacion/

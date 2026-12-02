@@ -40,10 +40,11 @@ const ABIL = {
     n: 'Jarrón chino',
     d: 'La primera vez que iba a caer, se convierte en jarrón chino: 2 turnos sin atacar aguantando los golpes, y vuelve con un 30% de vida.'
   },
-  piesmesa: {
-    n: 'Pies sobre la mesa',
-    d: 'La primera vez que baja de la mitad de la vida, se repantinga en el sillón, sube los pies a la mesa y se cura del todo.'
+  chapa: {
+    n: 'Dar la chapa',
+    d: 'Al final de cada turno le da la chapa al rival: le quita 1/8 de la vida y tiene un 25% de dormirle un turno (nunca dos turnos seguidos).'
   },
+
   sindicalismo: {
     n: 'Sindicalismo',
     d: 'Quien la ataque cuerpo a cuerpo se topa con un piquete y pierde 1/8 de sus PS.'
@@ -182,7 +183,7 @@ const POL = [
     legend: 1,
     types: ['epi','hem'],
     base: [100,105,100,105,100,105],
-    ability: 'piesmesa',
+    ability: 'chapa',
     moves: ['afeitar','catalan','adm','vayase'],
     entry: '«España va bien.»',
     ko: '«Me voy a escribir mis memorias. En tres tomos.»'
@@ -231,7 +232,7 @@ const LEGENDS=[
     nuevo:'Jarrón chino, OTAN, Isidoro… y una chaqueta de pana que lo cambia todo.'},
   {id:'azores',pista:'Gana un combate con Felipe GALzález en tu equipo.',gana:eq=>eq.includes('felipe'),
     hoja:'Otro expresidente espera su turno, y solo sale si le provocan. <b>Gana un combate con Felipe GALzález en tu equipo</b> para desbloquearlo.',
-    nuevo:'Los pies sobre la mesa, el catalán en la intimidad… y un bigote que no va a durar mucho.'}
+    nuevo:'Una chapa interminable, el catalán en la intimidad… y un bigote que no va a durar mucho.'}
 ];
 let UNL={};for(const L of LEGENDS){UNL[L.id]=false;try{UNL[L.id]=localStorage.getItem(KEY('legend-'+L.id))==='1';}catch(_){}}
 

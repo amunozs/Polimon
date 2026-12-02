@@ -344,7 +344,7 @@ async function gestion(s){
 
 
 /* =====================================================================
-   JOSÉ MARÍA AZORES (legendario): Pies sobre la mesa, Afeitar el bigote
+   JOSÉ MARÍA AZORES (legendario): Dar la chapa, Afeitar el bigote
    (forma Playa con el plató azul gaviota), Catalán en la intimidad, Váyase
    y armas de destrucción masiva.
    ===================================================================== */
@@ -520,34 +520,43 @@ async function pactar(s){
   await say(igual?`${label(u)} renueva el pacto con ${label(t)}.`:`¡${label(u)} pacta con ${label(t)} y se pone su chaqueta!`,`Durante 3 turnos es tipo ${u.types.map(x=>TYPES[x].e+' '+TYPES[x].n).join(' y ')}.`);
 }
 
-// Pies sobre la mesa: la primera vez que baja de la mitad, se repantinga y se cura del todo
-async function fxPiesMesa(c){
-  const f=$('#field'),W=f.clientWidth,H=f.clientHeight,el=$('#sp'+c.s),img=el.querySelector('img'),row=el.closest('.row');
-  row.style.zIndex='7';
-  // foco sobre él y el resto en penumbra
-  const bk=document.createElement('div');bk.className='fxflash';bk.style.background=`radial-gradient(circle at ${c.a.x}px ${c.a.y}px,transparent 70px,#000d 150px)`;bk.style.opacity='0';$('#fx').appendChild(bk);
-  SND.sfx('whoosh');
-  await bk.animate([{opacity:0},{opacity:1}],{duration:400*FXS(),fill:'forwards'}).finished.catch(()=>{});
-  // ¡plof! al sillón
-  await sprA(c.s,[{transform:'none'},{transform:'translateY(-30px) scale(.9)'},{transform:'scale(0,1)'}],320);
+// Dar la chapa: al final de cada turno, en el sillón con los pies en la mesa, le suelta la charla al rival
+const CHAPA_DANO=8,CHAPA_SUENO=.25; // 1/8 de la vida y 25% de dormir
+const CHAPAS=['«Mire usted…»','«Como ya dije en 1996…»','«España va bien.»','«Bla, bla, bla…»','«Créanme.»','«Yo ya lo advertí.»','«Le voy a explicar…»','«En la FAES decimos…»'];
+async function fxChapa(c,larga){
+  const el=$('#sp'+c.s),img=el.querySelector('img'),antes=img?img.src:'';
+  await sprA(c.s,[{transform:'none'},{transform:'scale(0,1)'}],180);
   if(img)img.src=IMG('azores-mesa');el.classList.add('mesa');
   SND.sfx('thud');
-  await all(sprA(c.s,[{transform:'scale(0,1)'},{transform:'scale(1.25,.85)'},{transform:'scale(.95,1.05)'},{transform:'none'}],420,{ease:'ease-out'}),word('¡PLOF!',up(c.a,70),{color:'#fff',size:22,d:700}),rise('💨',P(c.a.x,c.a.y+30),{n:4,size:18,spread:90}));
-  await all(word('¡QUÉ A GUSTO!',up(c.a,92),{color:'#ffd36b',size:24,d:1400,rot:-4}),pop('☕',P(c.a.x+(c.s===ME?-44:44),c.a.y-10),{size:30,d:1400}),rise(['💨','💨','💨'],P(c.a.x+(c.s===ME?36:-36),c.a.y-26),{n:5,size:16,spread:16,d:1300,stagger:220}));
-  // se le llena la vida
-  SND.sfx('heal');setTimeout(()=>SND.sfx('applause'),300);
-  {const m=active(c.s);heal(m,m.max);renderPlates();}
-  await all(rise(['💚','✨'],c.a,{n:10,size:20,spread:110,stagger:70}),glow(c.s,'#7dff9a',1300),(async()=>{await sleep(400);SND.sfx('heal');})());
-  await bk.animate([{opacity:1},{opacity:0}],{duration:400*FXS(),fill:'forwards'}).finished.catch(()=>{});
-  row.style.zIndex='';
+  await sprA(c.s,[{transform:'scale(0,1)'},{transform:'scale(1.15,.9)'},{transform:'none'}],260,{ease:'ease-out'});
+  const n=larga?5:3,tic=setInterval(()=>SND.sfx('blipbeep'),260);
+  const frases=shuffle(CHAPAS).slice(0,n);
+  await all(...frases.map((t,i)=>fly(`<span class="chapa">${t}</span>`,up(c.a,30),P(c.b.x+(i%2?24:-24),c.b.y-20),{d:900,size:13,arc:40+i*12,delay:i*(larga?380:300),ease:'ease-in-out'})),
+    rise(['💬','🗯️'],up(c.a,40),{n:n,size:20,spread:60,stagger:240}),
+    (async()=>{await sleep(larga?900:600);SND.sfx('yawn');await all(pop('🥱',P(c.b.x+36,c.b.y-46),{size:34,d:1000}),sprA(c.t,[{transform:'none'},{transform:'rotate(-6deg) translateY(4px)'},{transform:'none'}],900));})());
+  clearInterval(tic);
+  await sprA(c.s,[{transform:'none'},{transform:'scale(0,1)'}],160);
+  el.classList.remove('mesa');if(img)img.src=antes||monImg(active(c.s));
+  await sprA(c.s,[{transform:'scale(0,1)'},{transform:'none'}],200);
 }
-async function piesSobreLaMesa(m){
-  const s=m.side;
-  if(m!==active(s)){heal(m,m.max);renderPlates();return;}
-  await verHab(m,'Se cura del todo',true);
-  await fxRun(fxPiesMesa,s);
-  heal(m,m.max);m.status=null;m.slp=0;renderPlates();
-  await say(`¡${label(m)} sube los pies a la mesa!`,'Se repantinga en el sillón y recupera toda la vida.',{bub:{s,m,line:'Yo ya he hecho bastante por este país.'}});
-  const el=$('#sp'+s);if(el){el.classList.remove('mesa');const img=el.querySelector('img');if(img)img.src=monImg(m);}
-  if(SPEED!==0&&!RM&&el)el.animate([{transform:'scale(0,1)'},{transform:'none'}],{duration:260});
+async function darChapa(s){
+  const u=active(s),t=active(1-s);
+  u.chapas=(u.chapas||0)+1;const n=u.chapas;
+  if(n===1)await verHab(u,'Le da la chapa al rival',true);
+  if(isAway(t)){await say(`${label(u)} da la chapa… a una silla vacía.`,`${label(t)} sigue de gira y no se entera de nada.`);return;}
+  if(t.vol.vase>0){await say(`${label(u)} le da la chapa a un jarrón chino.`,'Ni se inmuta. Es de porcelana.');return;}
+  await fxRun(c=>fxChapa(c,n===1),s);
+  const txt=n===1?`¡${label(u)} da la chapa a ${label(t)}!`:n%2===0?`${label(u)} sigue dando la chapa…`:`Y sigue el tremendo chapón de ${label(u)}…`;
+  const d=Math.min(t.hp,Math.max(1,Math.floor(t.max/CHAPA_DANO)));
+  hurt(t,d);if(t.hp<=0)B.lastKO={by:u,victim:t,move:'Dar la chapa'};flash(1-s);renderPlates();
+  await say(txt,`${label(t)} pierde ${d} PS de puro aburrimiento.`);
+  await resistCheck();
+  // un 20% de dormirle un turno (nunca dos turnos seguidos)
+  if(t.hp>0&&!t.status&&!u.chapaDurmio&&azar()<CHAPA_SUENO){
+    t.status='slp';t.slp=1;u.chapaDurmio=true;SND.sfx('yawn');
+    await fxRun(c=>all(rise(['💤','💤','💤'],up(c.b,30),{n:3,size:26}),sprA(c.t,[{transform:'none'},{transform:'rotate(-8deg) translateY(4px)'},{transform:'rotate(-8deg) translateY(4px)'}],700)),s);
+    renderPlates();
+    await say(`¡La chapa es tan cansina que ${label(t)} se duerme!`,'💤 Pierde su próximo turno.');
+  }else u.chapaDurmio=false;
+  if(t.hp>0)await stepAside(t);
 }

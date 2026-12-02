@@ -17,7 +17,7 @@ const RIV = {
 
   'abascal|azores': [
     ['abascal','«¡Usted es la derechita cobarde original!»'],
-    ['azores','«Chaval, cuando tú ibas a caballo, yo ya tenía los pies sobre la mesa.»']
+    ['azores','«Siéntate, chaval, que te voy a dar una charla.»']
   ],
 
   'felipe|sanchez': [

@@ -78,7 +78,6 @@ async function inflict(t,st,msg){
 }
 async function confuse(t){if(t.vol.confuse)return false;if(t.vol.drunk){await say(`A ${label(t)} le da todo igual: ya va mareada de serie.`);return false;}SND.sfx('wobble');t.vol.confuse=2+rndE(4);if(t===active(t.side))fxRun(c=>all(orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2}),orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2,phase:Math.PI*2/3}),orbit('⭐',up(c.a,46),{r:30,d:1300,turns:2,phase:Math.PI*4/3})),t.side);await say(`${label(t)} se hace un lío.`,t.side===ME?'Cuidado: tus botones ya no dicen la verdad.':null);return true;}
 async function stepAside(m){
-  if(m.p.ability==='piesmesa'&&!m.piesUsados&&m.hp>0&&m.hp<=m.max/2){m.piesUsados=true;await piesSobreLaMesa(m);return;}
   if(m.p.ability==='regeneracion'&&!m.stepped&&m.hp>0&&m.hp<=m.max/2){m.stepped=true;heal(m,Math.floor(m.max/3));await verHab(m,'Se aparta un momento y se recupera',true);renderPlates();await say(`Paso al lado: ${label(m)} se aparta un momento y recupera PS.`);}
 }
 
@@ -329,6 +328,8 @@ async function endTurn(){
     if(m.hp>0&&m.vol.drunk){const pp=dkPhase(m);m.vol.drunk--;if(m.vol.drunk){renderPlates();SND.sfx('glug');await fxRun(c=>all(pop('🥃',up(c.a,64),{size:36,d:900}),word('¡HIC!',up(c.a,100),{color:'#ffd36b',size:20,d:800})),s);await say(`¡${m.name} pasa de ${DKPH[pp]} a ${DKPH[dkPhase(m)].toUpperCase()}!`,dkPhase(m)===3?'🍺🍺🍺 Ya no sabe ni dónde está.':'🍺🍺 Cada vez la lía más.');}
       if(!m.vol.drunk){delete m.vol.drunk;renderPlates();m.status='slp';m.slp=1+rndE(2);SND.sfx('sad');await fxRun(c=>all(pop('🤕',up(c.a,64),{size:40,d:1100}),word('RESACA',up(c.a,100),{color:'#c3bcb1',size:20,d:1100})),s);renderPlates();await say(`A ${label(m)} se le pasa la fiesta… ¡y llega la resaca!`,'🤕 Se echa una siesta.');}}
   }
+  // Dar la chapa (Azores): al final de cada turno
+  for(const s of [0,1]){const m=active(s);if(m.hp>0&&m.p.ability==='chapa'&&active(1-s).hp>0)await darChapa(s);}
   for(const s of [0,1]){
     const sd=B.sides[s];
     if(sd.obras>0){sd.obras--;if(!sd.obras){renderPlates();await say(`Terminan las obras en el lado de ${s===ME?'tu equipo':'el rival'}.`);}}
