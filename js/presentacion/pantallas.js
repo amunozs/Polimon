@@ -106,18 +106,44 @@ function headline(){
   const sub=(mvp&&mvp.dealtTot)?`Mejor del debate: ${mvp.name}, con ${mvp.dealtTot} PS de daño.`:'';
   return{h,sub};
 }
+// Azores aparece por sorpresa al ganar con Felipe en el equipo: para desbloquearlo hay que ganarle
+// con lo que te quede (sin curarse). Si pierdes, el combate anterior sigue contando como ganado.
+const tocaJefe=won=>won&&!ONLINE&&!B.jefe&&!UNL.azores&&B.teams[0].some(m=>m.p.id==='felipe')&&B.teams[0].some(m=>m.hp>0);
+async function jefeAzores(){
+  const prev=B;
+  B={...prev,teams:[prev.teams[0],[makeMon('azores',1)]],act:[prev.act[0],0],over:false,acted:new Set(),resolve:null,lastKO:null,jefe:true,
+     field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
+  for(const m of B.teams[0]){for(const k in m.stages)m.stages[k]=0;if(m.hp>0)m.vol={};}
+  const myB=B;
+  try{
+    SND.music(null);await say('Un momento…','Parece que alguien quiere decir algo.');
+    SND.sfx('gull');setSprite(1);renderPlates();
+    SND.cry('azores');await legendIntro(1);updateMusic();
+    await say('¡José María Azores se cuela en el debate!',null,{bub:{s:1,m:active(1),line:active(1).p.entry}});
+    await say('Gánale con lo que te queda para desbloquearlo.','Tus polimones siguen como han acabado el combate.');
+    if(active(0).hp<=0)await doSwitch(0,await pedirRelevo(0),true);
+    await onEntry(1);await checkRivalry();
+    while(B===myB&&!B.over){const a=await getPlayerAction();if(B!==myB)return;const ai=aiChoose();await runTurn([a,ai]);}
+  }catch(e){if(e!==ABORTERR)console.error(e);}
+}
 function finish(won){
-  evento(won?'victoria':'derrota');
+  if(tocaJefe(won)){evento('victoria');evento('jefe-azores');setTimeout(jefeAzores,700*SPEED);return;}
+  const jefe=B.jefe,huye=jefe&&!won;
+  if(jefe)evento(won?'jefe-azores-ganado':'jefe-azores-perdido');else evento(won?'victoria':'derrota');
   const left=B.teams[ME].filter(m=>m.hp>0).length;
   const{h,sub}=headline();
   $('#field').classList.remove('dizzy');
   const paper=`<div class="news"><div class="mast">EL HEMICICLO · Edición 29‑N</div><div class="hl" id="hl">${esc(h)}</div><div class="sb">${esc(sub)}</div></div>`;
-  $('#endBox').innerHTML=(won
+  $('#endBox').innerHTML=(huye
+    ?`<h2>¡VICTORIA!</h2><p>Ganaste el debate… pero José María Azores se ha ido a escribir sus memorias. Volverá la próxima vez que ganes con Felipe GALzález en tu equipo.</p>`
+    :jefe
+    ?`<h2>¡HAS VENCIDO A AZORES!</h2><p>Le has ganado con ${left} de 3 en pie. Ni con bigote ni sin él.</p>`
+    :won
     ?`<h2>¡VICTORIA!</h2><p>Has ganado el debate con ${left} de 3 en pie. Según el CIS, por 99 puntos.</p>`
     :`<h2>DERROTA</h2><p>Te has quedado sin argumentos. Toca dimitir… o escribir un manual de resistencia.</p>`)+paper;
   $('#endBox').innerHTML+=`<button class="btn ghost" type="button" id="eCopy">📋 Copiar titular</button><button class="btn" type="button" id="eAgain">Revancha</button><button class="btn ghost" type="button" id="eNew">Cambiar de equipo</button>`;
-  SND.jingle(won);
-  const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq));
+  SND.jingle(won||huye);
+  const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq,B));
   if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}setTimeout(()=>showUnlock(nuevo.id),1200);}
   else setTimeout(()=>$('#end').classList.add('on'),900*SPEED);
   $('#eCopy').onclick=async()=>{const txt=`${h}. ${sub} #Polimón`;try{await navigator.clipboard.writeText(txt);$('#eCopy').textContent='✔ Copiado';}catch(_){const r=document.createRange();r.selectNodeContents($('#hl'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#eCopy').textContent='Selecciónalo y cópialo';}};

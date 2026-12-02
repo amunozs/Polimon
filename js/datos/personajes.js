@@ -230,8 +230,8 @@ const LEGENDS=[
   {id:'felipe',pista:'Gana un combate para desbloquearlo.',gana:eq=>true,
     hoja:'Hay un expresidente esperando su momento. <b>Gana un combate</b> para desbloquearlo… y prepárate para algo muy distinto.',
     nuevo:'Jarrón chino, OTAN, Isidoro… y una chaqueta de pana que lo cambia todo.'},
-  {id:'azores',pista:'Gana un combate con Felipe GALzález en tu equipo.',gana:eq=>eq.includes('felipe'),
-    hoja:'Otro expresidente espera su turno, y solo sale si le provocan. <b>Gana un combate con Felipe GALzález en tu equipo</b> para desbloquearlo.',
+  {id:'azores',pista:'Gana un combate con Felipe GALzález en tu equipo… y prepárate para lo que venga después.',gana:(eq,B)=>!!(B&&B.jefe),
+    hoja:'Otro expresidente espera su turno, y solo sale si le provocan. <b>Gana un combate con Felipe GALzález en tu equipo</b>… y prepárate para lo que venga después. Para desbloquearlo tendrás que ganarle con lo que te quede.',
     nuevo:'Una chapa interminable, el catalán en la intimidad… y un bigote que no va a durar mucho.'}
 ];
 let UNL={};for(const L of LEGENDS){UNL[L.id]=false;try{UNL[L.id]=localStorage.getItem(KEY('legend-'+L.id))==='1';}catch(_){}}

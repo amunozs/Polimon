@@ -120,6 +120,7 @@ El juego puede contar visitas y partidas de forma anónima con [GoatCounter](htt
 - `evento/partida-empezada`, `evento/victoria`, `evento/derrota`
 - `evento/personaje/<id>` por cada personaje elegido
 - `evento/felipe-desbloqueado`, `evento/azores-desbloqueado`
+- `evento/jefe-azores` (aparece Azores al ganar con Felipe), `evento/jefe-azores-ganado`, `evento/jefe-azores-perdido`
 
 ## Pendiente para Android
 

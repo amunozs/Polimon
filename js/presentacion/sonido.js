@@ -6,6 +6,7 @@
 function updateMusic(){if(!B||B.over)return;const m=active(ME),act=[0,1].map(s=>active(s)).filter(x=>x&&x.hp>0);
   if(m.p.legend&&m.hp>0)SND.music(m.pana?'legend82':m.playa?'gaviota':'legend');
   else if(act.some(x=>x.playa))SND.music('gaviota');
+  else if(act.some(x=>x.p.legend))SND.music('legend');
   else SND.music('battle');}
 const SND=(()=>{
   let ctx=null,master,mus,fx,nbuf=null,on=true,song=null,timer=null,step=0,nextT=0;
