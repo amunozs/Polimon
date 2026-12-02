@@ -313,7 +313,8 @@
 .abdos{position:absolute;left:50%;top:52%;height:88%;aspect-ratio:1;overflow:hidden;opacity:0}
 .abdos img{width:100%;height:100%;object-fit:contain;will-change:transform;filter:drop-shadow(0 0 18px #4d8bff88)}
 .fotoaz{position:absolute;inset:0;overflow:hidden;opacity:0;background:#000}
-.fotoaz img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.fotoaz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.fotoaz img.sin{opacity:0}
 /* Fotos de la playa de fondo mientras el muñeco hace abdominales */
 .playas{position:absolute;inset:0;overflow:hidden;opacity:0;background:#000}
 .playas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;filter:brightness(.55) saturate(1.2);transform:scale(1.08);transition:opacity .12s}

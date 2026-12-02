@@ -126,7 +126,7 @@ async function resistFX(s){
 }
 const RETRO=[['puno',380/253],['cartel',277/380],['pana',331/520],['libreria',284/520],['congreso2',275/359],['micro',286/380],['porelcambio',480/269],['congreso',380/252],['gafas',520/329],['sonrisa',1],['jura',520/317],['balcon',520/292]];
 let RETROPRE=null;
-function preloadRetro(){if(RETROPRE)return;['azores-abd1','azores-abd2','azores-abd3','azores-abd4','azores-playa','azores-mesa'].forEach(k=>{const i=new Image();i.src=IMG(k);});RETROPRE=[...RETRO.map(r=>r[0]),'portada','psoe','pp','azores-sinbigote','azores-playa1','azores-playa2','azores-playa3','azores-playa4','azores-playa5'].map(k=>{const i=new Image();i.src=`img/retro/${k}.webp`;return i;});}
+function preloadRetro(){if(RETROPRE)return;['azores-abd1','azores-abd2','azores-abd3','azores-abd4','azores-playa','azores-mesa'].forEach(k=>{const i=new Image();i.src=IMG(k);});RETROPRE=[...RETRO.map(r=>r[0]),'portada','psoe','pp','azores-conbigote','azores-sinbigote','azores-playa1','azores-playa2','azores-playa3','azores-playa4','azores-playa5'].map(k=>{const i=new Image();i.src=`img/retro/${k}.webp`;return i;});}
 async function retroMontage(){
   const st=$('#stage');if(!st)return;
   const box=document.createElement('div');box.className='retro';st.appendChild(box);
@@ -416,16 +416,22 @@ async function fxAfeitar(c,m){
     await sleep(600);
   }
   t1.remove();t2.remove();
-  // 4) ¡flash! la foto sin bigote, a pantalla completa
-  const fo=document.createElement('div');fo.className='fotoaz';fo.innerHTML='<img src="img/retro/azores-sinbigote.webp" alt="">';$('#fx').appendChild(fo);
+  // 4) la foto con bigote… y la foto sin bigote, a pantalla completa
+  const fo=document.createElement('div');fo.className='fotoaz';fo.innerHTML='<img src="img/retro/azores-conbigote.webp" alt=""><img class="sin" src="img/retro/azores-sinbigote.webp" alt="">';$('#fx').appendChild(fo);
+  const [fcon,fsin]=fo.querySelectorAll('img');fcon.style.transformOrigin='65% 51%';fsin.style.transformOrigin='50% 39%'; // el bigote
   SND.sfx('camera');flashScr('#ffffff',320);
-  await fo.animate([{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(1)'}],{duration:420*FXS(),easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
-  SND.sfx('camera');await sleep(220);SND.sfx('camera');
-  await all(fo.animate([{transform:'scale(1)'},{transform:'scale(1.08)'}],{duration:1500*FXS(),easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{}),(async()=>{await sleep(200);SND.sfx('thud');shake(300,6);})());
+  await fo.animate([{opacity:0,transform:'scale(1.2)'},{opacity:1,transform:'scale(1)'}],{duration:420*FXS(),easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
+  SND.sfx('camera');
+  await fcon.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:1300*FXS(),easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+  // ¡zas! fuera el bigote
+  SND.sfx('razor');
+  await all(flashScr('#ffffff',380),shake(350,8),fsin.animate([{opacity:0},{opacity:1}],{duration:200*FXS(),fill:'forwards'}).finished.catch(()=>{}));
+  SND.sfx('thud');
+  await fsin.animate([{transform:'scale(1)'},{transform:'scale(1.4)'}],{duration:2200*FXS(),easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});
   await fo.animate([{opacity:1},{opacity:0}],{duration:300*FXS(),fill:'forwards'}).finished.catch(()=>{});
   fo.remove();
   // 5) el muñeco se pone a hacer abdominales: cada vez más rápido y con zoom a la tableta
-  const pl=document.createElement('div');pl.className='playas';pl.innerHTML=[1,2,3,4,5].map(k=>`<img src="img/retro/azores-playa${k}.webp" alt="">`).join('');$('#fx').appendChild(pl);
+  const pl=document.createElement('div');pl.className='playas';pl.innerHTML=[5,4,1,2,3].map(k=>`<img src="img/retro/azores-playa${k}.webp" alt="">`).join('');$('#fx').appendChild(pl);
   const fotos=[...pl.querySelectorAll('img')];let fp=-1;
   const otraPlaya=()=>{if(fp>=0)fotos[fp].classList.remove('on');fp=(fp+1)%fotos.length;fotos[fp].classList.add('on');SND.sfx('camera');};
   pl.animate([{opacity:0},{opacity:1}],{duration:400*FXS(),fill:'forwards'});otraPlaya();
@@ -454,20 +460,26 @@ async function fxAfeitar(c,m){
     shake(ms*.6,2+zz*.7);await sleep(ms);
   }
   await sleep(150);
-  // 6) ¡ZAS! sale el nuevo Azores
-  SND.sfx('thunder');
-  const img=el.querySelector('img');if(img)img.src=IMG('azores-playa');
-  st.classList.add('pp');
-  await all(flashScr('#ffffff',650),shake(800,18),
-    ad.animate([{opacity:1,filter:'brightness(1)'},{opacity:0,filter:'brightness(4)'}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
+  // 6) se apaga todo y se le ve como estaba… ¡explosión!… y la forma nueva
+  await all(
+    ad.animate([{opacity:1},{opacity:0}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
     pl.animate([{opacity:1},{opacity:0}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
     ab.animate([{opacity:1},{opacity:0}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
-    bk.animate([{opacity:.95},{opacity:0}],{duration:600*FXS(),fill:'forwards'}).finished.catch(()=>{}));
+    bk.animate([{opacity:.95},{opacity:0}],{duration:450*FXS(),fill:'forwards'}).finished.catch(()=>{}));
   ad.remove();pl.remove();ab.remove();row.style.zIndex='7';
-  SND.sfx('rip');setTimeout(()=>SND.sfx('razor'),250);
+  // todavía con traje: tiembla y se hincha
+  SND.sfx('rise');
+  await all(sprA(c.s,[{transform:'none',filter:'none'},{transform:'translateX(-4px) scale(1.05)',filter:'brightness(1.4)'},{transform:'translateX(4px) scale(1.1)',filter:'brightness(1.8)'},{transform:'translateX(-4px) scale(1.15)',filter:'brightness(2.4)'},{transform:'scale(1.2)',filter:'brightness(3)'}],700,{ease:'ease-in'}),rise(['💨','✨'],c.a,{n:6,spread:80,size:18}));
+  // ¡BOOM!
+  SND.sfx('thunder');SND.sfx('pow');SND.sfx('rip');
+  const img=el.querySelector('img');if(img)img.src=IMG('azores-playa');
+  st.classList.add('pp');
+  el.style.opacity='0';
+  await all(flashScr('#ffffff',700),shake(900,20),pop('💥',c.a,{size:150,d:700}),burst(['👔','🧥','👞','🪒','💥'],c.a,{n:14,r:150,size:30,d:1100}),ring(c.a,{color:'#ffffff',size:70,d:700}));
+  // aparece la forma Playa
+  el.style.opacity='';SND.sfx('razor');
   await all(sprA(c.s,[{transform:'scale(.2)',filter:'brightness(3)'},{transform:'translateY(-24px) scale(1.4)',filter:'brightness(1.5) drop-shadow(0 0 18px #8fc0ff)',offset:.5},{transform:'none',filter:'none'}],750,{ease:'ease-out'}),
-    burst(['👔','🧥','👞','🪒'],c.a,{n:12,r:140,size:30,d:1100}),word('¡ADIÓS, BIGOTE!',up(c.a,94),{color:'#ffd36b',size:22,d:1300}),
-    ring(c.a,{color:'#ffffff',size:60,d:700}),ring(c.a,{color:'#4d8bff',size:60,d:700,delay:150}));
+    word('¡ADIÓS, BIGOTE!',up(c.a,94),{color:'#ffd36b',size:22,d:1300}),ring(c.a,{color:'#4d8bff',size:60,d:700,delay:150}));
   SND.sfx('thud');
   // 9) el gran cartel
   SND.music('gaviota');SND.sfx('bigfanfare');setTimeout(()=>SND.sfx('applause'),400);setTimeout(()=>SND.sfx('gull'),700);
@@ -480,9 +492,9 @@ async function fxAfeitar(c,m){
     ...[0,1,2,3].map(i=>word('¡Azores!',P(40+Math.random()*(W-80),40+Math.random()*(H-80)),{color:'#7fb0ff',size:22,d:700,delay:500+i*320,rot:(Math.random()-.5)*20})),
     ring(c.a,{color:'#4d8bff',size:60,d:900}),ring(c.a,{color:'#ffffff',size:60,d:900,delay:200}),ring(c.a,{color:'#4d8bff',size:60,d:900,delay:400}),
     (async()=>{await sleep(300);await glow(c.s,'#4d8bff',2200);})());
-  // 10) ¡España va bien!
+  // 10) remate
   SND.sfx('crit');SND.sfx('chant');
-  await all(stamp('¡ESPAÑA VA BIEN!',P(W/2,H*.45),{d:1500}),shake(600,12),burst(['💪','💙','⭐'],c.a,{n:10,r:90,size:26,d:1000}));
+  await all(shake(600,12),burst(['💪','💙','⭐'],c.a,{n:10,r:90,size:26,d:1000}));
   row.style.zIndex='';
 }
 async function afeitarBigote(s,id){
