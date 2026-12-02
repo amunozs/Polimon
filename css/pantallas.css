@@ -6,7 +6,7 @@
 .logo.big{font-size:64px;text-shadow:4px 4px 0 var(--accent),8px 8px 0 #0008;animation:logo 2.4s ease-in-out infinite}
 @keyframes logo{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
 .tt-sub{margin:6px 0 0;font-family:var(--display);font-size:18px;color:#fff;letter-spacing:2px}
-.parade{width:100%;overflow:hidden;padding:8px 0}
+.parade{width:100%;overflow:hidden;padding:26px 0;margin:-18px 0} /* hueco para el aura dorada de los legendarios (y su salto) */
 .parade-in{display:flex;gap:6px;width:max-content;animation:parade 28s linear infinite}
 .parade-in .pc{width:84px;height:84px;flex:none;animation:bob .7s ease-in-out infinite alternate}
 .parade-in .pc:nth-child(2n){animation-delay:-.35s}
