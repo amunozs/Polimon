@@ -16,7 +16,8 @@
    Para quitar el modo online basta con borrar este archivo, su <script> y el botón «Retar».
    ===================================================================== */
 
-const ONLINE_V=3;
+const ONLINE_V=4;
+const MSG_MAX=5000; // en cada mensaje se espera al rival como mucho esto (los textos de cada lado pueden durar distinto)
 const ENC_MAX=6000; // si el rival no llega a un punto de encuentro en este tiempo, se sigue sin él
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const SALA='polimon-reto-';
@@ -121,16 +122,22 @@ function huella(){
 function sesionOnline(canal){
   const cola=[];let espera=null;const cnt=[0,0];let avisado=false;
   let nEnc=0,suyoEnc=0,esperaEnc=null;
-  let msgAct=0,miSalto=0,suSalto=0,saltoHecho=0;
-  const pintaSalto=()=>{const e=$('#olSk');if(!e)return;const yo=miSalto>=msgAct&&msgAct>0,el=suSalto>=msgAct&&msgAct>0;e.className='olsk'+(yo||el?' on':'');e.textContent=saltoHecho>=msgAct?'':yo?'⏩ Esperando a que tu rival toque…':el?'⏩ Tu rival quiere pasar: toca tú también':'';};
-  const miraSalto=()=>{if(msgAct&&miSalto>=msgAct&&suSalto>=msgAct&&saltoHecho<msgAct){saltoHecho=msgAct;pintaSalto();if(skipFn)skipFn();}else pintaSalto();};
+  // Mensajes: cada uno se identifica por [punto de encuentro, nº de mensaje desde ese punto],
+  // así los dos móviles hablan del mismo mensaje aunque uno haya jugado antes otras partidas.
+  const NADA=[-1,0],ge=(a,b)=>a[0]>b[0]||(a[0]===b[0]&&a[1]>=b[1]),mayor=(a,b)=>ge(a,b)?a:b;
+  let seg=0,kMsg=0,msgAct=NADA,suMsg=NADA,esperaMsg=null;
+  let miSalto=NADA,suSalto=NADA,saltoHecho=NADA;
+  const hay=()=>msgAct[0]>=0;
+  const pintaSalto=()=>{const e=$('#olSk');if(!e)return;const yo=hay()&&ge(miSalto,msgAct),el=hay()&&ge(suSalto,msgAct),hecho=hay()&&ge(saltoHecho,msgAct);e.className='olsk'+((yo||el)&&!hecho?' on':'');e.textContent=hecho?'':yo?'⏩ Esperando a que tu rival toque…':el?'⏩ Tu rival quiere pasar: toca tú también':'';};
+  const miraSalto=()=>{if(hay()&&ge(miSalto,msgAct)&&ge(suSalto,msgAct)&&!ge(saltoHecho,msgAct)){saltoHecho=msgAct;pintaSalto();if(skipFn)skipFn();}else pintaSalto();};
   const desincro=info=>{console.error('Polimón online: los móviles no coinciden',info);if(avisado)return;avisado=true;evento('online/desincronizado');
     const d=document.createElement('div');d.className='olwarn';d.textContent='⚠️ Los dos móviles no coinciden: el combate puede verse distinto en cada uno.';document.body.appendChild(d);setTimeout(()=>d.remove(),6000);};
   const S={
     canal,terminado:false,
     recibir(d){
       if(d.t==='d'){if(espera){const w=espera;espera=null;w(d);}else cola.push(d);}
-      else if(d.t==='salto'){suSalto=Math.max(suSalto,d.n|0);miraSalto();}
+      else if(d.t==='m'&&Array.isArray(d.p)){suMsg=mayor(suMsg,d.p);if(esperaMsg&&ge(suMsg,esperaMsg.p)){const w=esperaMsg;esperaMsg=null;w.res();}}
+      else if(d.t==='salto'&&Array.isArray(d.p)){suSalto=mayor(suSalto,d.p);miraSalto();}
       else if(d.t==='e'){suyoEnc=Math.max(suyoEnc,d.i|0);if(esperaEnc&&suyoEnc>=esperaEnc.i){const w=esperaEnc;esperaEnc=null;w.res();}}
       else if(d.t==='adios')rivalFuera('Tu rival ha abandonado el debate.');
     },
@@ -154,15 +161,21 @@ function sesionOnline(canal){
     },
     // Punto de encuentro: aviso al rival de que he llegado y espero a que llegue él (máximo ENC_MAX ms)
     async encuentro(){
-      const i=++nEnc;canal.send({t:'e',i});
+      const i=++nEnc;canal.send({t:'e',i});seg=i;kMsg=0;
       if(suyoEnc<i)await new Promise((res,rej)=>{const t=setTimeout(()=>{esperaEnc=null;res();},ENC_MAX);esperaEnc={i,res:()=>{clearTimeout(t);res();}};S.cancelar=()=>{clearTimeout(t);esperaEnc=null;rej(ABORTERR);};});
       S.cancelar=null;
       if(window.__enc)window.__enc.push([i,performance.timeOrigin+performance.now()]);
     },
-    // Saltar texto: solo cuando los dos han tocado el mismo mensaje
-    nuevoMensaje(n){msgAct=n;pintaSalto();},
-    pedirSalto(){if(!msgAct||miSalto>=msgAct)return;miSalto=msgAct;canal.send({t:'salto',n:msgAct});SND.sfx('blip');miraSalto();},
-    saltado(n){return saltoHecho>=n;},
+    // Cada mensaje empieza a la vez en los dos móviles: aviso de que llego y espero al rival (como mucho MSG_MAX ms)
+    async alMensaje(){
+      const p=[seg,++kMsg];msgAct=p;pintaSalto();canal.send({t:'m',p});
+      if(!ge(suMsg,p))await new Promise((res,rej)=>{const t=setTimeout(()=>{esperaMsg=null;res();},MSG_MAX);esperaMsg={p,res:()=>{clearTimeout(t);res();}};S.cancelar=()=>{clearTimeout(t);esperaMsg=null;rej(ABORTERR);};});
+      S.cancelar=null;
+      if(window.__msg)window.__msg.push([p[0],p[1],performance.timeOrigin+performance.now()]);
+    },
+    // Saltar texto: solo cuando los dos han tocado el mismo mensaje; si no, va a su ritmo normal
+    pedirSalto(){if(!hay()||ge(miSalto,msgAct))return;miSalto=msgAct;canal.send({t:'salto',p:msgAct});SND.sfx('blip');miraSalto();},
+    saltado(){return hay()&&ge(saltoHecho,msgAct);},
     cancelar:null,
     cerrar(){S.terminado=true;try{canal.cerrar();}catch(_){}},
     abandonar(){try{canal.send({t:'adios'});}catch(_){}setTimeout(()=>S.cerrar(),300);}

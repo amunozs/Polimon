@@ -5,7 +5,7 @@
 #   - no hay errores de JavaScript,
 #   - si uno abandona, al otro le llega el aviso,
 #   - a velocidad real, los dos móviles ven cada ataque a la vez (menos de medio segundo de diferencia),
-#   - los textos solo se saltan si tocan los dos,
+#   - los textos solo se saltan si tocan los dos, y cada mensaje sale a la vez en los dos toque quien toque,
 #   - con --real: si el que reta tiene la página dormida o sin red cuando el otro acepta, al volver se conectan.
 #
 # Uso:
@@ -127,23 +127,32 @@ async def sincronia(ctx,url,segundos=75):
     return ok
 
 async def salto(ctx,url,segundos=25):
-    # Saltar texto en el online: si solo toca uno, no se salta; si tocan los dos, el combate va más rápido.
-    TAP="setInterval(()=>document.querySelector('#msg').click(),350);"
-    res={}
-    for quien in ('A','AB'):
+    # Los dos móviles ven lo mismo a la vez, toque quien toque:
+    #   - nadie toca, solo uno toca (aunque venga de jugar otras partidas) o tocan los dos;
+    #   - cada mensaje empieza a la vez en los dos (diferencia máxima < 400 ms en local);
+    #   - solo se va más rápido cuando tocan los dos.
+    TAP="setInterval(()=>document.querySelector('#msg').click(),300);"
+    res={};ok=True
+    for quien in ('','A','B','AB'):
         errs=[]
         try:A,Bp=await conectar(ctx,url,errs,rapido=False,auto=False)
         except Exception as e:
             print('salto: NO CONECTA',e.__class__.__name__);return False
-        for pg in (A,Bp):await pg.evaluate(AUTO)
-        await A.evaluate(TAP)
-        if quien=='AB':await Bp.evaluate(TAP)
+        await A.evaluate('SAYN=500') # como si el que reta viniera de jugar otra partida
+        for pg in (A,Bp):await pg.evaluate("window.__msg=[];"+AUTO)
+        if 'A' in quien:await A.evaluate(TAP)
+        if 'B' in quien:await Bp.evaluate(TAP)
         await asyncio.sleep(segundos)
-        res[quien]=(await A.evaluate('SAYN'),await Bp.evaluate('SAYN'),errs[:2])
+        ma={(x[0],x[1]):x[2] for x in await A.evaluate('window.__msg')};mb={(x[0],x[1]):x[2] for x in await Bp.evaluate('window.__msg')}
+        comunes=sorted(set(ma)&set(mb));peor=max([abs(ma[k]-mb[k]) for k in comunes] or [9e9])
+        res[quien]=(len(comunes),peor)
+        bien=len(comunes)>=4 and peor<400 and not errs and abs(len(ma)-len(mb))<=1
+        ok=ok and bien
+        print(f"  a la vez · tocan {quien or 'nadie'}: {len(comunes)} mensajes · mayor diferencia {peor:.0f} ms"+('' if bien else f' · FALLA · A={len(ma)} B={len(mb)} · errores {errs[:2]}'),flush=True)
         await A.close();await Bp.close()
-    uno,dos=res['A'],res['AB']
-    ok=dos[0]>=uno[0]*1.6 and abs(dos[0]-dos[1])<=2 and not uno[2] and not dos[2]
-    print(f"salto: {'OK' if ok else 'FALLA'} · mensajes en {segundos} s tocando uno: {uno[0]} · tocando los dos: {dos[0]}"+('' if ok else f' · {res}'),flush=True)
+    rapido=res['AB'][0]>=max(res['A'][0],res['B'][0],res[''][0])*1.5
+    ok=ok and rapido
+    print(f"salto: {'OK' if ok else 'FALLA'} · mensajes en {segundos} s: nadie {res[''][0]}, uno {res['A'][0]}/{res['B'][0]}, los dos {res['AB'][0]}",flush=True)
     return ok
 
 async def dormido(ctx,url,modo):

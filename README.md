@@ -82,7 +82,8 @@ Botón **👥 Retar** en la elección de equipo (no hace falta elegir equipo ant
 - Sin servidor propio: los móviles se encuentran con el servicio público gratuito de PeerJS y luego hablan directamente (WebRTC).
 - Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). Antes del combate viajan también la aceptación del reto y los equipos. El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
 - Al pulsar «Retar» sale un QR grande (`js/qr.js`) para que un amigo que está al lado lo escanee con la cámara, además del enlace para compartir.
-- Saltar texto en el online: un mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado).
+- Saltar texto en el online: un mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado); si no, va a su ritmo normal.
+- Cada mensaje empieza a la vez en los dos móviles: el que va más rápido espera al otro (como mucho 5 s). Los mensajes se cuentan desde el último punto de encuentro, así que no importa lo que haya jugado antes cada uno.
 - Los dos ven el combate a la vez: durante el combate online la velocidad es siempre «Normal», no se saltan textos tocando y, antes de cada ataque, cambio y final de turno, cada móvil espera a que el otro llegue al mismo punto (puntos de encuentro; si el otro no llega en 6 s, sigue).
 - Código: `js/online.js`. Para probarlo en un solo navegador: `?local=1`.
 - Pruebas: `python3 pruebas/online.py [combates]` (canal local) o con `--real` (PeerJS por internet). En GitHub se lanzan solas con cada cambio en `pre` (pestaña Actions, «Prueba online»).
