@@ -76,6 +76,10 @@
 .pip{width:9px;height:9px;border-radius:50%;background:#45b864;border:1px solid #0003}
 .pip.dead{background:#c8c0b0}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:6}
+/* Cuando un personaje se pone por delante (fila a z 7), el fundido negro va en #fxfondo (z 5, por debajo de él)
+   y los efectos suben a z 8 para seguir por encima del dibujo, sea del jugador o del rival */
+#fxfondo{position:absolute;inset:0;pointer-events:none;z-index:5}
+#fx.alto{z-index:8}
 .field.drunkf{animation:drunkSway 3.4s ease-in-out infinite}
 .field.dk1{--amp:.7;--bl:.3px}.field.dk2{--amp:1.5;--bl:.7px}.field.dk3{--amp:2.6;--bl:1.2px}
 .field.dk3.drunkf{animation-duration:2.6s}

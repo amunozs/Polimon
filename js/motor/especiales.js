@@ -90,12 +90,12 @@ async function resistCheck(){
   }
 }
 async function resistFX(s){
-  const el=$('#sp'+s),row=el.closest('.row');row.style.zIndex='7';
+  const el=$('#sp'+s);subirFila(s,true);
   await fxRun(async c=>{
     const f=$('#field'),W=f.clientWidth,H=f.clientHeight;
     // 1) se desploma
     const fall=el.animate([{transform:'none',filter:'none'},{transform:'translateY(18px) rotate(-78deg) scale(.92)',filter:'grayscale(1) brightness(.7)'}],{duration:650*FXS(),easing:'ease-in',fill:'forwards'});
-    const bk=document.createElement('div');bk.className='fxflash';bk.style.background='#000';bk.style.opacity='0';$('#fx').appendChild(bk);
+    const bk=capaNegra();
     SND.music(null);SND.sfx('flatline');
     await bk.animate([{opacity:0},{opacity:.82}],{duration:500*FXS(),fill:'forwards'}).finished.catch(()=>{});
     // 2) electrocardiograma: plano... y latido
@@ -122,7 +122,7 @@ async function resistFX(s){
       (async()=>{await sleep(300);await glow(s,'#ff3b3b',1500);})()
     );
   },s);
-  row.style.zIndex='';updateMusic();
+  subirFila(s,false);updateMusic();
 }
 const RETRO=[['puno',380/253],['cartel',277/380],['pana',331/520],['libreria',284/520],['congreso2',275/359],['micro',286/380],['porelcambio',480/269],['congreso',380/252],['gafas',520/329],['sonrisa',1],['jura',520/317],['balcon',520/292]];
 let RETROPRE=null;
@@ -466,7 +466,7 @@ async function fxAfeitar(c,m){
     pl.animate([{opacity:1},{opacity:0}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
     ab.animate([{opacity:1},{opacity:0}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
     bk.animate([{opacity:.95},{opacity:0}],{duration:450*FXS(),fill:'forwards'}).finished.catch(()=>{}));
-  ad.remove();pl.remove();ab.remove();row.style.zIndex='7';
+  ad.remove();pl.remove();ab.remove();subirFila(c.s,true);
   // todavía con traje: tiembla y se hincha
   SND.sfx('rise');
   await all(sprA(c.s,[{transform:'none',filter:'none'},{transform:'translateX(-4px) scale(1.05)',filter:'brightness(1.4)'},{transform:'translateX(4px) scale(1.1)',filter:'brightness(1.8)'},{transform:'translateX(-4px) scale(1.15)',filter:'brightness(2.4)'},{transform:'scale(1.2)',filter:'brightness(3)'}],700,{ease:'ease-in'}),rise(['💨','✨'],c.a,{n:6,spread:80,size:18}));
@@ -495,7 +495,7 @@ async function fxAfeitar(c,m){
   // 10) remate
   SND.sfx('crit');SND.sfx('chant');
   await all(shake(600,12),burst(['💪','💙','⭐'],c.a,{n:10,r:90,size:26,d:1000}));
-  row.style.zIndex='';
+  subirFila(c.s,false);
 }
 async function afeitarBigote(s,id){
   const m=active(s);

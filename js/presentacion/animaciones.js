@@ -32,6 +32,9 @@ function lunge(c,{dist=46,d=380,delay=0}={}){const dx=c.b.x-c.a.x,dy=c.b.y-c.a.y
 function tint(s,filter,d=700,delay=0){return sprA(s,[{filter:'none'},{filter,offset:.2},{filter,offset:.8},{filter:'none'}],d,{delay});}
 function glow(s,color,d=900){return sprA(s,[{filter:'drop-shadow(0 0 0 transparent)'},{filter:`drop-shadow(0 0 14px ${color}) brightness(1.15)`,offset:.5},{filter:'drop-shadow(0 0 0 transparent)'}],d);}
 const all=(...p)=>Promise.all(p);
+// Pone a un personaje por delante del fundido negro sin que los efectos queden debajo de él
+function subirFila(s,on){const row=$('#sp'+s).closest('.row');row.style.zIndex=on?'7':'';$('#fx').classList.toggle('alto',!!on);}
+function capaNegra(){const bk=document.createElement('div');bk.className='fxflash';bk.style.background='#000';bk.style.opacity='0';$('#fxfondo').appendChild(bk);return bk;}
 const side=(c,dx)=>P(c.a.x+(c.b.x>c.a.x?dx:-dx),c.a.y);
 
 function boomEl(t){return `<div class="boom"><svg viewBox="0 0 150 110"><polygon points="75,2 88,30 120,10 110,40 148,42 118,60 140,92 104,80 95,108 75,84 55,108 46,80 10,92 32,60 2,42 40,40 30,10 62,30" fill="#ffe14d" stroke="#14121a" stroke-width="4" stroke-linejoin="round"/></svg><span>${t}</span></div>`;}
@@ -65,14 +68,14 @@ function hitReact(s,mv,big){
 async function koFly(s){
   const el=$('#sp'+s);
   if(SPEED===0||RM){spriteOut(s);SND.sfx('faint');return;}
-  const f=$('#field'),W=f.clientWidth,H=f.clientHeight,row=el.closest('.row');row.style.zIndex='7';
+  const f=$('#field'),W=f.clientWidth,H=f.clientHeight;subirFila(s,true);
   const r=el.getBoundingClientRect(),fr=f.getBoundingClientRect(),x0=r.left-fr.left+r.width/2,y0=r.top-fr.top+r.height/2;
   const dir=s===1?1:-1,tx=(s===1?W*.82:W*.18)-x0,ty=18-y0;
   SND.sfx('whoosh');
   await el.animate([{transform:'none'},{transform:`translate(${-dir*14}px,14px) scale(1.1,.8)`,offset:.15},{transform:`translate(${tx}px,${ty}px) rotate(${dir*1080}deg) scale(.08)`}],{duration:1000*FXS(),easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
   SND.sfx('twinkle');
   await fxRun(c=>pop('✨',P(x0+tx,y0+ty),{size:30,d:700}),s);
-  el.style.transition='none';el.getAnimations().forEach(a=>a.cancel());spriteOut(s);void el.offsetWidth;el.style.transition='';row.style.zIndex='';
+  el.style.transition='none';el.getAnimations().forEach(a=>a.cancel());spriteOut(s);void el.offsetWidth;el.style.transition='';subirFila(s,false);
   SND.sfx('laugh');
 }
 let REFC=null;
@@ -481,16 +484,16 @@ async function legendIntro(s){
   SND.sfx('legend');preloadRetro();$('#stage').classList.add('spot');setTimeout(()=>$('#stage').classList.remove('spot'),3200*FXS());
   const el=$('#sp'+s),row=el.closest('.row');
   const reveal=()=>{if(!el.classList.contains('prelegend'))return;el.classList.remove('prelegend','in');void el.offsetWidth;el.classList.add('in');};
-  row.style.zIndex='7';
+  subirFila(s,true);
   await fxRun(async c=>{
     setTimeout(()=>{reveal();SND.sfx('thud');},650*FXS());
-    const bk=document.createElement('div');bk.className='fxflash';bk.style.background='#000';bk.style.opacity='0';$('#fx').appendChild(bk);
+    const bk=capaNegra();
     await run(bk,[{opacity:0},{opacity:.92}],300,{ease:'linear'});bk.style.opacity='.92';
     const cd=document.createElement('div');cd.className='legcard';cd.innerHTML=`<small>¡APARECE UN LEGENDARIO!</small><b>${esc(active(s).name)}</b>`;cd.style.opacity='0';$('#fx').appendChild(cd);
     await all(zigzag(P(c.a.x-20,0),c.a,{d:500,w:6}),zigzag(P(c.a.x+30,0),c.a,{d:500,w:4,delay:150}),flashScr('#ffffff',300,100),run(cd,[{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.1)',offset:.15},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.85},{opacity:0,transform:'translate(-50%,-50%) scale(1)'}],2000,{ease:'ease-out'}),glow(c.s,'#ffd34d',2000),rise(['✨','⭐'],c.a,{n:10,size:20,spread:120,stagger:120}));
     await run(bk,[{opacity:.92},{opacity:0}],350,{ease:'linear'});
   },s);
-  reveal();row.style.zIndex='';
+  reveal();subirFila(s,false);
 }
 async function fxMenas(c,bulo){
   const W=$('#field').clientWidth,cx=x=>Math.min(W-98,Math.max(98,x));
@@ -556,7 +559,7 @@ async function fxRun(fn,s,extra){
   if(!fn||RM||SPEED===0)return;
   const c={a:ctr(s),b:ctr(1-s),s,t:1-s,...(extra||{})};
   try{await fn(c);}catch(e){console.error(e);}
-  $('#fx').innerHTML='';document.querySelectorAll('.fxsea').forEach(e=>e.remove());
+  $('#fx').innerHTML='';$('#fxfondo').innerHTML='';document.querySelectorAll('.fxsea').forEach(e=>e.remove());
 }
 const playFX=(id,s)=>{SND.move(id);const f=FX[id];return fxRun(Array.isArray(f)?f[rnd(f.length)]:f,s);};
 const applaud=s=>{SND.sfx('applause');return fxRun(async c=>{await all(rise('👏',c.a,{n:6,size:22,spread:130,stagger:50,d:800}),word('¡OLÉ!',up(c.a,62),{size:24,d:700}));},s);};
