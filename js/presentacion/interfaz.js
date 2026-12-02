@@ -54,8 +54,8 @@ function hpCls(m){const f=m.hp/m.max;return f>.5?'':f>.2?' mid':' low';}
 function plateHTML(s){
   const m=active(s);const st=m.status?STLBL[m.status]:null;
   const pips=B.teams[s].map(x=>`<span class="pip${x.hp<=0?' dead':''}"></span>`).join('');
-  const extra=(m.vol.drunk?`<span class="st" style="background:#f0a530;color:#1c1a24">${DKCHIP[dkPhase(m)]}</span>`:'')+(m.vol.canas?`<span class="st" style="background:#5a3d12">${'🍺'.repeat(m.vol.canas)}</span>`:'')+(m.vol.confuse?'<span class="st" style="background:#8a5bd1">LIADO</span>':'')+(isAway(m)?'<span class="st" style="background:#4a6fd1">DE GIRA</span>':'')+(m.vol.charging?(m.vol.charging==='flotilla'?'<span class="st" style="background:#2a7fc4">⛵ NAVEGANDO</span>':'<span class="st" style="background:#2f8f49">EN TRÁMITE</span>'):'')+(m.vol.cap>0?`<span class="st" style="background:#7dbb62;color:#1c1a24">TOPE ${m.vol.cap}</span>`:'')+(m.vol.parlem?'<span class="st" style="background:#fff;color:#1c1a24">🏳️ PARLEM</span>':'')+(m.vol.isidoro>0?`<span class="st" style="background:#333">🕶️ ISIDORO ${m.vol.isidoro}</span>`:'')+(m.vol.vase>0?'<span class="st" style="background:#3e7fb3">🏺 JARRÓN</span>':'')+(m.vol.otan?'<span class="st" style="background:#e5533d">EN GUARDIA</span>':'');
-  return `<div class="top"><span class="nm">${m.p.legend?`<span class="lgt">${m.pana?'FORMA 82':'LEGENDARIO'}</span>`:''}${esc(dispName(m))}</span><span class="lv">Nv${LV}</span></div>
+  const extra=(m.vol.drunk?`<span class="st" style="background:#f0a530;color:#1c1a24">${DKCHIP[dkPhase(m)]}</span>`:'')+(m.vol.canas?`<span class="st" style="background:#5a3d12">${'🍺'.repeat(m.vol.canas)}</span>`:'')+(m.vol.confuse?'<span class="st" style="background:#8a5bd1">LIADO</span>':'')+(isAway(m)?'<span class="st" style="background:#4a6fd1">DE GIRA</span>':'')+(m.vol.charging?(m.vol.charging==='flotilla'?'<span class="st" style="background:#2a7fc4">⛵ NAVEGANDO</span>':'<span class="st" style="background:#2f8f49">EN TRÁMITE</span>'):'')+(m.vol.cap>0?`<span class="st" style="background:#7dbb62;color:#1c1a24">TOPE ${m.vol.cap}</span>`:'')+(m.vol.parlem?'<span class="st" style="background:#fff;color:#1c1a24">🏳️ PARLEM</span>':'')+(m.vol.rancho>0?`<span class="st" style="background:#b5651d">🤠 RANCHO ${m.vol.rancho}</span>`:'')+(m.vol.resaca>0?'<span class="st" style="background:#6b4a8a">🤕 RESACA</span>':'')+(m.vol.lazo?'<span class="st" style="background:#8a6a3a">🪢 ATADO</span>':'')+(m.vol.isidoro>0?`<span class="st" style="background:#333">🕶️ ISIDORO ${m.vol.isidoro}</span>`:'')+(m.vol.vase>0?'<span class="st" style="background:#3e7fb3">🏺 JARRÓN</span>':'')+(m.vol.otan?'<span class="st" style="background:#e5533d">EN GUARDIA</span>':'');
+  return `<div class="top"><span class="nm">${m.p.legend?`<span class="lgt">${m.pana?'FORMA 82':'LEGENDARIO'}</span>`:''}${m.playa?'<span class="lgt pl">FORMA PLAYA</span>':''}${esc(dispName(m))}</span><span class="lv">Nv${LV}</span></div>
   <div class="mid"><span class="chips">${m.types.map(t=>`<span class="chip" style="--tc:${TYPES[t].c}">${TYPES[t].e}</span>`).join('')}${st?`<span class="st" style="background:${st[1]}">${st[0]}</span>`:''}${extra}</span><span class="pips">${pips}</span></div>
   <div class="hp${hpCls(m)}"><i style="width:${(m.hp/m.max*100).toFixed(1)}%"></i></div>
   ${s===ME?`<div class="hpnum">${m.hp}/${m.max}</div>`:`<div class="hpnum">${Math.ceil(m.hp/m.max*100)}%</div>`}`;
@@ -72,29 +72,30 @@ function renderField(){
     $('#deco'+s).innerHTML=h;
     const el=$('#sp'+s);
     el.classList.toggle('subbed',m.vol.sub>0&&m.hp>0);
-    el.classList.toggle('vased',m.vol.vase>0&&m.hp>0);el.classList.toggle('clan',m.vol.isidoro>0&&m.hp>0);el.classList.toggle('legend',!!m.p.legend&&m.hp>0);el.classList.toggle('f82',!!m.pana);
+    el.classList.toggle('vased',m.vol.vase>0&&m.hp>0);el.classList.toggle('clan',m.vol.isidoro>0&&m.hp>0);el.classList.toggle('legend',!!m.p.legend&&m.hp>0);el.classList.toggle('f82',!!m.pana);el.classList.toggle('rancho',m.vol.rancho>0&&m.hp>0);el.classList.toggle('playa',!!m.playa&&m.hp>0);
     if(isAway(m)&&!el.classList.contains('gone')&&!B.animating)el.classList.add('gone');
     if(!isAway(m))el.classList.remove('gone');
   }
   const dz=!!(active(ME).vol.confuse&&active(ME).hp>0);
   $('#field').classList.toggle('dizzy',dz&&!RM);
 }
-function renderPlates(){if(!B)return;for(const s of [0,1]){const m=active(s),pl=$('#plate'+s);pl.innerHTML=plateHTML(s);pl.classList.toggle('legend',!!m.p.legend);pl.classList.toggle('f82',!!m.pana);}renderField();drunkVisuals();}
+function renderPlates(){if(!B)return;for(const s of [0,1]){const m=active(s),pl=$('#plate'+s);pl.innerHTML=plateHTML(s);pl.classList.toggle('legend',!!m.p.legend);pl.classList.toggle('f82',!!m.pana);pl.classList.toggle('playa',!!m.playa);}renderField();drunkVisuals();}
 // Pone los identificadores del plató según quién juega en este móvil: el lado ME siempre se dibuja abajo.
 function orientar(){
   const abajo=document.querySelector('#field .row:not(.foe-row)'),arriba=document.querySelector('#field .foe-row');
   abajo.querySelector('.sprite').id='sp'+ME;abajo.querySelector('.deco').id='deco'+ME;abajo.querySelector('.plate').id='plate'+ME;
   arriba.querySelector('.sprite').id='sp'+(1-ME);arriba.querySelector('.deco').id='deco'+(1-ME);arriba.querySelector('.plate').id='plate'+(1-ME);
 }
-function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet">🏡</span><span class="vase">🏺</span><span class="shades">🕶️</span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';}
+function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet">🏡</span><span class="vase">🏺</span><span class="shades">🕶️</span>${RANCHOHTML}`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';}
 function flash(s){const el=$('#sp'+s);el.classList.remove('hit','in');void el.offsetWidth;el.classList.add('hit');}
-function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82');el.classList.add('out');}
+function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82','rancho','playa');el.classList.add('out');}
 
 function waitControls(){$('#controls').className='controls';$('#controls').innerHTML='<p class="wait">Toca el cuadro de texto para avanzar.</p>';}
 function getPlayerAction(){
   const m=active(ME);
   if(isAway(m))return Promise.resolve({type:'move',away:true});
   if(m.vol.vase>0)return Promise.resolve({type:'move',vase:true});
+  if(m.vol.rancho>0)return Promise.resolve({type:'move',rancho:true});
   if(m.vol.charging)return Promise.resolve({type:'move',forced:true});
   return new Promise(res=>{B.resolve=res;showMoves();});
 }

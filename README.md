@@ -32,7 +32,9 @@ js/
   utilidades.js         funciones pequeñas comunes
   motor/
     combate.js          daño, turnos, estados, cambios, KO
-    especiales.js       borrachera de Isabel, Resistencia de Sanxe, Chaqueta de pana, Culpar a los menas
+    especiales.js       borrachera de Isabel, Resistencia de Sanxe, Chaqueta de pana, Culpar a los menas,
+                        y todo lo de José María Azores (Modo Rancho, Váyase, armas de destrucción masiva
+                        y la resurrección «Abdominales de acero» con el plató del PP)
     ia.js               cómo juega la máquina (rival fácil y rival listo)
   presentacion/
     sonido.js           música y efectos (sintetizados, sin ficheros de audio)
@@ -41,7 +43,7 @@ js/
     pantallas.js        inicio, selección, fichas, flujo del combate y final
   inicio.js             conecta los botones y arranca (se carga el último)
 img/                    personajes (<id>.webp, 320×320 con fondo transparente)
-img/retro/              fotos del montaje de 1982 y logo del plató del PSOE
+img/retro/              fotos del montaje de 1982 y logos de los platós del PSOE y del PP
 pruebas/                simulaciones automáticas (ver abajo)
 ```
 
@@ -115,4 +117,4 @@ El juego puede contar visitas y partidas de forma anónima con [GoatCounter](htt
 
 ## Material de terceros
 
-Las fotos de `img/retro/` y el logo del PSOE se usan en tono de parodia. Si algún titular de derechos lo pide, se retiran sin más.
+Las fotos de `img/retro/` y los logos del PSOE y del PP se usan en tono de parodia. Si algún titular de derechos lo pide, se retiran sin más.

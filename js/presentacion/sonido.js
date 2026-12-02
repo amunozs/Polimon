@@ -3,7 +3,11 @@
    SONIDO: música y efectos sintetizados al estilo 8 bits (no usa ficheros de audio).
    ===================================================================== */
 
-function updateMusic(){if(!B||B.over)return;const m=active(ME);if(m.p.legend&&m.hp>0)SND.music(m.pana?'legend82':'legend');else SND.music('battle');}
+function updateMusic(){if(!B||B.over)return;const m=active(ME),act=[0,1].map(s=>active(s)).filter(x=>x&&x.hp>0);
+  if(m.p.legend&&m.hp>0)SND.music(m.pana?'legend82':'legend');
+  else if(act.some(x=>x.playa))SND.music('gaviota');
+  else if(act.some(x=>x.vol.rancho>0))SND.music('rancho');
+  else SND.music('battle');}
 const SND=(()=>{
   let ctx=null,master,mus,fx,nbuf=null,on=true,song=null,timer=null,step=0,nextT=0;
   try{on=localStorage.getItem(KEY('sonido'))!=='off';}catch(_){}
@@ -106,6 +110,18 @@ const SND=(()=>{
     gong:()=>{tone({f:110,d:1.2,type:'sine',v:.6});tone({f:165,d:1,type:'sine',v:.3});},
     start:()=>{['C5','E5','G5','C6'].forEach(n=>tone({f:NOTE(n),d:.6,type:'square',v:.22}));tone({f:NOTE('C3'),d:.6,type:'triangle',v:.5});},
     tvon:()=>{noise({d:.06,v:.8,f:2000});tone({f:15000,d:.5,type:'sine',v:.05});},
+    // José María Azores
+    banjo:()=>{['G4','B4','D5','G5','D5','B4','G4','D5'].forEach((n,i)=>{tone({f:NOTE(n),d:.12,type:'square',v:.18,t:i*.09});tone({f:NOTE(n)*2,d:.05,type:'triangle',v:.12,t:i*.09});});tone({f:NOTE('G5'),f2:NOTE('B5'),d:.35,type:'square',v:.16,t:.75});},
+    yeehaw:()=>{tone({f:500,f2:1400,d:.35,type:'sine',v:.35});tone({f:1400,f2:600,d:.45,type:'sine',v:.35,t:.36});},
+    lasso:()=>{for(let i=0;i<4;i++)noise({d:.16,v:.4,f:600,f2:2200,q:2,t:i*.17});},
+    sizzle:()=>{noise({d:1,v:.35,f:6000,type:'highpass',att:.05});noise({d:.6,v:.3,f:900,f2:2500,q:.7,t:.1});},
+    rip:()=>{for(let i=0;i<7;i++)noise({d:.06,v:.8,f:2500+Math.random()*2000,q:1,t:i*.035});noise({d:.25,v:.5,f:1200,f2:300,t:.25});},
+    gull:()=>{tone({f:1500,f2:1100,d:.18,type:'sawtooth',v:.12,vib:18,vibD:.05});tone({f:1450,f2:1000,d:.22,type:'sawtooth',v:.12,vib:18,vibD:.05,t:.24});},
+    thunder:()=>{noise({d:1.6,v:1,f:900,f2:60,type:'lowpass',att:.01});noise({d:.25,v:.8,f:4000,q:.5});tone({f:55,f2:30,d:1.2,type:'sine',v:.8});},
+    razor:()=>{tone({f:180,d:.55,type:'sawtooth',v:.22,vib:60,vibD:.15});noise({d:.55,v:.2,f:3500,q:2});},
+    rise:()=>{tone({f:200,f2:1600,d:.9,type:'sawtooth',v:.18});noise({d:.9,v:.3,f:500,f2:5000,q:1});},
+    search:()=>{for(let i=0;i<6;i++)tone({f:i%2?1320:990,d:.06,type:'sine',v:.18,t:i*.22});},
+    bigfanfare:()=>{const n=['D4','F#4','A4','D5','.','A4','D5','.','F#5','A5','.','D6'];n.forEach((x,i)=>{if(x==='.')return;tone({f:NOTE(x),d:i>9?1:.16,type:'sawtooth',v:.22,t:i*.12});tone({f:NOTE(x)/2,d:i>9?1:.16,type:'square',v:.12,t:i*.12});});tone({f:NOTE('D2'),d:1.6,type:'triangle',v:.6});},
     legend:()=>{noise({d:.5,v:.9,f:3000,f2:200,q:.4});tone({f:73,d:2,type:'sawtooth',v:.4});tone({f:110,d:2,type:'square',v:.15,t:.1});['D4','A4','D5','F#5','A5'].forEach((n,i)=>tone({f:NOTE(n),d:.5,type:'square',v:.18,t:.4+i*.1}));}
   };
   const CRY={
@@ -120,19 +136,27 @@ const SND=(()=>{
     rufian:()=>{tone({f:2000,f2:3000,d:.1,type:'sine',v:.4});tone({f:2100,f2:3200,d:.12,type:'sine',v:.4,t:.14});},
     rajoy:()=>tone({f:130,f2:85,d:.6,type:'sawtooth',v:.4,vib:9,vibD:.12}),
     felipe:()=>{tone({f:150,f2:130,d:.35,type:'sawtooth',v:.35});tone({f:300,d:.08,v:.25,t:.42});tone({f:330,d:.08,v:.25,t:.52});tone({f:300,d:.12,v:.25,t:.62});},
+    azores:()=>{tone({f:170,f2:150,d:.18,type:'sawtooth',v:.35});tone({f:150,f2:120,d:.4,type:'sawtooth',v:.35,t:.22,vib:6,vibD:.03});noise({d:.06,v:.3,f:1200,t:.02});},
     colau:()=>{tone({f:320,f2:150,d:.2,type:'sine',v:.5,vib:12});tone({f:300,f2:140,d:.25,type:'sine',v:.5,vib:12,t:.22});}
   };
   const MOVE={falcon:'jet',barco:'engine',peugeot:'engine',peugeotBack:'engine',zasca:'slap',tezanazo:'news',lluvia:'rain',cana:'pop',publico:'applause',fruta:'pops',
     referendum:'thud',impresora:'printer',alcalde:'wobble',dondedije:'wobble',m360:'wobble',rescate:'coins',independencia:'fanfare',derechita:'cluck',huelga:'whistle',
     calderon:'chant',parlem:'chime',flotilla:'horn',desahucios:'megaphone',caganer:'prrt',maletero:'door',chalet:'build',purga:'gong',comunismo:'fire',verbena:'fireworks',
     obras:'drill',cambio:'whoosh',otan:'door',isidoro:'whoosh',rosa:'thud',giratoria:'door',ave:'jet',votos:'printer',hijo:'chant',plasma:'static',vecino:'zap',derogar:'zap',nisino:'zap',chiringuitos:'lock',captura:'camera',tuit3am:'tweet',escucha:'chime',sonrisa:'heal',
-    asaltar:'whoosh',casta:'whoosh',jornada:'fanfare',lucha:'thud',alquiler:'lock',bocata:'pop',mitinmadrid:'fire',caballo:'thud',pataleta:'thud'};
+    asaltar:'whoosh',casta:'whoosh',jornada:'fanfare',lucha:'thud',alquiler:'lock',bocata:'pop',mitinmadrid:'fire',caballo:'thud',pataleta:'thud',
+    trabajando:'yeehaw',vayase:'slap',abdominales:'thud',adm:'pow',amigolazo:'lasso',amigobbq:'sizzle',amigosancion:'lock'};
   // Música: corcheas; melodía y bajo originales
   const SONGS={
     battle:{s:.15,mel:'A4 . C5 E5 D5 . C5 B4 A4 . E4 . A4 B4 C5 . D5 . F5 . E5 D5 C5 . B4 . G4 . B4 C5 D5 . E5 . D5 C5 B4 . A4 B4 C5 . B4 A4 G#4 . E4 . A4 C5 E5 A5 G#5 . E5 . A5 . . . E5 . D5 .',
       bass:'A2 A2 D3 G2 C3 E2 A2 E2',lead:'square',bas:'triangle'},
     legend:{s:.14,mel:'D5 . . A4 D5 . E5 F#5 G5 . F#5 . E5 . D5 . B4 . . G4 B4 . C#5 D5 E5 . D5 . C#5 . A4 . D5 . . A4 D5 . E5 F#5 A5 . G5 . F#5 . E5 . F#5 . E5 . D5 . C#5 . D5 . . . A4 . . .',bass:'D3 G2 G2 A2 D3 B2 A2 D3',lead:'square',bas:'triangle'},
     legend82:{s:.115,mel:'D5 . . A4 D5 . E5 F#5 G5 . F#5 . E5 . D5 . B4 . . G4 B4 . C#5 D5 E5 . D5 . C#5 . A4 . D5 . . A4 D5 . E5 F#5 A5 . G5 . F#5 . E5 . F#5 . E5 . D5 . C#5 . D5 . . . A5 . . .',bass:'D3 G2 G2 A2 D3 B2 A2 D3',lead:'sawtooth',bas:'square'},
+    // Country de rancho (Modo Rancho de Azores)
+    rancho:{s:.12,mel:'G4 B4 D5 B4 G4 B4 D5 G5 E5 D5 B4 D5 G4 . . . C5 E5 G5 E5 C5 E5 G5 C6 A5 G5 E5 G5 C5 . . . D5 F#5 A5 F#5 D5 F#5 A5 D6 C6 A5 F#5 A5 G5 . B4 . G4 B4 D5 B4 G4 B4 D5 G5 E5 D5 B4 A4 G4 . . .',
+      bass:'G2 G2 C3 C3 D3 D3 G2 G2',lead:'square',bas:'triangle'},
+    // Épica azul gaviota (forma Playa de Azores). Melodía original.
+    gaviota:{s:.12,mel:'D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . G5 . F#5 . E5 . D5 . B4 . D5 . G5 . F#5 E5 D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . B5 . A5 . G5 F#5 E5 . F#5 . . . D5 . . .',
+      bass:'D3 A2 G2 A2 D3 B2 G2 A2',lead:'sawtooth',bas:'square'},
     title:{s:.17,mel:'C5 . E5 G5 . E5 C5 . D5 . F5 A5 . F5 D5 . E5 G5 C6 . B5 . G5 . A5 . G5 . F5 . D5 . E5 . C5 . D5 . G4 . C5 . E5 . G5 . E5 . F5 . A5 . G5 . F5 . E5 . D5 . C5 . . .',
       bass:'C3 G2 C3 F2 C3 C3 F2 G2',lead:'triangle',bas:'triangle'}
   };

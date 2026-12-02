@@ -5,7 +5,7 @@
    ===================================================================== */
 const CONFIG = {
   // Cámbiala al publicar imágenes nuevas: obliga a los móviles a descargarlas otra vez.
-  version: '2026-11-21',
+  version: '2026-12-02',
 
   // Botón de «Invítame a un café» (preparado, todavía no se muestra)
   cafe: {

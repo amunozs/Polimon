@@ -702,6 +702,101 @@ const MOVES = {
     quip: '«¡Felipe, capullo, queremos un hijo tuyo!»'
   },
 
+  trabajando: {
+    name: 'Estamos trabajando en ello',
+    type: 'hem',
+    cat: 'X',
+    pp: 10,
+    target: 'self',
+    eff: {kind:'trabajando'},
+    desc: 'Con acento tejano. No ataca, pero sube su Defensa y su Defensa Esp. Si tiene Resaca diplomática, se le quita.',
+    quip: '«We are working on it.»'
+  },
+
+  rancho: {
+    name: 'Pies sobre la mesa',
+    type: 'epi',
+    cat: 'X',
+    pp: 5,
+    target: 'self',
+    eff: {kind:'rancho'},
+    desc: 'MODO RANCHO 3 turnos: él no ataca, pero cada turno llega el Amigo Americano y ataca por él (Lazo, Barbacoa o Sanción comercial). Mientras, recibe la mitad de daño y no puede cambiarse. Después, 1 turno de Resaca diplomática: recibe un 50% más.',
+    quip: 'Sube las botas a la mesa del rancho.'
+  },
+
+  adm: {
+    name: 'Créanme: armas de destrucción masiva',
+    type: 'epi',
+    cat: 'S',
+    power: 200,
+    acc: null,
+    pp: 5,
+    adm: .25,
+    desc: 'Anuncia un golpe devastador. Solo un 25% de las veces aparecen las armas (daño brutal); el resto, se pasa el turno buscándolas.',
+    quip: '«Pueden estar ustedes seguros.»'
+  },
+
+  vayase: {
+    name: 'Váyase, señor González',
+    type: 'hem',
+    cat: 'S',
+    power: 60,
+    acc: 100,
+    pp: 10,
+    vayase: 1,
+    desc: 'Le echa del plató: el rival se retira y entra otro de su equipo. Contra Felipe GALzález hace el doble.',
+    quip: '«¡Váyase, señor González!»'
+  },
+
+  abdominales: {
+    name: '500 abdominales',
+    type: 'epi',
+    cat: 'P',
+    power: 100,
+    acc: 95,
+    pp: 10,
+    contact: 1,
+    desc: 'Forma Playa: una tanda de abdominales y un golpe de tableta de chocolate.',
+    quip: '¡Quinientos al día, y sin camiseta!'
+  },
+
+  // Ataques del Amigo Americano (Modo Rancho de Azores). No los elige nadie: salen solos.
+  amigolazo: {
+    name: 'Lazo',
+    type: 'epi',
+    cat: 'P',
+    power: 45,
+    acc: null,
+    pp: 1,
+    lazo: 1,
+    desc: 'Amigo Americano: echa el lazo al rival, que pierde su próximo turno.',
+    quip: '¡Yiiihaaa!'
+  },
+
+  amigobbq: {
+    name: 'Barbacoa',
+    type: 'cas',
+    cat: 'S',
+    power: 70,
+    acc: null,
+    pp: 1,
+    sec: {status:'brn',chance:.4},
+    desc: 'Amigo Americano: barbacoa tejana. 40% de quemar.',
+    quip: 'Costillas, humo y mucha salsa.'
+  },
+
+  amigosancion: {
+    name: 'Sanción comercial',
+    type: 'res',
+    cat: 'S',
+    power: 60,
+    acc: null,
+    pp: 1,
+    foeDrop: {atk:-1,spa:-1},
+    desc: 'Amigo Americano: aranceles al rival. Le baja el Ataque y el Ataque Esp.',
+    quip: 'Aranceles del 200%. Por amistad.'
+  },
+
   pataleta: {
     name: 'Pataleta',
     type: null,
@@ -716,4 +811,4 @@ const MOVES = {
   }
 };
 
-const NOCOPY=new Set(['m360','pataleta','rescate','pana','cambio']);
+const NOCOPY=new Set(['m360','pataleta','rescate','pana','cambio','rancho','amigolazo','amigobbq','amigosancion']);

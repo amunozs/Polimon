@@ -153,7 +153,8 @@ async function retroMontage(){
   box.animate([{opacity:1},{opacity:0}],{duration:400*FXS(),fill:'forwards'});
   return box;
 }
-function stageTheme(){if(!B||!B.teams)return;const on=[0,1].some(s=>{const m=active(s);return m&&m.pana&&m.hp>0;});const st=$('#stage');if(st)st.classList.toggle('psoe',on);}
+function stageTheme(){if(!B||!B.teams)return;const st=$('#stage');if(!st)return;const act=[0,1].map(s=>active(s)).filter(m=>m&&m.hp>0);
+  st.classList.toggle('psoe',act.some(m=>m.pana));st.classList.toggle('pp',act.some(m=>m.playa));st.classList.toggle('ranch',act.some(m=>m.vol.rancho>0));}
 async function transformPana(s){
   const u=active(s);
   SND.music(null);SND.sfx('tvon');
@@ -319,4 +320,194 @@ async function gestion(s){
     const h=Math.max(1,Math.floor(u.max/4));heal(u,h);SND.sfx('heal');renderPlates();
     await say(`Recorte en ${g.n}.`,`${label(u)} se queda la hucha y recupera ${h} PS.`);
   }
+}
+
+
+/* =====================================================================
+   JOSÉ MARÍA AZORES: Modo Rancho (con su Amigo Americano), Váyase,
+   armas de destrucción masiva y Abdominales de acero (vuelve sin camiseta
+   con el plató azul gaviota).
+   ===================================================================== */
+const SOMBRERO='<svg viewBox="0 0 120 60" width="100%"><path d="M34 42 Q28 12 44 6 Q52 13 60 9 Q68 13 76 6 Q92 12 86 42Z" fill="#a8692c" stroke="#1c1a24" stroke-width="3.5" stroke-linejoin="round"/><path d="M33 34 Q60 41 87 34 L86 41 Q60 47 34 41Z" fill="#4a2c12"/><path d="M2 30 Q12 50 60 48 Q108 50 118 30 Q106 41 60 41 Q14 41 2 30Z" fill="#8a5222" stroke="#1c1a24" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+const GAVIOTA='<svg viewBox="0 0 120 40" width="100%"><path d="M2 30 Q30 2 57 22 Q60 30 63 22 Q90 2 118 30 Q90 13 63 31 Q60 38 57 31 Q30 13 2 30Z" fill="#fff" stroke="#1c3f9e" stroke-width="3" stroke-linejoin="round"/></svg>';
+const RANCHOHTML=`<span class="hat">${SOMBRERO}</span><span class="mesa"><i>👢👢</i></span><span class="puro">🚬</span>`;
+
+// Silueta del Amigo Americano, al lado de Azores
+const amigoAt=c=>P(c.a.x+(c.b.x>c.a.x?44:-44),c.a.y+(c.b.y>c.a.y?92:-92));
+function amigo(c,{d=1500,delay=0}={}){
+  const at=amigoAt(c),from=P(at.x+(c.b.x>c.a.x?-120:120),at.y);
+  return run(mk(`<span class="amigo"><span class="sil">🤠</span><span class="sh">${SOMBRERO}</span><small>AMIGO AMERICANO</small></span>`,56),[{transform:T(from,.6,-20),opacity:0},{transform:T(at,1.1,6),opacity:1,offset:.18},{transform:T(at,1,0),opacity:1,offset:.3},{transform:T(at,1,-4),opacity:1,offset:.85},{transform:T(at,1,0),opacity:0}],d,{delay,ease:'ease-out'});
+}
+const tumbleweed='<svg viewBox="0 0 40 40" width="46" height="46"><g fill="none" stroke="#7a5426" stroke-width="2.2" stroke-linecap="round"><circle cx="20" cy="20" r="16"/><path d="M6 14 Q20 30 34 12 M8 28 Q22 6 32 30 M14 6 Q30 20 12 34 M26 5 Q8 20 28 36 M4 22 Q20 16 36 24"/></g></svg>';
+async function rodarBola(y,{d=1800,delay=0}={}){
+  const W=$('#field').clientWidth;
+  await run(mk(tumbleweed,16),[{transform:T(P(-40,y),1,0),opacity:1},{transform:T(P(W*.3,y-18),1,240),opacity:1,offset:.25},{transform:T(P(W*.55,y),1,480),opacity:1,offset:.5},{transform:T(P(W*.8,y-14),1,720),opacity:1,offset:.75},{transform:T(P(W+40,y),1,960),opacity:1}],d,{delay,ease:'linear'});
+}
+Object.assign(FX,{
+  trabajando:async c=>{await all(pop('🛠️',up(c.a,52),{size:40,d:900}),word('WE ARE WORKING ON IT',up(c.a,92),{color:'#ffcf7a',size:15,d:1300,rot:-3}),sprA(c.s,[{transform:'none'},{transform:'translateY(4px)'},{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],900),glow(c.s,'#7fb0ff',1000));},
+  vayase:async c=>{const ang=Math.atan2(c.b.y-c.a.y,c.b.x-c.a.x)*180/Math.PI,mid=P(c.a.x+(c.b.x-c.a.x)*.45,c.a.y+(c.b.y-c.a.y)*.45);
+    await all(run(mk('👉',34),[{transform:T(c.a,.3,ang),opacity:1},{transform:T(mid,2.4,ang),opacity:1,offset:.3},{transform:T(mid,2.4,ang),opacity:1,offset:.8},{transform:T(mid,2.6,ang),opacity:0}],1100),word('¡VÁYASE!',up(c.a,86),{color:'#7fb0ff',size:30,d:1200}),lunge(c,{dist:24,d:360}));
+    await all(pop('🚪',side({a:c.b,b:c.a},-50),{size:56,d:800}),sprA(c.t,[{transform:'none'},{transform:'translateX(-6px) rotate(-4deg)'},{transform:'translateX(6px) rotate(4deg)'},{transform:'none'}],500),shake(300,6));},
+  abdominales:async c=>{SND.sfx('blipbeep');for(let i=0;i<3;i++){await all(sprA(c.s,[{transform:'none'},{transform:'scale(1.15,.75) translateY(14px)'},{transform:'none'}],220),word(String((i+1)*166+(i===2?2:0)),up(c.a,72),{color:'#ffd36b',size:18,d:260}));}
+    await all(fly('🍫',c.a,c.b,{d:420,size:40,spin:360,arc:30}),lunge(c,{dist:70,d:420}),rise('💪',c.a,{n:4,size:20}));await all(burst(['💥','💪'],c.b,{n:8,size:26}),shake(450,10),flashScr('#ffd36b',260));},
+  adm:async c=>{await all(pop('💥',c.b,{size:130,d:1000}),flashScr('#ffe14d',420),shake(900,18),ring(c.b,{color:'#ffe14d',size:60,d:800}),ring(c.b,{color:'#ff5a3d',size:60,d:800,delay:150}),burst(['🔥','💥','💨'],c.b,{n:14,r:110,size:30,d:1000}));},
+  amigolazo:async c=>{SND.sfx('yeehaw');const at=amigoAt(c);amigo(c,{d:1700});await sleep(300);await all(orbit('🪢',up(at,40),{r:20,d:600,turns:2,size:30}),word('¡YIIIHAAA!',up(at,76),{color:'#ffcf7a',size:20,d:900}));
+    await fly('🪢',up(at,30),c.b,{d:450,size:40,spin:720,arc:40});await all(orbit('〰️',c.b,{r:34,d:700,turns:2,size:26}),orbit('〰️',c.b,{r:34,d:700,turns:2,size:26,phase:Math.PI}),sprA(c.t,[{transform:'none'},{transform:'scale(.85,1.05)'},{transform:'scale(.85,1.05) rotate(-6deg)'},{transform:'none'}],700));},
+  amigobbq:async c=>{const at=amigoAt(c);amigo(c,{d:2000});await sleep(300);await all(pop('🍖',up(at,40),{size:34,d:700}),rise('💨',up(at,30),{n:4,size:18}));
+    await all(...[0,1,2,3].map(i=>fly(i%2?'🔥':'🍖',up(at,30),c.b,{d:500,size:28,arc:40+i*12,spin:360,delay:i*110})));await all(burst('🔥',c.b,{n:9,size:26,r:60}),tint(c.t,'sepia(1) saturate(4) hue-rotate(-30deg) brightness(.8)',800),word('¡BARBACOA!',up(c.b,70),{color:'#ff8a3d',size:22,d:900}));},
+  amigosancion:async c=>{const at=amigoAt(c);amigo(c,{d:2000});await sleep(300);await fly('📄',up(at,30),up(c.b,10),{d:450,size:30,spin:180,arc:30});
+    await all(stamp('SANCIÓN',up(c.b,10),{d:1100}),burst(['💵','📉'],c.b,{n:7,size:22,r:55,delay:250}),shake(300,6));}
+});
+
+// Pies sobre la mesa: entra en Modo Rancho
+async function ranchoStart(s){
+  const u=active(s);
+  SND.music(null);SND.sfx('banjo');
+  await fxRun(async c=>{
+    const f=$('#field'),W=f.clientWidth,H=f.clientHeight;
+    $('#stage').classList.add('ranch');
+    await all(letterbox(1700),word('MODO RANCHO',P(W/2,H*.42),{color:'#ffcf7a',size:34,d:1700,rot:-4}),rain(['🌵','🤠','👢','🌵'],P(W/2,H*.55),{n:8,spread:W*.85,h:H*.45,size:26,stagger:80,d:900}),
+      sprA(c.s,[{transform:'none'},{transform:'translateY(-34px) rotate(-14deg) scale(1.08)',offset:.4},{transform:'none'}],900));
+    SND.sfx('yeehaw');
+    await all(rodarBola(H*.78,{d:1600}),pop(SOMBRERO.replace('width="100%"','width="70"'),up(c.a,50),{size:16,d:900}),word('¡HOWDY!',up(c.a,96),{color:'#ffcf7a',size:20,d:900}));
+  },s);
+  u.vol.rancho=3;renderPlates();updateMusic();
+  await say(`¡${label(u)} pone los pies sobre la mesa!`,'🤠 MODO RANCHO 3 turnos: él no ataca, ataca su Amigo Americano. Y recibe la mitad de daño.');
+  await say(`💬 ${label(u)}`,null,{bub:{s,m:u,line:'We are working on it, my friend.'}});
+}
+// Cada turno del Modo Rancho: el Amigo Americano ataca por él
+async function amigoTurn(s){
+  const u=active(s),t=active(1-s);
+  let ops=[['amigobbq',.4],['amigosancion',.35],['amigolazo',.25]];
+  if(t.vol.lazo||u.vol.lastAmigo==='amigolazo')ops=ops.filter(o=>o[0]!=='amigolazo');
+  const tot=ops.reduce((a,o)=>a+o[1],0);let r=azar()*tot,id=ops[ops.length-1][0];for(const[k,w]of ops){if(r<w){id=k;break;}r-=w;}
+  u.vol.lastAmigo=id;
+  await say(`${label(u)} sigue con los pies sobre la mesa.`,`🤠 ¡Llega su Amigo Americano y usa ${MOVES[id].name}!`);
+  await attack(s,MOVES[id],id);
+  if(u.hp<=0||!(u.vol.rancho>0))return;
+  u.vol.rancho--;
+  if(u.vol.rancho>0){renderPlates();return;}
+  delete u.vol.rancho;delete u.vol.lastAmigo;u.vol.resaca=2;renderPlates();updateMusic();
+  SND.sfx('sad');
+  await fxRun(c=>all(pop('🤕',up(c.a,60),{size:44,d:1200}),word('RESACA DIPLOMÁTICA',up(c.a,100),{color:'#c9a8ff',size:16,d:1300}),sprA(c.s,[{transform:'none'},{transform:'rotate(8deg) translateY(6px)'},{transform:'rotate(-6deg)'},{transform:'none'}],1000)),s);
+  await say(`Se acaba el Modo Rancho de ${label(u)}… y llega la Resaca diplomática.`,'🤕 Hasta el final del próximo turno recibe un 50% más de daño.');
+}
+// Váyase: el rival se tiene que ir del plató y entra otro de su equipo al azar
+async function echarDelPlato(s){
+  const t=active(1-s),side=1-s;
+  const bench=B.teams[side].map((m,i)=>({m,i})).filter(x=>x.i!==B.act[side]&&x.m.hp>0);
+  if(!bench.length){await say(`${label(t)} no tiene a nadie que le sustituya.`,'Se queda… de momento.');return;}
+  const idx=bench[rndE(bench.length)].i;
+  await say(`¡${label(t)} se tiene que ir del plató!`,null,{bub:{s:side,m:t,line:t.p.id==='felipe'?'Usted habla catalán en la intimidad.':'¡Pero si acabo de llegar!'}});
+  await fxRun(c=>all(sprA(c.s,[{transform:'none',opacity:1},{transform:`translateX(${c.s===ME?-260:260}px) rotate(${c.s===ME?-20:20}deg)`,opacity:0}],650,{ease:'ease-in'}),rise('💨',c.a,{n:4,size:22})),side);
+  spriteOut(side);
+  await doSwitch(side,idx,true);
+}
+
+// Armas de destrucción masiva: el informe, la búsqueda… y el resultado
+async function fxAdm(c,hay){
+  const f=$('#field'),W=f.clientWidth,H=f.clientHeight,at=P(W/2,H*.46);
+  SND.sfx('news');
+  const card=mk('<div class="admcard"><small>INFORME DE INTELIGENCIA</small><b>ARMAS DE DESTRUCCIÓN MASIVA</b><i>Fiabilidad: «créanme»</i></div>',14);
+  card.animate([{transform:T(at,.3,-10),opacity:0},{transform:T(at,1.08,-3),opacity:1,offset:.6},{transform:T(at,1,-3),opacity:1}],{duration:420*FXS(),easing:'ease-out',fill:'forwards'});
+  await sleep(1500);
+  card.animate([{opacity:1},{opacity:0}],{duration:250*FXS(),fill:'forwards'});
+  SND.sfx('search');
+  const b=c.b,pts=[[-50,-30],[40,-50],[60,20],[-30,40],[-60,-10],[20,-10]];
+  await all(run(mk('🔍',46),pts.map(([x,y],i)=>({transform:T(P(b.x+x,b.y+y),1,i%2?10:-10),opacity:1})),1500,{ease:'ease-in-out'}),
+    ...[0,1,2].map(i=>pop('❓',P(b.x+(i-1)*50,b.y-50-(i%2)*20),{size:28,d:500,delay:250+i*380})));
+  if(!hay){
+    SND.sfx('cricket');
+    await all(stamp('NO ENCONTRADAS',P(b.x,b.y-6),{d:1400}),pop('🤷',up(c.a,62),{size:46,d:1300,delay:200}));
+    SND.sfx('trombone');await sleep(500);
+  }else{
+    SND.sfx('legend');
+    await all(flashScr('#ffffff',380),word('¡EXISTÍAN!',P(W/2,H*.4),{color:'#ffe14d',size:38,d:1300,rot:-4}),shake(500,8));
+  }
+}
+
+// Abdominales de acero: la resurrección
+async function typeFx(el,txt){for(let i=1;i<=txt.length;i++){el.textContent=txt.slice(0,i);if(i%3===0)SND.sfx('blipbeep');await sleep(38);}}
+async function fxResurreccion(c,m){
+  const f=$('#field'),W=f.clientWidth,H=f.clientHeight,el=$('#sp'+c.s),row=el.closest('.row'),st=$('#stage');
+  row.style.zIndex='7';
+  // 1) se desploma y la pantalla se va a negro
+  const caido={transform:'translateY(16px) rotate(-80deg) scale(.92)',filter:'grayscale(1) brightness(.6)'};
+  const fall=el.animate([{transform:'none',filter:'none'},caido],{duration:700*FXS(),easing:'ease-in',fill:'forwards'});
+  SND.sfx('faint');await sleep(650);
+  const bk=document.createElement('div');bk.className='fxflash';bk.style.background='#000';bk.style.opacity='0';$('#fx').appendChild(bk);
+  SND.sfx('flatline');
+  await bk.animate([{opacity:0},{opacity:.95}],{duration:700*FXS(),fill:'forwards'}).finished.catch(()=>{});
+  // 2) rótulos
+  const t1=document.createElement('div');t1.className='rvtxt';$('#fx').appendChild(t1);
+  await typeFx(t1,`${m.name} ha caído…`);await sleep(800);
+  const t2=document.createElement('div');t2.className='rvtxt b';$('#fx').appendChild(t2);
+  await typeFx(t2,'…pero no piensa dimitir.');await sleep(500);
+  // 3) tres latidos, cada vez más fuertes
+  for(let i=0;i<3;i++){
+    SND.sfx('beat');shake(260+i*140,3+i*5);ring(c.a,{color:'#4d8bff',size:40+i*24,d:750});flashScr('#1f4fbf',280);
+    t2.animate([{transform:'translate(-50%,0) scale(1)'},{transform:`translate(-50%,0) scale(${1.12+i*.06})`},{transform:'translate(-50%,0) scale(1)'}],{duration:300});
+    await sleep(i<2?650:420);
+  }
+  t1.remove();t2.remove();
+  // 4) rayo: el plató se vuelve azul gaviota
+  SND.sfx('thunder');
+  await all(zigzag(P(c.a.x-14,0),c.a,{color:'#bfe0ff',d:520,w:7}),zigzag(P(c.a.x+36,0),c.a,{color:'#ffffff',d:520,w:4,delay:120}),flashScr('#ffffff',460,150),shake(500,12));
+  st.classList.add('pp');
+  bk.animate([{opacity:.95},{opacity:0}],{duration:700*FXS(),fill:'forwards'});
+  // 5) se levanta flotando
+  const alto={transform:'translateY(-40px) scale(1.12)',filter:'brightness(1.5) drop-shadow(0 0 18px #8fc0ff)'};
+  fall.cancel();SND.sfx('rise');
+  const lev=el.animate([caido,alto],{duration:950*FXS(),easing:'ease-out',fill:'forwards'});
+  await all(lev.finished.catch(()=>{}),rise(['✨','💙','✨'],c.a,{n:10,spread:120,size:20,stagger:70}));
+  // 6) se arranca la chaqueta
+  SND.sfx('rip');shake(450,10);
+  const img=el.querySelector('img');if(img)img.src=IMG('azores-playa');
+  await all(burst(['👔','🧥','👞','🎽'],c.a,{n:10,r:130,size:30,d:1100}),word('¡RAAAS!',up(c.a,92),{color:'#ffffff',size:32,d:900}),flashScr('#ffffff',320));
+  // 7) adiós al bigote
+  SND.sfx('razor');
+  await all(fly('🪒',P(c.a.x-80,c.a.y-24),P(c.a.x+80,c.a.y-24),{d:650,size:36,ease:'linear'}),word('¡ADIÓS, BIGOTE!',up(c.a,96),{color:'#ffd36b',size:20,d:1100,delay:300}));
+  // 8) contador de abdominales
+  const ab=mk('<div class="abscnt"><small>ABDOMINALES</small><b>0</b></div>',16);ab.style.opacity='1';ab.style.transform=T(P(W/2,H*.22));
+  const nb=ab.querySelector('b');
+  for(const [n,ms] of [[1,260],[2,220],[3,190],[10,150],[25,120],[50,100],[100,90],[200,80],[350,80],[499,300],[500,0]]){
+    nb.textContent=n;SND.sfx(n===500?'crit':'thud');
+    ab.animate([{transform:T(P(W/2,H*.22),1.25)},{transform:T(P(W/2,H*.22),1)}],{duration:160*FXS(),fill:'forwards'});
+    el.animate([alto,{transform:'translateY(-30px) scale(1.2,.95)',filter:alto.filter},alto],{duration:Math.max(70,ms*.8)*FXS()});
+    if(ms)await sleep(ms);
+  }
+  await all(word('¡TABLETA!',P(W/2,H*.36),{color:'#ffd36b',size:26,d:900}),shake(500,12),burst('💪',c.a,{n:8,r:80,size:26}));
+  ab.remove();
+  // aterriza
+  lev.cancel();
+  await sprA(c.s,[alto,{transform:'translateY(6px) scale(1.25,.85)',filter:'none',offset:.6},{transform:'none',filter:'none'}],450,{ease:'ease-in'});
+  SND.sfx('thud');shake(500,14);
+  // 9) el gran cartel
+  SND.music('gaviota');SND.sfx('bigfanfare');setTimeout(()=>SND.sfx('applause'),400);setTimeout(()=>SND.sfx('gull'),700);
+  const card=document.createElement('div');card.className='rvcard';card.innerHTML=`<small>⭐ ABDOMINALES DE ACERO ⭐</small>¡${esc(m.name.toUpperCase())}<br>SE NIEGA A DIMITIR!`;card.style.opacity='0';$('#fx').appendChild(card);
+  const gull=(y,d,delay,sc)=>run(mk(`<span class="fxgull">${GAVIOTA}</span>`,16),[{transform:T(P(-60,y),sc,0),opacity:1},{transform:T(P(W*.33,y-16),sc,-4),opacity:1,offset:.33},{transform:T(P(W*.66,y+8),sc,3),opacity:1,offset:.66},{transform:T(P(W+60,y-10),sc,0),opacity:1}],d,{delay,ease:'linear'});
+  await all(letterbox(2900),
+    run(card,[{opacity:0,transform:'translate(-50%,-50%) scale(3.2) rotate(-10deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',offset:.1},{opacity:1,transform:'translate(-50%,-50%) scale(1.05) rotate(-4deg)',offset:.5},{opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',offset:.9},{opacity:0,transform:'translate(-50%,-50%) scale(1) rotate(-4deg)'}],2900,{ease:'ease-out'}),
+    gull(H*.18,2200,0,1),gull(H*.3,2600,300,.7),gull(H*.12,2400,700,.55),
+    rain(['🔵','⚪','🎉','💙'],P(W/2,H/2),{n:22,size:24,spread:W,h:H/2+40,stagger:45,d:1100}),
+    ...[0,1,2,3].map(i=>word('¡Azores!',P(40+Math.random()*(W-80),40+Math.random()*(H-80)),{color:'#7fb0ff',size:22,d:700,delay:500+i*320,rot:(Math.random()-.5)*20})),
+    ring(c.a,{color:'#4d8bff',size:60,d:900}),ring(c.a,{color:'#ffffff',size:60,d:900,delay:200}),ring(c.a,{color:'#4d8bff',size:60,d:900,delay:400}),
+    (async()=>{await sleep(300);await glow(c.s,'#4d8bff',2200);})());
+  // 10) ¡España va bien!
+  SND.sfx('crit');SND.sfx('chant');
+  await all(stamp('¡ESPAÑA VA BIEN!',P(W/2,H*.45),{d:1500}),shake(600,12),burst(['💪','💙','⭐'],c.a,{n:10,r:90,size:26,d:1000}));
+  row.style.zIndex='';
+}
+async function reviveAzores(s){
+  const m=active(s);
+  m.revived=true;m.justRevived=true;
+  clearBubbles();SND.music(null);$('#msgText').textContent='…';$('#msgSub').hidden=true;
+  await fxRun(c=>fxResurreccion(c,m),s);
+  m.playa=true;m.hp=Math.max(1,Math.floor(m.max/2));m.status=null;m.slp=0;m.vol={};m.stages={atk:0,def:0,spa:0,spd:0,spe:0};m.types=m.p.types.slice();
+  m.moves=m.moves.map(x=>PLAYA[x.id]?{id:PLAYA[x.id],pp:MOVES[PLAYA[x.id]].pp}:x);
+  const el=$('#sp'+s);if(el){el.getAnimations().forEach(a=>a.cancel());const img=el.querySelector('img');if(img)img.src=monImg(m);}
+  renderPlates();updateMusic();
+  await verHab(m,'No dimite: vuelve sin camiseta',true);
+  await say(`¡${label(m)} se niega a dimitir!`,'Vuelve sin camiseta con la mitad de la vida. Forma Playa: +50% Ataque y Velocidad, −30% Defensa.',{bub:{s,m,line:'¡España va bien!'}});
+  await say('«Estamos trabajando en ello» pasa a ser «500 abdominales».');
 }

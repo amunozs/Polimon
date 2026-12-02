@@ -40,6 +40,10 @@ const ABIL = {
     n: 'Jarrón chino',
     d: 'La primera vez que iba a caer, se convierte en jarrón chino: 2 turnos sin atacar aguantando los golpes, y vuelve con un 30% de vida.'
   },
+  abdominales: {
+    n: 'Abdominales de acero',
+    d: 'La primera vez que cae, no dimite: vuelve sin camiseta con la mitad de la vida, el plató se vuelve azul gaviota y pasa a la forma Playa (+50% Ataque y Velocidad, −30% Defensa). Cambia «Estamos trabajando en ello» por «500 abdominales».'
+  },
   sindicalismo: {
     n: 'Sindicalismo',
     d: 'Quien la ataque cuerpo a cuerpo se topa con un piquete y pierde 1/8 de sus PS.'
@@ -48,7 +52,7 @@ const ABIL = {
 
 const PINCH={marllamas:'cas',espesura:'asa',torrente:'tui'};
 
-const PP_IDS=new Set(['feijoo','ayuso','almeida','rajoy']);
+const PP_IDS=new Set(['feijoo','ayuso','almeida','rajoy','azores']);
 
 const POL = [
   {
@@ -172,6 +176,18 @@ const POL = [
   },
 
   {
+    id: 'azores',
+    name: 'José María Azores',
+    short: 'José María Azores',
+    types: ['epi','hem'],
+    base: [88,92,88,92,85,62],
+    ability: 'abdominales',
+    moves: ['trabajando','rancho','adm','vayase'],
+    entry: '«España va bien.»',
+    ko: '«Me voy a escribir mis memorias. En tres tomos.»'
+  },
+
+  {
     id: 'felipe',
     name: 'Felipe GALzález',
     short: 'Felipe GALzález',
@@ -202,6 +218,9 @@ const POLBY=Object.fromEntries(POL.map(p=>[p.id,p]));
 const LV=50;
 
 const F82=['rosa','ave','votos','hijo'];
+
+// Forma Playa de Azores: «Estamos trabajando en ello» pasa a ser «500 abdominales»
+const PLAYA={trabajando:'abdominales'};
 
 let UNL={felipe:false};try{UNL.felipe=localStorage.getItem(KEY('legend-felipe'))==='1';}catch(_){}
 
