@@ -65,15 +65,18 @@ setInterval(()=>{if(document.visibilityState==='visible')comprobarVersion();},60
 // Distintivo de preproducción
 if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE'+(VERSION_PAG?' · '+VERSION_PAG.slice(0,7):'');document.body.appendChild(b);}
 
-// Solo en preproducción: botón para desbloquear (o volver a bloquear) a los legendarios y probarlos sin tener que ganar
+// Solo en preproducción: un botón por legendario para desbloquearlo o bloquearlo por separado
+// (así se puede probar el desbloqueo de uno sin tener que conseguir antes el otro)
+function cambiarLegendario(id,abrir){
+  UNL[id]=abrir;try{if(abrir)localStorage.setItem(KEY('legend-'+id),'1');else localStorage.removeItem(KEY('legend-'+id));}catch(_){}
+  if(!abrir)picked=picked.filter(x=>x!==id);
+  SND.sfx(abrir?'fanfare':'lock');pintarPre();renderGrid();renderTitle();
+}
+function pintarPre(){for(const L of LEGENDS){const b=$('#btnPre-'+L.id);if(b)b.textContent=(UNL[L.id]?'🔒 Bloquear ':'🔓 Desbloquear ')+({felipe:'Felipe',azores:'Azores'}[L.id]||POLBY[L.id].short)+' (PRE)';}}
 if(ENTORNO==='pre'){
-  const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnLegPre';
-  const pinta=()=>{b.textContent=LEGENDS.some(L=>!UNL[L.id])?'🔓 Desbloquear legendarios (PRE)':'🔒 Volver a bloquearlos (PRE)';};
-  b.onclick=()=>{const abrir=LEGENDS.some(L=>!UNL[L.id]);
-    for(const L of LEGENDS){UNL[L.id]=abrir;try{if(abrir)localStorage.setItem(KEY('legend-'+L.id),'1');else localStorage.removeItem(KEY('legend-'+L.id));}catch(_){}}
-    if(!abrir)picked=picked.filter(id=>!POLBY[id].legend);
-    SND.sfx(abrir?'fanfare':'lock');pinta();renderGrid();renderTitle();};
-  pinta();$('.sel-tools').appendChild(b);
+  for(const L of LEGENDS){const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnPre-'+L.id;
+    b.onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);$('.sel-tools').appendChild(b);}
+  pintarPre();
 }
 
 // Estadísticas anónimas (solo en producción, ver config.js)
