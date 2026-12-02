@@ -59,9 +59,11 @@ async function comprobarVersion(){
 }
 comprobarVersion();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')comprobarVersion();});
+// Si la página se queda abierta mucho rato, mira cada minuto si hay versión nueva (solo en el menú, nunca en mitad de un combate)
+setInterval(()=>{if(document.visibilityState==='visible')comprobarVersion();},60000);
 
 // Distintivo de preproducción
-if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE';document.body.appendChild(b);}
+if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE'+(VERSION_PAG?' · '+VERSION_PAG.slice(0,7):'');document.body.appendChild(b);}
 
 // Solo en preproducción: botón para desbloquear (o volver a bloquear) a los legendarios y probarlos sin tener que ganar
 if(ENTORNO==='pre'){
