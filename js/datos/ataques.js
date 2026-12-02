@@ -709,7 +709,7 @@ const MOVES = {
     pp: 1,
     target: 'self',
     eff: {kind:'afeitar'},
-    desc: 'ATAQUE LEGENDARIO (1 vez). Se arranca el traje y se afeita el bigote: el plató se vuelve azul gaviota, recupera la mitad de la vida y pasa a la forma Playa (+50% Ataque y Velocidad, −30% Defensa). Este ataque se convierte en «500 abdominales».',
+    desc: 'ATAQUE LEGENDARIO (1 vez). Se arranca el traje y se afeita el bigote: el plató se vuelve azul gaviota, recupera la mitad de la vida y pasa a la forma Rompecorazones (+50% Ataque y Velocidad, −30% Defensa). Este ataque se convierte en «500 abdominales».',
     quip: '¡Va a hacer algo que nadie esperaba!'
   },
 
@@ -757,7 +757,7 @@ const MOVES = {
     acc: 95,
     pp: 10,
     contact: 1,
-    desc: 'Forma Playa: una tanda de abdominales y un golpe de tableta de chocolate.',
+    desc: 'Forma Rompecorazones: una tanda de abdominales y un golpe de tableta de chocolate.',
     quip: '¡Quinientos al día, y sin camiseta!'
   },
 

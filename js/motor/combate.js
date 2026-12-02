@@ -19,7 +19,7 @@ const label=m=>m.side!==ME?`${m.name} (rival)`:m.name;
 const isAway=m=>m.vol.away!==undefined;
 function mult(s){return s>=0?(2+s)/2:2/(2-s);}
 function stat(m,k,critMode){let s=m.stages[k];if(critMode==='atk'&&s<0)s=0;if(critMode==='def'&&s>0)s=0;let v=m.st[k]*mult(s);if(k==='spe'&&m.status==='par')v*=.5;if(m.playa)v*=PLAYAMULT[k]||1;return v;}
-// Forma Playa de Azores: sin camiseta pega más y corre más, pero encaja peor
+// Forma Rompecorazones de Azores: sin camiseta pega más y corre más, pero encaja peor
 const PLAYAMULT={atk:1.5,spa:1.5,spe:1.5,def:.7,spd:.7};
 function hurt(m,d){if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resisted){m.hp=1;m.resisted=true;m.resistPending=true;return;}m.hp=Math.max(0,m.hp-d);}
 function heal(m,d){m.hp=Math.min(m.max,m.hp+d);}

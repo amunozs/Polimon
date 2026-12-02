@@ -146,7 +146,7 @@ const SND=(()=>{
       bass:'A2 A2 D3 G2 C3 E2 A2 E2',lead:'square',bas:'triangle'},
     legend:{s:.14,mel:'D5 . . A4 D5 . E5 F#5 G5 . F#5 . E5 . D5 . B4 . . G4 B4 . C#5 D5 E5 . D5 . C#5 . A4 . D5 . . A4 D5 . E5 F#5 A5 . G5 . F#5 . E5 . F#5 . E5 . D5 . C#5 . D5 . . . A4 . . .',bass:'D3 G2 G2 A2 D3 B2 A2 D3',lead:'square',bas:'triangle'},
     legend82:{s:.115,mel:'D5 . . A4 D5 . E5 F#5 G5 . F#5 . E5 . D5 . B4 . . G4 B4 . C#5 D5 E5 . D5 . C#5 . A4 . D5 . . A4 D5 . E5 F#5 A5 . G5 . F#5 . E5 . F#5 . E5 . D5 . C#5 . D5 . . . A5 . . .',bass:'D3 G2 G2 A2 D3 B2 A2 D3',lead:'sawtooth',bas:'square'},
-    // Épica azul gaviota (forma Playa de Azores). Melodía original.
+    // Épica azul gaviota (forma Rompecorazones de Azores). Melodía original.
     gaviota:{s:.12,mel:'D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . G5 . F#5 . E5 . D5 . B4 . D5 . G5 . F#5 E5 D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . B5 . A5 . G5 F#5 E5 . F#5 . . . D5 . . .',
       bass:'D3 A2 G2 A2 D3 B2 G2 A2',lead:'sawtooth',bas:'square'},
     title:{s:.17,mel:'C5 . E5 G5 . E5 C5 . D5 . F5 A5 . F5 D5 . E5 G5 C6 . B5 . G5 . A5 . G5 . F5 . D5 . E5 . C5 . D5 . G4 . C5 . E5 . G5 . E5 . F5 . A5 . G5 . F5 . E5 . D5 . C5 . . .',

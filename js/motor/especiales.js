@@ -155,7 +155,7 @@ async function retroMontage(){
 }
 function stageTheme(){if(!B||!B.teams)return;const st=$('#stage');if(!st)return;const act=[0,1].map(s=>active(s)).filter(m=>m&&m.hp>0);
   st.classList.toggle('psoe',act.some(m=>m.pana));st.classList.toggle('pp',act.some(m=>m.playa));
-  // Duelo de formas épicas (Felipe del 82 contra Azores en forma Playa): plató partido en diagonal
+  // Duelo de formas épicas (Felipe del 82 contra Azores en forma Rompecorazones): plató partido en diagonal
   const d=enDuelo(),arriba=active(1-ME);
   st.classList.toggle('duelo',d);st.classList.toggle('pp-arriba',d&&!!arriba.playa);st.classList.toggle('psoe-arriba',d&&!!arriba.pana);
   if(d&&!st.querySelector('.duelo-linea')){const l=document.createElement('div');l.className='duelo-linea';
@@ -172,7 +172,7 @@ async function choqueLeyendas(){
     await all(flashScr('#ffffff',420),shake(900,16),zigzag(P(0,0),mid,{color:'#ffe066',d:600,w:6}),zigzag(P(W,H),mid,{color:'#ffe066',d:600,w:6,delay:120}),
       burst(['⚡','✦','💥'],mid,{n:14,r:120,size:28,d:1000}),word('¡CHOQUE DE LEYENDAS!',mid,{color:'#ffe066',size:26,d:1600,rot:-8}),
       ring(mid,{color:'#ff4a3d',size:70,d:900}),ring(mid,{color:'#4d8bff',size:70,d:900,delay:200}));},0);
-  await say('¡Choque de leyendas!','El plató se parte en dos: el 82 contra la Playa.');
+  await say('¡Choque de leyendas!','El plató se parte en dos: el 82 contra el Rompecorazones.');
 }
 async function transformPana(s){
   const u=active(s);
@@ -345,7 +345,7 @@ async function gestion(s){
 
 /* =====================================================================
    JOSÉ MARÍA AZORES (legendario): Dar la chapa, Afeitar el bigote
-   (forma Playa con el plató azul gaviota), Catalán en la intimidad, Váyase
+   (forma Rompecorazones con el plató azul gaviota), Catalán en la intimidad, Váyase
    y armas de destrucción masiva.
    ===================================================================== */
 const GAVIOTA='<svg viewBox="0 0 120 40" width="100%"><path d="M2 30 Q30 2 57 22 Q60 30 63 22 Q90 2 118 30 Q90 13 63 31 Q60 38 57 31 Q30 13 2 30Z" fill="#fff" stroke="#1c3f9e" stroke-width="3" stroke-linejoin="round"/></svg>';
@@ -476,7 +476,7 @@ async function fxAfeitar(c,m){
   st.classList.add('pp');
   el.style.opacity='0';
   await all(flashScr('#ffffff',700),shake(900,20),pop('💥',c.a,{size:150,d:700}),burst(['👔','🧥','👞','🪒','💥'],c.a,{n:14,r:150,size:30,d:1100}),ring(c.a,{color:'#ffffff',size:70,d:700}));
-  // aparece la forma Playa
+  // aparece la forma Rompecorazones
   el.style.opacity='';SND.sfx('razor');
   await all(sprA(c.s,[{transform:'scale(.2)',filter:'brightness(3)'},{transform:'translateY(-24px) scale(1.4)',filter:'brightness(1.5) drop-shadow(0 0 18px #8fc0ff)',offset:.5},{transform:'none',filter:'none'}],750,{ease:'ease-out'}),
     word('¡ADIÓS, BIGOTE!',up(c.a,94),{color:'#ffd36b',size:22,d:1300}),ring(c.a,{color:'#4d8bff',size:60,d:700,delay:150}));
@@ -505,7 +505,7 @@ async function afeitarBigote(s,id){
   m.moves=m.moves.map(x=>PLAYA[x.id]?{id:PLAYA[x.id],pp:MOVES[PLAYA[x.id]].pp}:x);
   const el=$('#sp'+s);if(el){el.getAnimations().forEach(a=>a.cancel());const img=el.querySelector('img');if(img)img.src=monImg(m);}
   renderPlates();updateMusic();
-  await say(`¡${label(m)} se afeita el bigote!`,'Forma Playa: recupera la mitad de la vida, +50% Ataque y Velocidad, −30% Defensa.',{bub:{s,m,line:'¡España va bien!'}});
+  await say(`¡${label(m)} se afeita el bigote!`,'Forma Rompecorazones: recupera la mitad de la vida, +50% Ataque y Velocidad, −30% Defensa.',{bub:{s,m,line:'¡España va bien!'}});
   await say('«Afeitar el bigote» pasa a ser «500 abdominales».');
   await choqueLeyendas();
 }

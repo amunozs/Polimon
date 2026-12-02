@@ -221,7 +221,7 @@ const LV=50;
 
 const F82=['rosa','ave','votos','hijo'];
 
-// Forma Playa de Azores: «Afeitar el bigote» pasa a ser «500 abdominales»
+// Forma Rompecorazones de Azores: «Afeitar el bigote» pasa a ser «500 abdominales»
 const PLAYA={afeitar:'abdominales'};
 
 // Legendarios: cómo se desbloquea cada uno (en este orden)

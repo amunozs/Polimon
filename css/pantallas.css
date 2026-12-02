@@ -151,3 +151,4 @@ body.listo .sel-tools .btn:not(#olSalir){opacity:.4;pointer-events:none}
 .sheet .btn.ghost{color:var(--ink);border-color:#1c1a2440}
 body.retado #btnMenu{display:none}
 .retob[hidden]{display:none}
+.plate .lgt.pl{display:table;margin:0 0 3px}
