@@ -16,7 +16,7 @@ const MOVES = {
     name: 'Gira en Peugeot',
     type: 'res',
     cat: 'X',
-    pp: 5,
+    pp: 2,
     target: 'self',
     eff: {kind:'peugeot'},
     desc: 'Se va de gira dos turnos: nadie le puede atacar y vuelve con el 60% de los PS recuperado.',
@@ -38,7 +38,7 @@ const MOVES = {
     name: 'Tezanazo',
     type: 'res',
     cat: 'P',
-    power: 80,
+    power: 70,
     acc: 100,
     pp: 15,
     secVol: {confuse:.2},
@@ -48,9 +48,9 @@ const MOVES = {
 
   falcon: {
     name: 'Vuelo en Falcon',
-    type: 'fug',
+    type: 'epi',
     cat: 'P',
-    power: 120,
+    power: 100,
     acc: 100,
     pp: 15,
     contact: 1,
@@ -61,7 +61,7 @@ const MOVES = {
 
   nisino: {
     name: 'Ni sí ni no',
-    type: 'gal',
+    type: 'res',
     cat: 'S',
     power: 110,
     acc: 100,
@@ -73,7 +73,7 @@ const MOVES = {
 
   derogar: {
     name: 'Derogar el sanchismo',
-    type: 'gal',
+    type: 'cas',
     cat: 'S',
     power: 90,
     acc: 100,
@@ -85,7 +85,7 @@ const MOVES = {
 
   gestion: {
     name: 'Gestión',
-    type: 'gal',
+    type: 'cas',
     cat: 'X',
     pp: 10,
     eff: {kind:'gestion'},
@@ -95,18 +95,18 @@ const MOVES = {
 
   lluvia: {
     name: 'Siempre llueve en Galicia',
-    type: 'gal',
+    type: 'res',
     cat: 'X',
     pp: 5,
     target: 'field',
     eff: {kind:'weather',w:'rain'},
-    desc: 'Lluvia 5 turnos: los ataques Gallego no fallan, los Tuit pegan más y los Castizo menos.',
+    desc: 'Lluvia 5 turnos: los ataques Resistencia no fallan y pegan más (aguantar el chaparrón); los Épico pegan menos (la carga a caballo se embarra).',
     quip: 'Se nubla todo el plató.'
   },
 
   barco: {
     name: 'Paseo en barco',
-    type: 'tui',
+    type: 'epi',
     cat: 'S',
     power: 90,
     acc: 100,
@@ -117,9 +117,9 @@ const MOVES = {
 
   comunismo: {
     name: 'Comunismo o libertad',
-    type: 'cas',
+    type: 'epi',
     cat: 'S',
-    power: 80,
+    power: 95,
     acc: 100,
     pp: 15,
     sec: {status:'brn',chance:.1},
@@ -146,13 +146,13 @@ const MOVES = {
     pp: 5,
     target: 'field',
     eff: {kind:'weather',w:'sun'},
-    desc: 'Terrazas 5 turnos: lo Castizo pega más, lo Tuit menos, e Isabel se cura un poco cada turno.',
+    desc: 'Terrazas 5 turnos: lo Castizo pega más y lo Asamblea menos (con las terrazas llenas nadie va a la asamblea), e Isabel se cura un poco cada turno.',
     quip: 'Se abren las terrazas.'
   },
 
   bocata: {
     name: 'Culpar al Gobierno central',
-    type: 'epi',
+    type: 'res',
     cat: 'S',
     power: 60,
     acc: 100,
@@ -164,7 +164,7 @@ const MOVES = {
 
   obras: {
     name: 'Obras en Madrid',
-    type: 'mit',
+    type: 'cas',
     cat: 'X',
     pp: 10,
     target: 'field',
@@ -175,7 +175,7 @@ const MOVES = {
 
   m360: {
     name: 'Madrid 360',
-    type: 'mit',
+    type: 'cas',
     cat: 'X',
     pp: 20,
     target: 'self',
@@ -186,7 +186,7 @@ const MOVES = {
 
   calderon: {
     name: 'Cántico del Calderón',
-    type: 'mit',
+    type: 'epi',
     cat: 'S',
     power: 90,
     acc: 100,
@@ -246,7 +246,7 @@ const MOVES = {
 
   menas: {
     name: 'Culpar a los menas',
-    type: 'mit',
+    type: 'cas',
     cat: 'P',
     power: 110,
     acc: 100,
@@ -258,7 +258,7 @@ const MOVES = {
 
   chiringuitos: {
     name: '¡Cerrar chiringuitos!',
-    type: 'hem',
+    type: 'cas',
     cat: 'P',
     power: 65,
     acc: 95,
@@ -366,7 +366,7 @@ const MOVES = {
 
   maletero: {
     name: 'Maletero',
-    type: 'fug',
+    type: 'epi',
     cat: 'X',
     pp: 10,
     prio: 4,
@@ -378,7 +378,7 @@ const MOVES = {
 
   referendum: {
     name: 'Referéndum ilegal',
-    type: 'fug',
+    type: 'asa',
     cat: 'P',
     power: 25,
     acc: 100,
@@ -390,7 +390,7 @@ const MOVES = {
 
   proces: {
     name: 'Procés',
-    type: 'fug',
+    type: 'res',
     cat: 'P',
     power: 65,
     acc: 100,
@@ -415,7 +415,7 @@ const MOVES = {
 
   caganer: {
     name: 'Caganer',
-    type: 'mit',
+    type: 'epi',
     cat: 'X',
     pp: 5,
     target: 'field',
@@ -426,7 +426,7 @@ const MOVES = {
 
   independencia: {
     name: 'Independencia de 8 segundos',
-    type: 'mit',
+    type: 'epi',
     cat: 'P',
     power: 120,
     acc: 100,
@@ -439,7 +439,7 @@ const MOVES = {
 
   zasca: {
     name: 'Zasca',
-    type: 'tui',
+    type: 'asa',
     cat: 'P',
     power: 85,
     acc: 100,
@@ -452,7 +452,7 @@ const MOVES = {
 
   tuit3am: {
     name: 'Tuit de las 3 a.m.',
-    type: 'tui',
+    type: 'cas',
     cat: 'P',
     power: 40,
     acc: 100,
@@ -465,7 +465,7 @@ const MOVES = {
 
   impresora: {
     name: 'Impresora en el Congreso',
-    type: 'tui',
+    type: 'asa',
     cat: 'P',
     power: 25,
     acc: 100,
@@ -477,7 +477,7 @@ const MOVES = {
 
   captura: {
     name: 'Captura de pantalla',
-    type: 'hem',
+    type: 'res',
     cat: 'P',
     power: 75,
     acc: 100,
@@ -490,7 +490,7 @@ const MOVES = {
 
   alcalde: {
     name: 'Es el alcalde…',
-    type: 'gal',
+    type: 'res',
     cat: 'X',
     acc: 75,
     pp: 10,
@@ -501,7 +501,7 @@ const MOVES = {
 
   vecino: {
     name: 'Cuanto peor, mejor',
-    type: 'gal',
+    type: 'res',
     cat: 'S',
     power: 65,
     acc: 100,
@@ -513,7 +513,7 @@ const MOVES = {
 
   plasma: {
     name: 'Comparecencia en plasma',
-    type: 'fug',
+    type: 'res',
     cat: 'S',
     power: 75,
     acc: 90,
@@ -525,7 +525,7 @@ const MOVES = {
 
   rescate: {
     name: 'Rescate bancario',
-    type: 'gal',
+    type: 'res',
     cat: 'X',
     pp: 1,
     target: 'self',
@@ -539,7 +539,7 @@ const MOVES = {
     type: 'asa',
     cat: 'P',
     power: 120,
-    acc: 85,
+    acc: 95,
     pp: 10,
     contact: 1,
     desc: 'Pancarta gigante: golpe muy fuerte, pero puede fallar.',
@@ -572,7 +572,7 @@ const MOVES = {
 
   flotilla: {
     name: 'Flotilla a Gaza',
-    type: 'mit',
+    type: 'epi',
     cat: 'P',
     power: 140,
     acc: 100,
@@ -586,7 +586,7 @@ const MOVES = {
 
   parlem: {
     name: 'Parlem',
-    type: 'mit',
+    type: 'asa',
     cat: 'X',
     acc: 100,
     pp: 10,
@@ -597,7 +597,7 @@ const MOVES = {
 
   cambio: {
     name: 'Por el cambio',
-    type: 'mit',
+    type: 'epi',
     cat: 'X',
     acc: 100,
     pp: 5,
@@ -620,7 +620,7 @@ const MOVES = {
 
   isidoro: {
     name: 'Isidoro',
-    type: 'fug',
+    type: 'epi',
     cat: 'X',
     pp: 5,
     target: 'self',
@@ -680,7 +680,7 @@ const MOVES = {
 
   votos: {
     name: 'Diez millones de votos',
-    type: 'mit',
+    type: 'epi',
     cat: 'P',
     power: 22,
     acc: 100,
@@ -692,7 +692,7 @@ const MOVES = {
 
   hijo: {
     name: '¡Queremos un hijo tuyo!',
-    type: 'asa',
+    type: 'cas',
     cat: 'S',
     power: 85,
     acc: 100,
@@ -715,7 +715,7 @@ const MOVES = {
 
   catalan: {
     name: 'Catalán en la intimidad',
-    type: 'mit',
+    type: 'asa',
     cat: 'S',
     power: 75,
     acc: 100,
@@ -739,7 +739,7 @@ const MOVES = {
 
   vayase: {
     name: 'Váyase, señor González',
-    type: 'hem',
+    type: 'res',
     cat: 'S',
     power: 60,
     acc: 100,
@@ -763,7 +763,7 @@ const MOVES = {
 
   espana: {
     name: 'España va bien',
-    type: 'mit',
+    type: 'cas',
     cat: 'S',
     power: 60,
     acc: 100,
@@ -775,7 +775,7 @@ const MOVES = {
 
   euro: {
     name: 'Entrar al euro',
-    type: 'hem',
+    type: 'asa',
     cat: 'S',
     power: 80,
     acc: 100,

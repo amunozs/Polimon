@@ -67,11 +67,19 @@ function openFicha(p,mon){
     <h4>Argumentos</h4><div class="mvl">${mv}</div>${dos?`<h4>${F2.titulo}</h4><div class="mvl">${lista(F2.moves)}</div>`:''}`);
 }
 function openTypeChart(){
-  const rows=Object.keys(TYPES).map(a=>{
-    const gr={2:[],.5:[],0:[]};for(const[d,v]of Object.entries(CHART[a]))gr[v].push(TYPES[d].e+' '+TYPES[d].n);
-    const parts=[];if(gr[2].length)parts.push('<b style="display:inline">×2</b> '+gr[2].join(', '));if(gr[.5].length)parts.push('<b style="display:inline">×½</b> '+gr[.5].join(', '));if(gr[0].length)parts.push('<b style="display:inline">×0</b> '+gr[0].join(', '));
-    return `<div class="r" style="--tc:${TYPES[a].c}"><b>${TYPES[a].e} ${TYPES[a].n} ataca a…</b>${parts.join(' · ')||'Todo a ×1'}</div>`;}).join('');
-  openSheet(`<h2>Tabla de tipos</h2><p style="font-size:13px;color:#6c6577;margin:6px 0 10px">Lo que no aparece hace daño normal (×1). Si el atacante es del mismo tipo que su argumento, +50%. Con lluvia, lo Tuit pega ×1,3 y lo Castizo ×0,5; con terrazas, al revés.</p><div class="tch">${rows}</div>`);
+  // Triángulo: cada flecha apunta al tipo al que gana (×2); al revés, ×½
+  const V=[['epi',150,28],['asa',262,212],['cas',38,212]];
+  const nodo=([k,x,y])=>`<g><circle cx="${x}" cy="${y}" r="30" fill="${TYPES[k].c}" stroke="#2a2233" stroke-width="3"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26">${TYPES[k].e}</text><text x="${x}" y="${y+50}" text-anchor="middle" font-size="14" font-weight="700" fill="#2a2233">${TYPES[k].n}</text></g>`;
+  const flecha=(a,b)=>{const dx=b[1]-a[1],dy=b[2]-a[2],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;const x1=a[1]+ux*38,y1=a[2]+uy*38,x2=b[1]-ux*42,y2=b[2]-uy*42;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2a2233" stroke-width="4" marker-end="url(#pt)"/><text x="${(x1+x2)/2+uy*16}" y="${(y1+y2)/2-ux*16+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2233">×2</text>`;};
+  const svg=`<svg viewBox="0 0 300 275" style="width:100%;max-width:320px;display:block;margin:0 auto"><defs><marker id="pt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a2233"/></marker></defs>${flecha(V[0],V[1])}${flecha(V[1],V[2])}${flecha(V[2],V[0])}${V.map(nodo).join('')}</svg>`;
+  const por=[
+    ['epi','asa','mientras la asamblea vota si hay que votar, el de la épica ya ha cargado a caballo.'],
+    ['asa','cas','la asociación de vecinos le para las obras y le cierra la terraza.'],
+    ['cas','epi','con una caña y unas bravas, la épica se desinfla.']];
+  const filas=por.map(([a,b,t])=>`<div class="r" style="--tc:${TYPES[a].c}"><b>${TYPES[a].e} ${TYPES[a].n} gana a ${TYPES[b].e} ${TYPES[b].n}</b>${t}</div>`).join('')
+    +`<div class="r" style="--tc:${TYPES.res.c}"><b>${TYPES.res.e} Resistencia</b>No gana ni pierde contra nadie, pero aguanta un poco más los golpes (le hacen ×0,8).</div>`;
+  openSheet(`<h2>Tabla de tipos</h2><p style="font-size:13px;color:#6c6577;margin:6px 0 10px">Cada flecha apunta al tipo al que gana: le hace el doble (×2). Al revés, la mitad (×½). Si el atacante es del mismo tipo que su argumento, +50%.</p>${svg}<div class="tch" style="margin-top:8px">${filas}</div><p style="font-size:13px;color:#6c6577;margin:10px 0 0">Con lluvia, lo Resistencia no falla y pega ×1,3, y lo Épico ×0,5. Con terrazas, lo Castizo pega ×1,3 y lo Asamblea ×0,5.</p>`);
 }
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));if(id==='title')renderTitle();}

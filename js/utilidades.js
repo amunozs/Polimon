@@ -16,7 +16,7 @@ function eff(atk,defTypes){if(!atk)return 1;return defTypes.reduce((m,d)=>m*((CH
 function calcStats(b){const f=x=>Math.floor((2*x+31)*LV/100);return{hp:f(b[0])+LV+10,atk:f(b[1])+5,def:f(b[2])+5,spa:f(b[3])+5,spd:f(b[4])+5,spe:f(b[5])+5};}
 function c1(p){return TYPES[p.types[0]].c;}
 function chipHTML(t){return `<span class="chip" style="--tc:${TYPES[t].c}">${TYPES[t].e} ${TYPES[t].n}</span>`;}
-function effTxt(e){return e===0?'×0':e===.25?'×¼':e===.5?'×½':e===2?'×2':e===4?'×4':'';}
+function effTxt(e){return e===0?'×0':e===.25?'×¼':e===.5?'×½':e===.8?'×0,8':e===2?'×2':e===4?'×4':'';}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 const avs=p=>`<div class="avs" style="--c1:${c1(p)}66"><img src="${IMG(p.id)}" alt=""></div>`;
 

@@ -96,7 +96,7 @@ function aiChooseListo(){
       else if(k==='caganer')sc=B.sides[0].caganer||foeBench===0?0:28;
       else if(k==='publico')sc=B.sides[1].publico>0?0:30;
       else if(foeAway)sc=0;
-      else if(k==='par')sc=(foe.status||foe.vol.sub||immuneTo(foe,'par')||eff('gal',foe.types)===0)?0:30;
+      else if(k==='par')sc=(foe.status||foe.vol.sub||immuneTo(foe,'par'))?0:30;
       else if(k==='brn')sc=(foe.status||foe.vol.sub||immuneTo(foe,'brn'))?0:(foe.st.atk>foe.st.spa?38:20);
       else if(k==='confuse')sc=(foe.vol.confuse||foe.vol.sub)?0:24;
       else if(k==='seed')sc=(foe.vol.seed||foe.vol.sub||foe.types.includes('asa'))?0:28;
