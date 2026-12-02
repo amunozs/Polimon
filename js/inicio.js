@@ -11,6 +11,7 @@ $('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===3)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
 $('#btnGo').onclick=()=>{if(picked.length===3)startBattle(picked.slice());};
 $('#btnTypes').onclick=openTypeChart;
+$('#btnMenu').onclick=()=>{SND.sfx('blip');show('title');};
 
 $('#btnStart').onclick=async()=>{SND.init();SND.sfx('start');const b=$('#btnStart');b.style.animation='none';b.style.background='#fff';b.style.color='var(--accent)';
   await new Promise(r=>setTimeout(r,350));b.style.cssText='';show('select');renderGrid();SND.music('title');};
@@ -19,7 +20,8 @@ $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-heigh
   <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
   <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
   <li>Gana quien deje al rival sin argumentos. Toca el cuadro de texto para avanzar más rápido.</li>
-  <li>Gana combates para desbloquear a los personajes legendarios (hay dos).</li></ol>
+  <li>Gana combates para desbloquear a los personajes legendarios (hay dos).</li>
+  <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
   <p style="font-size:12px;opacity:.75;margin-top:12px">Este juego cuenta visitas y partidas de forma anónima, sin cookies ni datos personales, solo para saber cuánta gente juega.</p>`);
 
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
@@ -31,7 +33,7 @@ $('#msg').addEventListener('click',()=>{if(skipFn)skipFn();});
 $('#btnSpeed').onclick=()=>{MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 
-$('#btnQuit').onclick=()=>{if(ONLINE){const o=ONLINE;if(o.cancelar)o.cancelar();o.abandonar();ONLINE=null;ME=0;azar=Math.random;}ABORT=true;if(skipFn)skipFn();if(B)B.over=true;closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());show('select');SND.music('title');};
+$('#btnQuit').onclick=()=>{const eraOnline=!!(ONLINE||SALAOL);if(ONLINE){const o=ONLINE;if(o.cancelar)o.cancelar();o.abandonar();ONLINE=null;ME=0;azar=Math.random;}ABORT=true;if(skipFn)skipFn();if(B)B.over=true;closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());if(eraOnline){volverMenuOnline();return;}show('select');SND.music('title');};
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.music(null);else if($('#scr-battle').classList.contains('on')&&B&&!B.over)SND.music('battle');else if($('#scr-select').classList.contains('on'))SND.music('title');});
 renderGrid();renderTitle();syncSoundBtns();

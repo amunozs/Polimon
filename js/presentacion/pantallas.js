@@ -22,6 +22,7 @@ function renderGrid(){
     </div>`;}).join('');
   $('#slots').innerHTML=[0,1,2].map(i=>{const p=POLBY[picked[i]];return p?`<div class="slot full" style="--c1:${c1(p)}"><img src="${IMG(p.id)}" alt="${esc(p.name)}"></div>`:'<div class="slot"></div>';}).join('');
   $('#btnGo').disabled=picked.length!==3;
+  if(typeof pintarSala==='function')pintarSala();
 }
 function togglePick(id){
   const p=POLBY[id];

@@ -21,8 +21,10 @@
     </div>
     <div class="parade" aria-hidden="true"><div class="parade-in" id="parade"></div></div>
     <div class="tt-new" id="ttNew"></div>
-    <button class="start" id="btnStart" type="button">PULSA START</button>
-    <button class="ttreto" id="btnRetoTitle" type="button">👥 Reta a un amigo</button>
+    <div class="modes">
+      <button class="start" id="btnStart" type="button"><b>▶ 1 JUGADOR</b><small>Contra la máquina</small></button>
+      <button class="start p2" id="btnRetoTitle" type="button"><b>👥 2 JUGADORES</b><small>Reta a un amigo</small></button>
+    </div>
     <div class="tt-links"><button class="btn ghost" id="btnHow" type="button">Cómo se juega</button></div>
     <p class="foot tt-foot">Parodia sin afiliación. Estadísticas basadas en Pokémon reales a nivel 50.</p>
   </section>
@@ -31,9 +33,10 @@
     <header class="sel-head">
       <h1 class="logo">POLIMÓN</h1>
       <p class="tag">Combates de argumentos, edición generales 29&#8209;N. Elige a 3 políticos y gana el debate a la máquina.</p>
-      <p class="retob" id="retoBanner" hidden>🥊 ¡Reto aceptado! Elige a tus 3 políticos y pulsa «¡Listo!».</p>
+      <p class="retob" id="retoBanner" hidden></p>
     </header>
     <div class="sel-tools">
+      <button class="btn ghost" id="btnMenu" type="button">← Menú</button>
       <button class="btn ghost" id="btnRandom" type="button">🎲 Equipo al azar</button>
       <button class="btn ghost" id="btnTypes" type="button">📊 Tabla de tipos</button>
       <button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button>
@@ -42,9 +45,13 @@
     <p class="foot">Parodia sin afiliación. Estadísticas basadas en Pokémon reales a nivel 50.</p>
     <div class="selbar">
       <div class="slots" id="slots"></div>
-      <button class="btn ghost" id="btnReto" type="button">👥 Retar</button>
       <button class="btn" id="btnGo" type="button" disabled>¡Al debate!</button>
     </div>
+  </section>
+
+  <section id="scr-online" class="screen" aria-label="Dos jugadores">
+    <div class="ol-top"><button class="btn ghost" id="olVolver" type="button">← Menú</button><span class="ol-modo">👥 2 JUGADORES</span><button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button></div>
+    <div class="ol-body" id="olBody"></div>
   </section>
 
   <section id="scr-battle" class="screen" aria-label="Combate">
