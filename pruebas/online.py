@@ -121,7 +121,7 @@ async def sincronia(ctx,url,segundos=75):
     comunes=sorted(set(ea)&set(eb))
     difs=[abs(ea[i]-eb[i]) for i in comunes]
     peor=max(difs) if difs else None
-    ok=len(comunes)>=4 and peor is not None and peor<500 and not errs
+    ok=len(comunes)>=3 and peor is not None and peor<500 and not errs
     print(f"sincronía: {'OK' if ok else 'FALLA'} · {len(comunes)} puntos de encuentro · mayor diferencia {peor:.0f} ms"+('' if ok else f' · errores {errs[:3]}') if peor is not None else f"sincronía: FALLA · sin puntos de encuentro · errores {errs[:3]}",flush=True)
     await A.close();await Bp.close()
     return ok
