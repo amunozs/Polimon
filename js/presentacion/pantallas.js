@@ -86,7 +86,7 @@ function openTypeChart(){
       <text x="${C}" y="${C+8}" text-anchor="middle" font-size="22">${r.e}</text>
       <text x="${C}" y="${C+60}" text-anchor="middle" font-size="13" font-weight="800" fill="#2a2233">Resistencia</text>
       <text x="${C}" y="${C+74}" text-anchor="middle" font-size="11" fill="#6c6577">ni gana ni pierde</text></g>
-    <g class="tw-pill"><rect x="${C-44}" y="${C-54}" width="88" height="24" rx="12" fill="#fffaf0" stroke="${r.c}" stroke-width="2.5"/><text x="${C}" y="${C-37}" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2233">🛡️ recibe ×0,8</text></g>`;
+    <g class="tw-pill"><rect x="${C-58}" y="${C-57}" width="116" height="26" rx="13" fill="#fffaf0" stroke="${r.c}" stroke-width="2.5"/><text x="${C}" y="${C-39.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2233">🛡️ recibe ×0,8</text></g>`;
   const marcas=N.map(([k])=>`<marker id="tw-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="${TYPES[k].c}" stroke="${TYPES[k].c}" stroke-width="1.5" stroke-linejoin="round"/></marker>`).join('');
   const svg=`<svg class="tw" viewBox="0 0 320 330" style="width:100%;max-width:330px;display:block;margin:4px auto 0;overflow:visible"><defs>${marcas}</defs>
     <style>.tw-arc{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:twDraw .7s ease-out forwards}.tw-arc:nth-of-type(2){animation-delay:.15s}.tw-arc:nth-of-type(3){animation-delay:.3s}
