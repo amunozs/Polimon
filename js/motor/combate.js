@@ -24,6 +24,7 @@ const PLAYAMULT={atk:1.5,spa:1.5,spe:1.5,def:.7,spd:.7};
 function hurt(m,d){if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resisted){m.hp=1;m.resisted=true;m.resistPending=true;return;}m.hp=Math.max(0,m.hp-d);}
 function heal(m,d){m.hp=Math.min(m.max,m.hp+d);}
 function cancelCharge(u){if(u.vol.charging)u.vol.charging=null;}
+const TOPE_LEYENDAS=.4;
 function calcDamage(u,t,mv,crit,rand){
   let power=mv.power;
   if(mv.eruption)power=Math.max(1,Math.floor(mv.power*u.hp/u.max));
@@ -44,6 +45,8 @@ function calcDamage(u,t,mv,crit,rand){
   if(u!==t&&B&&B.sides[u.side]&&B.sides[u.side].publico>0&&u.p.id==='abascal')d=Math.floor(d*1.3);
   if(u.pana&&u!==t)d=Math.floor(d*1.5);
   if(mv.vayase&&t.p.id==='felipe')d=d*2;
+  // Duelo de leyendas: entre dos legendarios ningún golpe quita más del 40% de la vida
+  if(u!==t&&u.p.legend&&t.p.legend)d=Math.min(d,Math.max(1,Math.floor(t.max*TOPE_LEYENDAS)));
   return Math.max(1,d);
 }
 function accuracyOK(s,mv){
@@ -220,6 +223,7 @@ async function attack(s,mv,id){
   if(!hitSub){if(e>1){await fxRun(fxSuper,s);await say('¡Es súper eficaz! El argumento ha calado.');}else if(e<1){await fxRun(fxWeak,s);await say('No es muy eficaz… nadie lo ha retuiteado.');}}
   if(id==='segadors'&&t.p.id==='abascal'&&t.hp>0)await say(`💬 ${label(t)}`,null,{bub:{s:1-s,m:t,line:'¡A por ellos!'}});
   if(vaseNow){await verHab(t,'Se convierte en jarrón chino',true);t.vased=true;t.vol={vase:2};t.stages={atk:0,def:0,spa:0,spd:0,spe:0};SND.sfx('gong');await fxRun(c=>all(pop('🏺',c.b,{size:90,d:1100}),word('JARRÓN CHINO',up(c.b,70),{size:24,d:1200})),s);renderPlates();await say(`¡${label(t)} se convierte en un jarrón chino!`,'Tiene mucho valor, pero nadie sabe dónde ponerlo. Aguantará los golpes un par de turnos.');return;}
+  if(u.p.legend&&t.p.legend&&!B.avisoLeyendas&&total>=Math.floor(t.max*TOPE_LEYENDAS)){B.avisoLeyendas=true;await fxRun(c=>stamp('¡LEYENDA!',c.b),s);await say('¡Duelo de leyendas!','Entre dos legendarios, ningún golpe quita más del 40% de la vida.');}
   if(capped){await fxRun(c=>stamp('¡TOPE!',c.b),s);await say('¡TOPE! No se le puede cobrar más.',`Limitar alquileres protege a ${label(t)}.`);}
   await resistCheck();
   if(!hitSub)await stepAside(t);
@@ -360,10 +364,10 @@ async function doSwitch(s,idx,afterFaint){
   }
   if(old.p.id==='abascal')B.sides[s].publico=0;
   resetVol(old);
-  B.act[s]=idx;const n=active(s);resetVol(n);setSprite(s);SND.cry(n.p.id);if(n.p.legend)await legendIntro(s);updateMusic();
+  B.act[s]=idx;const n=active(s);resetVol(n);setSprite(s);SND.cry(n.p.id);if(n.p.legend)await legendIntro(s);updateMusic();stageTheme();if(B.duelo&&!enDuelo())B.duelo=false;
   await say(s===ME?`¡Adelante, ${n.name}!`:`El rival saca a ${n.name}.`,null,{bub:{s,m:n,line:n.p.entry}});
   if(B.sides[s].caganer){const d=Math.max(1,Math.floor(n.max/8));hurt(n,d);flash(s);await say(`¡${label(n)} pisa el caganer!`,`Pierde ${d} PS.`);}
-  if(n.hp>0){await onEntry(s);await checkRivalry();}
+  if(n.hp>0){await onEntry(s);await checkRivalry();await choqueLeyendas();}
 }
 async function checkRivalry(){
   const a=active(0),b=active(1);if(a.hp<=0||b.hp<=0)return;

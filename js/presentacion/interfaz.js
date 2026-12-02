@@ -33,8 +33,11 @@ function bubble(s,m,line){
 }
 function unbubble(b){if(!b||b.classList.contains('out'))return;b.classList.add('out');setTimeout(()=>b.remove(),240);}
 function clearBubbles(){document.querySelectorAll('.bub').forEach(unbubble);}
+// Número de mensaje (en el online, para saltarlo solo cuando tocan los dos)
+let SAYN=0;
 async function say(text,sub,opt){
   if(ABORT)throw ABORTERR;
+  const n=++SAYN;if(ONLINE&&ONLINE.nuevoMensaje)ONLINE.nuevoMensaje(n);
   renderPlates();
   let bb=null;
   if(opt&&opt.bub){if(!opt.bub.keep)clearBubbles();if(opt.bub.m&&opt.bub.m.vol&&opt.bub.m.vol.drunk&&opt.bub.line&&!/Hic/.test(opt.bub.line))opt.bub.line=slur(opt.bub.line,true)+' ¡Hic!';bb=bubble(opt.bub.s,opt.bub.m,opt.bub.line);if(!bb&&opt.bub.line)sub=opt.bub.line;}
@@ -44,6 +47,7 @@ async function say(text,sub,opt){
   await typeOut(text,sub);
   if(ABORT)throw ABORTERR;
   if(MODE==='tap'&&SPEED!==0)await waitTap();
+  else if(ONLINE&&ONLINE.saltado&&ONLINE.saltado(n)){}
   else{msg.classList.add('ready');await pause(Math.max(1500,(text.length+(sub?sub.length:0)+(bb?opt.bub.line.length+10:0))*55)*MODES[MODE].read);}
   msg.classList.remove('ready','tweet','tilt');
   if(bb&&!opt.bub.keep)unbubble(bb);

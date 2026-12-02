@@ -292,3 +292,23 @@
 .abscnt b{display:block;font-family:var(--display);font-size:40px;line-height:1.05;color:#ffd36b}
 .rvcard{position:absolute;left:50%;top:44%;width:92%;text-align:center;font-family:var(--display);font-size:25px;line-height:1.1;color:#fff;background:linear-gradient(#2c62d8,#163a8f);border:4px solid #fff;outline:4px solid #163a8f;border-radius:12px;padding:10px 8px 12px;box-shadow:0 0 30px #4d8bffaa,6px 6px 0 #000a;z-index:3}
 .rvcard small{display:block;font:800 11px/1 system-ui,sans-serif;letter-spacing:2px;color:#ffd36b;margin-bottom:6px}
+.msg .olsk{position:absolute;left:10px;bottom:-11px;font:700 11px/1 system-ui,sans-serif;background:var(--ink);color:var(--gold);padding:4px 8px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.msg .olsk.on{opacity:1}
+.fotoaz{position:absolute;left:50%;top:50%;height:88%;aspect-ratio:423/550;overflow:hidden;border:6px solid #fff;border-radius:4px;box-shadow:0 10px 30px #000c;background:#000;opacity:0;z-index:2}
+.fotoaz img{width:100%;height:100%;object-fit:cover;will-change:transform}
+/* ---- Duelo de formas épicas: plató partido en diagonal (arriba el rival, abajo tú) y chispas ---- */
+.stage.duelo .psoe,.stage.duelo .ppbg{opacity:1}
+.stage.duelo .wall,.stage.duelo .floor,.stage.duelo .beam{opacity:0}
+.stage.duelo.pp-arriba .ppbg,.stage.duelo.psoe-arriba .psoe{clip-path:polygon(0 0,100% 0,100% 100%)}
+.stage.duelo.pp-arriba .psoe,.stage.duelo.psoe-arriba .ppbg{clip-path:polygon(0 0,0 100%,100% 100%)}
+.stage.duelo .lema{display:none}
+.stage.duelo.pp-arriba .ppbg .logo,.stage.duelo.psoe-arriba .psoe .logo{left:72%;top:26%;width:46%;height:auto}
+.stage.duelo.pp-arriba .psoe .logo,.stage.duelo.psoe-arriba .ppbg .logo{left:28%;top:72%;width:46%;height:auto}
+.stage .duelo-linea{position:absolute;inset:0;display:none;pointer-events:none;z-index:1}
+.stage.duelo .duelo-linea{display:block}
+.duelo-linea svg{position:absolute;inset:0;width:100%;height:100%}
+.duelo-linea line.g{stroke:#ffe066;stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px #ffe066) drop-shadow(0 0 12px #ff9a3d);animation:dueloBrillo .18s steps(2) infinite}
+.duelo-linea line.c{stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+@keyframes dueloBrillo{50%{opacity:.55}}
+.duelo-linea i{position:absolute;transform:translate(-50%,-50%);font-style:normal;font-size:20px;color:#fff3a0;text-shadow:0 0 6px #ffe066,0 0 12px #ff9a3d;animation:chispa 1.1s ease-out infinite}
+@keyframes chispa{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(40deg)}60%{opacity:.8;transform:translate(calc(-50% + 10px),calc(-50% - 14px)) scale(.8) rotate(120deg)}100%{opacity:0;transform:translate(calc(-50% - 6px),calc(-50% + 18px)) scale(.3) rotate(200deg)}}

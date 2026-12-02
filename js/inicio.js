@@ -29,7 +29,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 document.addEventListener('pointerdown',()=>{SND.init();if($('#scr-select').classList.contains('on')||$('#scr-title').classList.contains('on'))SND.music('title');},{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest('.sndbtn');if(b){SND.toggle();syncSoundBtns();}});
 
-$('#msg').addEventListener('click',()=>{if(skipFn&&!ONLINE)skipFn();}); // en el online no se salta: los dos van al mismo ritmo
+// En el online el mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado)
+$('#msg').addEventListener('click',()=>{if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
 $('#btnSpeed').onclick=()=>{if(ONLINE)return;MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 

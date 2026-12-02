@@ -181,7 +181,7 @@ const POL = [
     short: 'José María Azores',
     legend: 1,
     types: ['epi','hem'],
-    base: [100,105,100,105,100,90],
+    base: [100,105,100,105,100,105],
     ability: 'piesmesa',
     moves: ['afeitar','catalan','adm','vayase'],
     entry: '«España va bien.»',

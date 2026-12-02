@@ -5,6 +5,7 @@
 #   - no hay errores de JavaScript,
 #   - si uno abandona, al otro le llega el aviso,
 #   - a velocidad real, los dos móviles ven cada ataque a la vez (menos de medio segundo de diferencia),
+#   - los textos solo se saltan si tocan los dos,
 #   - con --real: si el que reta tiene la página dormida o sin red cuando el otro acepta, al volver se conectan.
 #
 # Uso:
@@ -125,6 +126,26 @@ async def sincronia(ctx,url,segundos=75):
     await A.close();await Bp.close()
     return ok
 
+async def salto(ctx,url,segundos=25):
+    # Saltar texto en el online: si solo toca uno, no se salta; si tocan los dos, el combate va más rápido.
+    TAP="setInterval(()=>document.querySelector('#msg').click(),350);"
+    res={}
+    for quien in ('A','AB'):
+        errs=[]
+        try:A,Bp=await conectar(ctx,url,errs,rapido=False,auto=False)
+        except Exception as e:
+            print('salto: NO CONECTA',e.__class__.__name__);return False
+        for pg in (A,Bp):await pg.evaluate(AUTO)
+        await A.evaluate(TAP)
+        if quien=='AB':await Bp.evaluate(TAP)
+        await asyncio.sleep(segundos)
+        res[quien]=(await A.evaluate('SAYN'),await Bp.evaluate('SAYN'),errs[:2])
+        await A.close();await Bp.close()
+    uno,dos=res['A'],res['AB']
+    ok=dos[0]>=uno[0]*1.6 and abs(dos[0]-dos[1])<=2 and not uno[2] and not dos[2]
+    print(f"salto: {'OK' if ok else 'FALLA'} · mensajes en {segundos} s tocando uno: {uno[0]} · tocando los dos: {dos[0]}"+('' if ok else f' · {res}'),flush=True)
+    return ok
+
 async def dormido(ctx,url,modo):
     # El que reta crea la sala y su página se «duerme» (congelada, como en segundo plano) o se queda sin red;
     # mientras, el amigo acepta. A los 20 s el que reta vuelve: tienen que conectarse y jugar.
@@ -167,6 +188,7 @@ async def main():
         res=[await combate(ctx,url,k) for k in range(N)]
         res.append(await abandono(ctx,url))
         res.append(await sincronia(ctx,url))
+        res.append(await salto(ctx,url))
         if REAL:
             for modo in ('congelada','sin red'):res.append(await dormido(ctx,url,modo))
         await b.close()

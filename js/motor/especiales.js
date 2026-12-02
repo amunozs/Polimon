@@ -126,7 +126,7 @@ async function resistFX(s){
 }
 const RETRO=[['puno',380/253],['cartel',277/380],['pana',331/520],['libreria',284/520],['congreso2',275/359],['micro',286/380],['porelcambio',480/269],['congreso',380/252],['gafas',520/329],['sonrisa',1],['jura',520/317],['balcon',520/292]];
 let RETROPRE=null;
-function preloadRetro(){if(RETROPRE)return;RETROPRE=[...RETRO.map(r=>r[0]),'portada','psoe'].map(k=>{const i=new Image();i.src=`img/retro/${k}.webp`;return i;});}
+function preloadRetro(){if(RETROPRE)return;RETROPRE=[...RETRO.map(r=>r[0]),'portada','psoe','pp','azores-foto'].map(k=>{const i=new Image();i.src=`img/retro/${k}.webp`;return i;});}
 async function retroMontage(){
   const st=$('#stage');if(!st)return;
   const box=document.createElement('div');box.className='retro';st.appendChild(box);
@@ -154,7 +154,26 @@ async function retroMontage(){
   return box;
 }
 function stageTheme(){if(!B||!B.teams)return;const st=$('#stage');if(!st)return;const act=[0,1].map(s=>active(s)).filter(m=>m&&m.hp>0);
-  st.classList.toggle('psoe',act.some(m=>m.pana));st.classList.toggle('pp',act.some(m=>m.playa));}
+  st.classList.toggle('psoe',act.some(m=>m.pana));st.classList.toggle('pp',act.some(m=>m.playa));
+  // Duelo de formas épicas (Felipe del 82 contra Azores en forma Playa): plató partido en diagonal
+  const d=enDuelo(),arriba=active(1-ME);
+  st.classList.toggle('duelo',d);st.classList.toggle('pp-arriba',d&&!!arriba.playa);st.classList.toggle('psoe-arriba',d&&!!arriba.pana);
+  if(d&&!st.querySelector('.duelo-linea')){const l=document.createElement('div');l.className='duelo-linea';
+    l.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100" class="g"/><line x1="0" y1="0" x2="100" y2="100" class="c"/></svg>'+
+      Array.from({length:14},(_,i)=>{const t=4+i*6.8;return `<i style="left:${t}%;top:${t}%;animation-delay:${-(i*.37%1.3).toFixed(2)}s;animation-duration:${(0.9+(i%4)*.25).toFixed(2)}s">${i%3?'✦':'⚡'}</i>`;}).join('');
+    st.appendChild(l);}
+}
+function enDuelo(){if(!B||!B.teams)return false;const a=active(0),b=active(1);return !!(a&&b&&a.hp>0&&b.hp>0&&((a.pana&&b.playa)||(a.playa&&b.pana)));}
+// Al empezar el duelo de formas épicas: choque de leyendas (una vez cada vez que se forma)
+async function choqueLeyendas(){
+  const d=enDuelo();if(!d){B.duelo=false;return;}if(B.duelo)return;B.duelo=true;stageTheme();
+  SND.sfx('thunder');setTimeout(()=>SND.sfx('crit'),300);
+  await fxRun(async c=>{const f=$('#field'),W=f.clientWidth,H=f.clientHeight,mid=P(W/2,H/2);
+    await all(flashScr('#ffffff',420),shake(900,16),zigzag(P(0,0),mid,{color:'#ffe066',d:600,w:6}),zigzag(P(W,H),mid,{color:'#ffe066',d:600,w:6,delay:120}),
+      burst(['⚡','✦','💥'],mid,{n:14,r:120,size:28,d:1000}),word('¡CHOQUE DE LEYENDAS!',mid,{color:'#ffe066',size:26,d:1600,rot:-8}),
+      ring(mid,{color:'#ff4a3d',size:70,d:900}),ring(mid,{color:'#4d8bff',size:70,d:900,delay:200}));},0);
+  await say('¡Choque de leyendas!','El plató se parte en dos: el 82 contra la Playa.');
+}
 async function transformPana(s){
   const u=active(s);
   SND.music(null);SND.sfx('tvon');
@@ -190,6 +209,7 @@ async function transformPana(s){
   await say(`¡${label(u)} vuelve a ser el Felipe del 82!`,'Se cura entero, pega un 50% más y cambia todos sus ataques.');
   SND.sfx('thud');
   await fxRun(async c=>{await all(ring(c.a,{color:'#ff4a3d',size:60,d:800}),ring(c.a,{color:'#ffffff',size:60,d:800,delay:150}),ring(c.a,{color:'#ff4a3d',size:60,d:800,delay:300}),shake(700,12));},s);
+  await choqueLeyendas();
 }
 
 /* ---------- Maletero de Puchi ---------- */
@@ -379,7 +399,6 @@ async function fxAdm(c,hay){
 async function typeFx(el,txt){for(let i=1;i<=txt.length;i++){el.textContent=txt.slice(0,i);if(i%3===0)SND.sfx('blipbeep');await sleep(38);}}
 async function fxAfeitar(c,m){
   const f=$('#field'),W=f.clientWidth,H=f.clientHeight,el=$('#sp'+c.s),row=el.closest('.row'),st=$('#stage');
-  row.style.zIndex='7';
   // 1) se apagan las luces del plató
   const quieto={transform:'none',filter:'none'};
   SND.sfx('tvon');
@@ -390,45 +409,43 @@ async function fxAfeitar(c,m){
   await typeFx(t1,`${m.name} va a hacer algo que nadie esperaba…`);await sleep(800);
   const t2=document.createElement('div');t2.className='rvtxt b';$('#fx').appendChild(t2);
   await typeFx(t2,'…afeitarse el bigote.');await sleep(500);
-  // 3) tres latidos, cada vez más fuertes
-  for(let i=0;i<3;i++){
-    SND.sfx('beat');shake(260+i*140,3+i*5);ring(c.a,{color:'#4d8bff',size:40+i*24,d:750});flashScr('#1f4fbf',280);
-    t2.animate([{transform:'translate(-50%,0) scale(1)'},{transform:`translate(-50%,0) scale(${1.12+i*.06})`},{transform:'translate(-50%,0) scale(1)'}],{duration:300});
-    await sleep(i<2?650:420);
+  // 3) dos latidos
+  for(let i=0;i<2;i++){
+    SND.sfx('beat');shake(260+i*140,3+i*5);flashScr('#1f4fbf',260);
+    t2.animate([{transform:'translate(-50%,0) scale(1)'},{transform:`translate(-50%,0) scale(${1.12+i*.08})`},{transform:'translate(-50%,0) scale(1)'}],{duration:300});
+    await sleep(600);
   }
   t1.remove();t2.remove();
-  // 4) rayo: el plató se vuelve azul gaviota
-  SND.sfx('thunder');
-  await all(zigzag(P(c.a.x-14,0),c.a,{color:'#bfe0ff',d:520,w:7}),zigzag(P(c.a.x+36,0),c.a,{color:'#ffffff',d:520,w:4,delay:120}),flashScr('#ffffff',460,150),shake(500,12));
-  st.classList.add('pp');
-  bk.animate([{opacity:.95},{opacity:0}],{duration:700*FXS(),fill:'forwards'});
-  // 5) se levanta flotando
-  const alto={transform:'translateY(-40px) scale(1.12)',filter:'brightness(1.5) drop-shadow(0 0 18px #8fc0ff)'};
-  SND.sfx('rise');
-  const lev=el.animate([quieto,alto],{duration:950*FXS(),easing:'ease-out',fill:'forwards'});
-  await all(lev.finished.catch(()=>{}),rise(['✨','💙','✨'],c.a,{n:10,spread:120,size:20,stagger:70}));
-  // 6) se arranca la chaqueta
-  SND.sfx('rip');shake(450,10);
-  const img=el.querySelector('img');if(img)img.src=IMG('azores-playa');
-  await all(burst(['👔','🧥','👞','🎽'],c.a,{n:10,r:130,size:30,d:1100}),word('¡RAAAS!',up(c.a,92),{color:'#ffffff',size:32,d:900}),flashScr('#ffffff',320));
-  // 7) adiós al bigote
-  SND.sfx('razor');
-  await all(fly('🪒',P(c.a.x-80,c.a.y-24),P(c.a.x+80,c.a.y-24),{d:650,size:36,ease:'linear'}),word('¡ADIÓS, BIGOTE!',up(c.a,96),{color:'#ffd36b',size:20,d:1100,delay:300}));
-  // 8) contador de abdominales
-  const ab=mk('<div class="abscnt"><small>ABDOMINALES</small><b>0</b></div>',16);ab.style.opacity='1';ab.style.transform=T(P(W/2,H*.22));
-  const nb=ab.querySelector('b');
-  for(const [n,ms] of [[1,260],[2,220],[3,190],[10,150],[25,120],[50,100],[100,90],[200,80],[350,80],[499,300],[500,0]]){
-    nb.textContent=n;SND.sfx(n===500?'crit':'thud');
-    ab.animate([{transform:T(P(W/2,H*.22),1.25)},{transform:T(P(W/2,H*.22),1)}],{duration:160*FXS(),fill:'forwards'});
-    el.animate([alto,{transform:'translateY(-30px) scale(1.2,.95)',filter:alto.filter},alto],{duration:Math.max(70,ms*.8)*FXS()});
-    if(ms)await sleep(ms);
+  // 4) ¡flash! la foto de la playa
+  const fo=document.createElement('div');fo.className='fotoaz';fo.innerHTML='<img src="img/retro/azores-foto.webp" alt="">';$('#fx').appendChild(fo);
+  const fi=fo.querySelector('img');fi.style.transformOrigin='41% 52%'; // los abdominales
+  SND.sfx('camera');flashScr('#ffffff',320);
+  await fo.animate([{opacity:0,transform:'translate(-50%,-50%) rotate(-10deg) scale(.5)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-3deg) scale(1)'}],{duration:380*FXS(),easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
+  SND.sfx('camera');await sleep(250);SND.sfx('camera');await sleep(650);
+  // 5) zoom a los abdominales, cada vez más rápido (y el contador subiendo)
+  const ab=mk('<div class="abscnt"><small>ABDOMINALES</small><b>0</b></div>',16);ab.style.opacity='1';ab.style.transform=T(P(W/2,H*.12));ab.style.zIndex='3';
+  const nb=ab.querySelector('b');let z=1;
+  for(const [zz,ms,n] of [[1.3,700,1],[1.7,560,5],[2.2,450,20],[2.9,360,50],[3.8,290,100],[5,230,180],[6.6,180,280],[8.6,140,380],[11,110,450],[14,90,500]]){
+    SND.sfx(n===500?'crit':'beat');nb.textContent=n;
+    fi.animate([{transform:`scale(${z})`},{transform:`scale(${zz})`}],{duration:ms*.75*FXS(),easing:'ease-out',fill:'forwards'});
+    fo.animate([{transform:'translate(-50%,-50%) rotate(-3deg) scale(1)'},{transform:`translate(-50%,-50%) rotate(-3deg) scale(${1+zz*.012})`},{transform:'translate(-50%,-50%) rotate(-3deg) scale(1)'}],{duration:ms*.6*FXS()});
+    ab.animate([{transform:T(P(W/2,H*.12),1.3)},{transform:T(P(W/2,H*.12),1)}],{duration:ms*.6*FXS(),fill:'forwards'});
+    shake(ms*.6,2+zz*.7);z=zz;await sleep(ms);
   }
-  await all(word('¡TABLETA!',P(W/2,H*.36),{color:'#ffd36b',size:26,d:900}),shake(500,12),burst('💪',c.a,{n:8,r:80,size:26}));
-  ab.remove();
-  // aterriza
-  lev.cancel();
-  await sprA(c.s,[alto,{transform:'translateY(6px) scale(1.25,.85)',filter:'none',offset:.6},{transform:'none',filter:'none'}],450,{ease:'ease-in'});
-  SND.sfx('thud');shake(500,14);
+  // 6) ¡ZAS! sale el nuevo Azores
+  SND.sfx('thunder');
+  const img=el.querySelector('img');if(img)img.src=IMG('azores-playa');
+  st.classList.add('pp');
+  await all(flashScr('#ffffff',650),shake(800,18),
+    fo.animate([{opacity:1,filter:'brightness(1)'},{opacity:0,filter:'brightness(4)'}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
+    ab.animate([{opacity:1},{opacity:0}],{duration:260*FXS(),fill:'forwards'}).finished.catch(()=>{}),
+    bk.animate([{opacity:.95},{opacity:0}],{duration:600*FXS(),fill:'forwards'}).finished.catch(()=>{}));
+  fo.remove();ab.remove();row.style.zIndex='7';
+  SND.sfx('rip');setTimeout(()=>SND.sfx('razor'),250);
+  await all(sprA(c.s,[{transform:'scale(.2)',filter:'brightness(3)'},{transform:'translateY(-24px) scale(1.4)',filter:'brightness(1.5) drop-shadow(0 0 18px #8fc0ff)',offset:.5},{transform:'none',filter:'none'}],750,{ease:'ease-out'}),
+    burst(['👔','🧥','👞','🪒'],c.a,{n:12,r:140,size:30,d:1100}),word('¡ADIÓS, BIGOTE!',up(c.a,94),{color:'#ffd36b',size:22,d:1300}),
+    ring(c.a,{color:'#ffffff',size:60,d:700}),ring(c.a,{color:'#4d8bff',size:60,d:700,delay:150}));
+  SND.sfx('thud');
   // 9) el gran cartel
   SND.music('gaviota');SND.sfx('bigfanfare');setTimeout(()=>SND.sfx('applause'),400);setTimeout(()=>SND.sfx('gull'),700);
   const card=document.createElement('div');card.className='rvcard';card.innerHTML=`<small>⭐ AFEITAR EL BIGOTE ⭐</small>¡${esc(m.name.toUpperCase())}<br>SIN BIGOTE Y SIN CAMISETA!`;card.style.opacity='0';$('#fx').appendChild(card);
@@ -455,6 +472,7 @@ async function afeitarBigote(s,id){
   renderPlates();updateMusic();
   await say(`¡${label(m)} se afeita el bigote!`,'Forma Playa: recupera la mitad de la vida, +50% Ataque y Velocidad, −30% Defensa.',{bub:{s,m,line:'¡España va bien!'}});
   await say('«Afeitar el bigote» pasa a ser «500 abdominales».');
+  await choqueLeyendas();
 }
 
 // Catalán en la intimidad: pacta con el rival y copia sus tipos 3 turnos
