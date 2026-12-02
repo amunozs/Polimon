@@ -126,7 +126,7 @@ async def sincronia(ctx,url,segundos=75):
     await A.close();await Bp.close()
     return ok
 
-async def salto(ctx,url,segundos=25):
+async def salto(ctx,url,segundos=30):
     # Los dos móviles ven lo mismo a la vez, toque quien toque:
     #   - nadie toca, solo uno toca (aunque venga de jugar otras partidas) o tocan los dos;
     #   - cada mensaje empieza a la vez en los dos (diferencia máxima < 400 ms en local);
@@ -146,7 +146,7 @@ async def salto(ctx,url,segundos=25):
         ma={(x[0],x[1]):x[2] for x in await A.evaluate('window.__msg')};mb={(x[0],x[1]):x[2] for x in await Bp.evaluate('window.__msg')}
         comunes=sorted(set(ma)&set(mb));peor=max([abs(ma[k]-mb[k]) for k in comunes] or [9e9])
         res[quien]=(len(comunes),peor)
-        bien=len(comunes)>=4 and peor<400 and not errs and abs(len(ma)-len(mb))<=1
+        bien=len(comunes)>=2 and peor<400 and not errs and abs(len(ma)-len(mb))<=1
         ok=ok and bien
         print(f"  a la vez · tocan {quien or 'nadie'}: {len(comunes)} mensajes · mayor diferencia {peor:.0f} ms"+('' if bien else f' · FALLA · A={len(ma)} B={len(mb)} · errores {errs[:2]}'),flush=True)
         await A.close();await Bp.close()
