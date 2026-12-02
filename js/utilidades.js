@@ -4,7 +4,7 @@
    ===================================================================== */
 
 const IMG=id=>`img/${id}.webp?v=${CONFIG.version}`;
-const monImg=m=>IMG(m.pana?'felipe82':m.p.id);
+const monImg=m=>IMG(m.pana?'felipe82':m.playa?'azores-playa':m.p.id);
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);           // azar de la presentación (animaciones, textos)
 // Azar del MOTOR: en el modo online los dos móviles usan la misma semilla y sacan los mismos números.

@@ -45,6 +45,7 @@ function estDmg(u,t,id){
   if(mv.intercept)d*=1-mv.intercept;
   if(mv.bulo)d*=1-mv.bulo;
   if(mv.suspend)d*=1-mv.suspend;
+  if(mv.adm)d*=mv.adm;
   if(t.vol.sub>0&&!mv.sound)d=Math.min(d,t.vol.sub)*.7;
   return Math.max(0,d*(mv.acc?mv.acc/100:1));
 }
@@ -83,6 +84,7 @@ function aiChooseListo(){
       else if(k==='peugeot')sc=hpF<.45?58:0;
       else if(k==='retype'){const lt=me.vol.lastHitType||foe.types[0];sc=eff(lt,me.types)>=1?26:3;}
       else if(k==='otan')sc=(!me.vol.otanCount&&threat>.25)?24:0;
+      else if(k==='afeitar')sc=me.playa?0:200;
       else if(k==='isidoro')sc=me.vol.isidoro>0?0:30;
       else if(k==='swaphp')sc=foeAway?0:Math.max(0,(foe.hp/foe.max-hpF)*130);
       else if(k==='cap')sc=(!me.vol.cap&&threat>.3)?30:2;

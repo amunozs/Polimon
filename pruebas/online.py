@@ -1,9 +1,11 @@
-# Prueba del modo online: abre dos «móviles» (dos pestañas), uno reta y el otro acepta,
-# y juegan solos combates completos pulsando botones al azar. Comprueba que:
+# Prueba del modo online: abre dos «móviles» (dos pestañas), uno reta, el otro acepta el reto,
+# los dos eligen equipo y juegan solos combates completos pulsando botones al azar. Comprueba que:
 #   - los dos terminan con el mismo resultado (vida de cada personaje y ganador),
 #   - no aparece el aviso de que los móviles no coinciden,
 #   - no hay errores de JavaScript,
 #   - si uno abandona, al otro le llega el aviso,
+#   - a velocidad real, los dos móviles ven cada ataque a la vez (menos de medio segundo de diferencia),
+#   - los textos solo se saltan si tocan los dos, y cada mensaje sale a la vez en los dos toque quien toque,
 #   - con --real: si el que reta tiene la página dormida o sin red cuando el otro acepta, al volver se conectan.
 #
 # Uso:
@@ -39,7 +41,7 @@ AUTO="""(()=>{window.__res=undefined;
   const of=finish;finish=function(w){window.__res=w;window.__hp=JSON.stringify(B.teams.map(t=>t.map(m=>m.hp)));return of.apply(this,arguments);};
   setInterval(()=>{const b=[...document.querySelectorAll('#controls .move:not([disabled]), #controls .swi:not([disabled]), #controls .gbtn')];if(b.length)b[Math.floor(Math.random()*b.length)].click();},60);})()"""
 EQUIPO_A="picked=shuffle(POL.filter(p=>!p.legend).map(p=>p.id)).slice(0,3);if(Math.random()<.3)picked[0]='felipe';if(!picked.includes('feijoo'))picked[1]='feijoo';renderGrid();"
-EQUIPO_B="picked=shuffle(POL.filter(p=>!p.legend&&p.id!=='feijoo').map(p=>p.id)).slice(0,3);if(!picked.includes('puigdemont'))picked[2]='puigdemont';renderGrid();"
+EQUIPO_B="picked=shuffle(POL.filter(p=>!p.legend&&p.id!=='feijoo').map(p=>p.id)).slice(0,3);if(!picked.includes('puigdemont'))picked[2]='puigdemont';if(Math.random()<.5)picked[0]='azores';renderGrid();"
 
 def escucha(pg,nombre,errs):
     ign=('favicon','Failed to load resource')
@@ -52,16 +54,25 @@ async def conectar(ctx,url,errs,rapido=True,auto=True):
     await A.goto(url+'?x=1'+LOCAL)
     if rapido:await A.evaluate('SPEED=0')
     if auto:await A.evaluate(AUTO)
-    await A.evaluate(EQUIPO_A+"show('select');crearReto();")
+    await A.evaluate("show('select');crearReto();")
     await A.wait_for_function("document.querySelector('#olLink')&&document.querySelector('#olLink').textContent.includes('reto=')",timeout=T_CONEXION)
     enlace=await A.evaluate("document.querySelector('#olLink').textContent")
     await Bp.goto(enlace)
     if rapido:await Bp.evaluate('SPEED=0')
     if auto:await Bp.evaluate(AUTO)
+    await Bp.click('#olAcepta')
+    await elegir(A,Bp)
+    return A,Bp
+
+# Los dos ven «¡Reto aceptado!», pasan a elegir equipo y pulsan «¡Listo!»
+async def elegir(A,Bp):
+    LISTOS="document.body.classList.contains('retado')&&document.querySelector('#scr-select').classList.contains('on')&&!document.querySelector('#sheet').classList.contains('on')"
+    await A.wait_for_function(LISTOS,timeout=T_CONEXION)
+    await Bp.wait_for_function(LISTOS,timeout=T_CONEXION)
+    await A.evaluate(EQUIPO_A+"document.querySelector('#btnGo').click();")
     await Bp.evaluate(EQUIPO_B+"document.querySelector('#btnGo').click();")
     await A.wait_for_function("document.querySelector('#scr-battle').classList.contains('on')",timeout=T_CONEXION)
     await Bp.wait_for_function("document.querySelector('#scr-battle').classList.contains('on')",timeout=T_CONEXION)
-    return A,Bp
 
 async def combate(ctx,url,k):
     errs=[]
@@ -97,13 +108,60 @@ async def abandono(ctx,url):
     await A.close();await Bp.close()
     return ok
 
+async def sincronia(ctx,url,segundos=75):
+    # A velocidad real: los dos móviles tienen que llegar a cada punto de encuentro (cada ataque,
+    # cambio y final de turno) casi a la vez. Mide la mayor diferencia en un rato de combate.
+    errs=[]
+    try:A,Bp=await conectar(ctx,url,errs,rapido=False,auto=False)
+    except Exception as e:
+        print('sincronía: NO CONECTA',e.__class__.__name__);return False
+    for pg in (A,Bp):await pg.evaluate("window.__enc=[];"+AUTO)
+    await asyncio.sleep(segundos)
+    ea=dict(await A.evaluate('window.__enc'));eb=dict(await Bp.evaluate('window.__enc'))
+    comunes=sorted(set(ea)&set(eb))
+    difs=[abs(ea[i]-eb[i]) for i in comunes]
+    peor=max(difs) if difs else None
+    ok=len(comunes)>=3 and peor is not None and peor<500 and not errs
+    print(f"sincronía: {'OK' if ok else 'FALLA'} · {len(comunes)} puntos de encuentro · mayor diferencia {peor:.0f} ms"+('' if ok else f' · errores {errs[:3]}') if peor is not None else f"sincronía: FALLA · sin puntos de encuentro · errores {errs[:3]}",flush=True)
+    await A.close();await Bp.close()
+    return ok
+
+async def salto(ctx,url,segundos=30):
+    # Los dos móviles ven lo mismo a la vez, toque quien toque:
+    #   - nadie toca, solo uno toca (aunque venga de jugar otras partidas) o tocan los dos;
+    #   - cada mensaje empieza a la vez en los dos (diferencia máxima < 400 ms en local);
+    #   - solo se va más rápido cuando tocan los dos.
+    TAP="setInterval(()=>document.querySelector('#msg').click(),300);"
+    res={};ok=True
+    for quien in ('','A','B','AB'):
+        errs=[]
+        try:A,Bp=await conectar(ctx,url,errs,rapido=False,auto=False)
+        except Exception as e:
+            print('salto: NO CONECTA',e.__class__.__name__);return False
+        await A.evaluate('SAYN=500') # como si el que reta viniera de jugar otra partida
+        for pg in (A,Bp):await pg.evaluate("window.__msg=[];"+AUTO)
+        if 'A' in quien:await A.evaluate(TAP)
+        if 'B' in quien:await Bp.evaluate(TAP)
+        await asyncio.sleep(segundos)
+        ma={(x[0],x[1]):x[2] for x in await A.evaluate('window.__msg')};mb={(x[0],x[1]):x[2] for x in await Bp.evaluate('window.__msg')}
+        comunes=sorted(set(ma)&set(mb));peor=max([abs(ma[k]-mb[k]) for k in comunes] or [9e9])
+        res[quien]=(len(comunes),peor)
+        bien=len(comunes)>=2 and peor<400 and not errs and abs(len(ma)-len(mb))<=1
+        ok=ok and bien
+        print(f"  a la vez · tocan {quien or 'nadie'}: {len(comunes)} mensajes · mayor diferencia {peor:.0f} ms"+('' if bien else f' · FALLA · A={len(ma)} B={len(mb)} · errores {errs[:2]}'),flush=True)
+        await A.close();await Bp.close()
+    rapido=res['AB'][0]>=max(res['A'][0],res['B'][0],res[''][0])*1.5
+    ok=ok and rapido
+    print(f"salto: {'OK' if ok else 'FALLA'} · mensajes en {segundos} s: nadie {res[''][0]}, uno {res['A'][0]}/{res['B'][0]}, los dos {res['AB'][0]}",flush=True)
+    return ok
+
 async def dormido(ctx,url,modo):
     # El que reta crea la sala y su página se «duerme» (congelada, como en segundo plano) o se queda sin red;
     # mientras, el amigo acepta. A los 20 s el que reta vuelve: tienen que conectarse y jugar.
     errs=[]
     A=await ctx.new_page();Bp=await ctx.new_page();escucha(A,'reta',errs);escucha(Bp,'retado',errs)
     await A.goto(url+'?x=1'+LOCAL);await A.evaluate('SPEED=0');await A.evaluate(AUTO)
-    await A.evaluate(EQUIPO_A+"show('select');crearReto();")
+    await A.evaluate("show('select');crearReto();")
     await A.wait_for_function("document.querySelector('#olLink').textContent.includes('reto=')",timeout=T_CONEXION)
     enlace=await A.evaluate("document.querySelector('#olLink').textContent")
     cdp=await ctx.new_cdp_session(A)
@@ -111,7 +169,7 @@ async def dormido(ctx,url,modo):
     else:
         await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{'offline':True,'latency':0,'downloadThroughput':-1,'uploadThroughput':-1})
     await Bp.goto(enlace);await Bp.evaluate('SPEED=0');await Bp.evaluate(AUTO)
-    await Bp.evaluate(EQUIPO_B+"document.querySelector('#btnGo').click();")
+    await Bp.click('#olAcepta')
     await asyncio.sleep(20)
     estado=await Bp.evaluate("(document.querySelector('#olSt')||{}).textContent||''")
     if modo=='congelada':await cdp.send('Page.setWebLifecycleState',{'state':'active'})
@@ -119,6 +177,7 @@ async def dormido(ctx,url,modo):
     await A.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     ok=True
     try:
+        await elegir(A,Bp)
         await A.wait_for_function('window.__res!==undefined',timeout=240000)
         await Bp.wait_for_function('window.__res!==undefined',timeout=60000)
         ra=await A.evaluate('[window.__res,window.__hp]');rb=await Bp.evaluate('[window.__res,window.__hp]')
@@ -137,6 +196,8 @@ async def main():
         ctx=await b.new_context(viewport={'width':390,'height':760})
         res=[await combate(ctx,url,k) for k in range(N)]
         res.append(await abandono(ctx,url))
+        res.append(await sincronia(ctx,url))
+        res.append(await salto(ctx,url))
         if REAL:
             for modo in ('congelada','sin red'):res.append(await dormido(ctx,url,modo))
         await b.close()

@@ -5,6 +5,21 @@
    ===================================================================== */
 
 const RIV = {
+  'azores|felipe': [
+    ['azores','«¡Váyase, señor González!»'],
+    ['felipe','«Usted habla catalán en la intimidad.»']
+  ],
+
+  'azores|rajoy': [
+    ['azores','«Te elegí yo, Mariano. Con este dedo.»'],
+    ['rajoy','«Y yo se lo agradezco. O no. O sí.»']
+  ],
+
+  'abascal|azores': [
+    ['abascal','«¡Usted es la derechita cobarde original!»'],
+    ['azores','«Siéntate, chaval, que te voy a dar una charla.»']
+  ],
+
   'felipe|sanchez': [
     ['felipe','«Este no es mi PSOE.»'],
     ['sanchez','«Usted es un jarrón chino.»']

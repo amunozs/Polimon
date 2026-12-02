@@ -11,6 +11,7 @@ $('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===3)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
 $('#btnGo').onclick=()=>{if(picked.length===3)startBattle(picked.slice());};
 $('#btnTypes').onclick=openTypeChart;
+$('#btnMenu').onclick=()=>{SND.sfx('blip');show('title');};
 
 $('#btnStart').onclick=async()=>{SND.init();SND.sfx('start');const b=$('#btnStart');b.style.animation='none';b.style.background='#fff';b.style.color='var(--accent)';
   await new Promise(r=>setTimeout(r,350));b.style.cssText='';show('select');renderGrid();SND.music('title');};
@@ -19,7 +20,8 @@ $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-heigh
   <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
   <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
   <li>Gana quien deje al rival sin argumentos. Toca el cuadro de texto para avanzar más rápido.</li>
-  <li>Gana un combate para desbloquear a un personaje legendario.</li></ol>
+  <li>Gana combates para desbloquear a los personajes legendarios (hay dos).</li>
+  <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
   <p style="font-size:12px;opacity:.75;margin-top:12px">Este juego cuenta visitas y partidas de forma anónima, sin cookies ni datos personales, solo para saber cuánta gente juega.</p>`);
 
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
@@ -27,17 +29,55 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 document.addEventListener('pointerdown',()=>{SND.init();if($('#scr-select').classList.contains('on')||$('#scr-title').classList.contains('on'))SND.music('title');},{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest('.sndbtn');if(b){SND.toggle();syncSoundBtns();}});
 
-$('#msg').addEventListener('click',()=>{if(skipFn)skipFn();});
-$('#btnSpeed').onclick=()=>{MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
+// En el online el mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado)
+$('#msg').addEventListener('click',()=>{if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
+$('#btnSpeed').onclick=()=>{if(ONLINE)return;MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 
-$('#btnQuit').onclick=()=>{if(ONLINE){const o=ONLINE;if(o.cancelar)o.cancelar();o.abandonar();ONLINE=null;ME=0;azar=Math.random;}ABORT=true;if(skipFn)skipFn();if(B)B.over=true;closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());show('select');SND.music('title');};
+$('#btnQuit').onclick=()=>{const eraOnline=!!(ONLINE||SALAOL);if(ONLINE){const o=ONLINE;if(o.cancelar)o.cancelar();o.abandonar();ONLINE=null;ME=0;azar=Math.random;}ABORT=true;if(skipFn)skipFn();if(B)B.over=true;closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());if(eraOnline){volverMenuOnline();return;}show('select');SND.music('title');};
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.music(null);else if($('#scr-battle').classList.contains('on')&&B&&!B.over)SND.music('battle');else if($('#scr-select').classList.contains('on'))SND.music('title');});
 renderGrid();renderTitle();syncSoundBtns();
 
+// Versión nueva publicada: GitHub guarda index.html en caché unos minutos, así que el móvil
+// pregunta por la página sin caché y, si los scripts traen otro ?v=, recarga con una dirección nueva.
+// Solo en inicio o elección de equipo, nunca a mitad de un combate ni de un reto.
+const VERSION_PAG=(()=>{try{return new URL(document.querySelector('script[src*="combate.js"]').src).searchParams.get('v')||'';}catch(_){return '';}})();
+async function comprobarVersion(){
+  if(!VERSION_PAG||location.protocol==='file:')return;
+  const retadoEsperando=typeof SALAOL!=='undefined'&&SALAOL&&SALAOL.rol==='retado'&&!SALAOL.aceptado;
+  if(!retadoEsperando&&!$('#scr-title').classList.contains('on')&&!$('#scr-select').classList.contains('on'))return;
+  // el retado que aún no ha aceptado sí recarga (así no se queda con una versión vieja)
+  if((typeof ONLINE!=='undefined'&&ONLINE)||(typeof SALAOL!=='undefined'&&SALAOL&&(SALAOL.rol!=='retado'||SALAOL.aceptado)))return;
+  try{
+    const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/js\/motor\/combate\.js\?v=([a-z0-9]+)/);if(!m||m[1]===VERSION_PAG)return;
+    if(sessionStorage.getItem('polimon-recarga')===m[1])return; // ya lo intentamos con esta versión
+    sessionStorage.setItem('polimon-recarga',m[1]);
+    const u=new URL(location.href);u.searchParams.set('nv',m[1]);location.replace(u.toString());
+  }catch(_){}
+}
+comprobarVersion();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')comprobarVersion();});
+// Si la página se queda abierta mucho rato, mira cada minuto si hay versión nueva (solo en el menú, nunca en mitad de un combate)
+setInterval(()=>{if(document.visibilityState==='visible')comprobarVersion();},60000);
+
 // Distintivo de preproducción
-if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE';document.body.appendChild(b);}
+if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE'+(VERSION_PAG?' · '+VERSION_PAG.slice(0,7):'');document.body.appendChild(b);}
+
+// Solo en preproducción: un botón por legendario para desbloquearlo o bloquearlo por separado
+// (así se puede probar el desbloqueo de uno sin tener que conseguir antes el otro)
+function cambiarLegendario(id,abrir){
+  UNL[id]=abrir;try{if(abrir)localStorage.setItem(KEY('legend-'+id),'1');else localStorage.removeItem(KEY('legend-'+id));}catch(_){}
+  if(!abrir)picked=picked.filter(x=>x!==id);
+  SND.sfx(abrir?'fanfare':'lock');pintarPre();renderGrid();renderTitle();
+}
+function pintarPre(){for(const L of LEGENDS){const b=$('#btnPre-'+L.id);if(b)b.textContent=(UNL[L.id]?'🔒 Bloquear ':'🔓 Desbloquear ')+({felipe:'Felipe',azores:'Azores'}[L.id]||POLBY[L.id].short)+' (PRE)';}}
+if(ENTORNO==='pre'){
+  for(const L of LEGENDS){const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnPre-'+L.id;
+    b.onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);$('.sel-tools').appendChild(b);}
+  pintarPre();
+}
 
 // Estadísticas anónimas (solo en producción, ver config.js)
 if(ANALITICA_ON){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.analitica.codigo}.goatcounter.com/count`;document.head.appendChild(g);}

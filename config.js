@@ -5,13 +5,19 @@
    ===================================================================== */
 const CONFIG = {
   // Cámbiala al publicar imágenes nuevas: obliga a los móviles a descargarlas otra vez.
-  version: '2026-11-21',
+  version: '2026-12-02',
 
   // Botón de «Invítame a un café» (preparado, todavía no se muestra)
   cafe: {
     activo: false,
     texto: '☕ Invítame a un café',
     url: ''
+  },
+
+  // Modo online. turn: dirección del Worker de Cloudflare que da los servidores de reenvío
+  // (servidor/turn/worker.js). Hace falta para jugar cuando un móvil va con datos (4G/5G). Vacío = sin TURN propio.
+  online: {
+    turn: 'https://polimon-turn.alvaromunoz93.workers.dev'
   },
 
   // Rival: 'facil' (ataca al azar, para jugadores casuales) o 'listo' (calcula y cambia de polímon).

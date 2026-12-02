@@ -18,12 +18,16 @@ const active=s=>B.teams[s][B.act[s]];
 const label=m=>m.side!==ME?`${m.name} (rival)`:m.name;
 const isAway=m=>m.vol.away!==undefined;
 function mult(s){return s>=0?(2+s)/2:2/(2-s);}
-function stat(m,k,critMode){let s=m.stages[k];if(critMode==='atk'&&s<0)s=0;if(critMode==='def'&&s>0)s=0;let v=m.st[k]*mult(s);if(k==='spe'&&m.status==='par')v*=.5;return v;}
+function stat(m,k,critMode){let s=m.stages[k];if(critMode==='atk'&&s<0)s=0;if(critMode==='def'&&s>0)s=0;let v=m.st[k]*mult(s);if(k==='spe'&&m.status==='par')v*=.5;if(m.playa)v*=PLAYAMULT[k]||1;return v;}
+// Forma Rompecorazones de Azores: sin camiseta pega más y corre más, pero encaja peor
+const PLAYAMULT={atk:1.5,spa:1.5,spe:1.5,def:.7,spd:.7};
 function hurt(m,d){if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resisted){m.hp=1;m.resisted=true;m.resistPending=true;return;}m.hp=Math.max(0,m.hp-d);}
 function heal(m,d){m.hp=Math.min(m.max,m.hp+d);}
 function cancelCharge(u){if(u.vol.charging)u.vol.charging=null;}
+const TOPE_LEYENDAS=.4;
 function calcDamage(u,t,mv,crit,rand){
   let power=mv.power;
+  if(mv.racha)power+=mv.racha*((u.vol&&u.vol.rachaN)||0);
   if(mv.eruption)power=Math.max(1,Math.floor(mv.power*u.hp/u.max));
   const pin=PINCH[u.p.ability];if(pin&&pin===mv.type&&u.hp<=u.max/3)power*=1.5;
   if(u.vol&&u.vol.drunk)power*=1.3;
@@ -41,6 +45,9 @@ function calcDamage(u,t,mv,crit,rand){
   if(mv.vsPP&&PP_IDS.has(t.p.id))d=d*2;
   if(u!==t&&B&&B.sides[u.side]&&B.sides[u.side].publico>0&&u.p.id==='abascal')d=Math.floor(d*1.3);
   if(u.pana&&u!==t)d=Math.floor(d*1.5);
+  if(mv.vayase&&t.p.id==='felipe')d=d*2;
+  // Duelo de leyendas: entre dos legendarios ningún golpe quita más del 40% de la vida
+  if(u!==t&&u.p.legend&&t.p.legend)d=Math.min(d,Math.max(1,Math.floor(t.max*TOPE_LEYENDAS)));
   return Math.max(1,d);
 }
 function accuracyOK(s,mv){
@@ -76,20 +83,25 @@ async function stepAside(m){
 }
 
 function actionPrio(s,a){const m=active(s);if(a.type!=='move')return 99;if(a.forced||a.struggle||a.away||a.vase)return 0;return MOVES[m.moves[a.idx].id]?.prio||0;}
+// Modo online: punto de encuentro (los dos móviles esperan a estar en el mismo momento del combate)
+const encuentro=()=>ONLINE&&ONLINE.encuentro?ONLINE.encuentro():null;
 async function runTurn(acts){
   const myB=B;const dead=()=>B!==myB||B.over;
   B.acted=new Set();
-  for(const s of [0,1])if(acts[s].type==='switch'){await doSwitch(s,acts[s].idx,false);B.acted.add(s);await faintCheck();if(dead())return;}
+  await encuentro();if(dead())return;
+  for(const s of [0,1])if(acts[s].type==='switch'){await encuentro();if(dead())return;await doSwitch(s,acts[s].idx,false);B.acted.add(s);await faintCheck();if(dead())return;}
   const movers=[0,1].filter(s=>acts[s].type==='move');
   const pr={};movers.forEach(s=>pr[s]=actionPrio(s,acts[s]));
   movers.sort((a,b)=>{if(pr[a]!==pr[b])return pr[b]-pr[a];const sa=stat(active(a),'spe'),sb=stat(active(b),'spe');if(sa!==sb)return sb-sa;return azar()-.5;});
   const start=[active(0),active(1)];
   for(const s of movers){
     if(dead())return;const u=active(s);if(u.hp<=0||u!==start[s])continue;
+    await encuentro();if(dead())return;
     await useMove(s,acts[s]);B.acted.add(s);
     await faintCheck();if(dead())return;
   }
   if(dead())return;
+  await encuentro();if(dead())return;
   await endTurn();
   await faintCheck();if(dead())return;
   await replaceFainted();
@@ -115,6 +127,9 @@ async function useMove(s,a){
 }
 async function execMove(s,id,forced){
   const u=active(s);let mv=MOVES[id];
+  // Ataques en racha (España va bien): cada uso seguido pega más; cambiar de ataque la corta
+  if(mv.racha)u.vol.rachaN=u.vol.ultimo===id?Math.min((u.vol.rachaN||0)+1,3):0;
+  u.vol.ultimo=id;
   let firstCharge=mv.charge&&!forced;
   if(firstCharge&&mv.charge==='law'&&B.field.w==='sun')firstCharge=false;
   await say(`${label(u)} usa ${mv.name}.`,firstCharge?null:(u.vol.drunk&&mv.quip?slur(mv.quip,true)+' ¡Hic!':mv.quip),u.p.id==='rufian'?{tweet:true}:null);
@@ -161,6 +176,11 @@ async function attack(s,mv,id){
     const vetoed=azar()<mv.veto;await fxRun(c=>fxVote(c,vetoed),s);
     if(vetoed){await say('¡El Congreso la tumba!','Habrá que volver a registrarla.');return;}
   }
+  if(mv.adm){
+    const hay=azar()<mv.adm;await fxRun(c=>fxAdm(c,hay),s);
+    if(!hay){await say('No se encuentran por ningún lado.',`Pero ${label(u)} sigue convencido de que haberlas, haylas.`);return;}
+    await say('¡EXISTÍAN!','Nadie se lo esperaba. Ni él.');
+  }
   if(mv.intercept&&azar()<mv.intercept){
     await fxRun(fxInterceptada,s);
     await say('¡La interceptan a 80 millas de la costa!','La flotilla no llega… pero ya hay un directo desde el aeropuerto.');
@@ -172,6 +192,7 @@ async function attack(s,mv,id){
   let pre=null;
   if(t.p.ability==='maletero'&&!t.trunkUsed&&!(t.vol.sub>0)){const crit=(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||azar()<1/24||(mv.highCrit&&azar()<1/4);const roll=.85+azar()*.15;pre={crit,roll};
     if(calcDamage(u,t,mv,crit,roll)>=t.hp){t.trunkUsed=true;if(B.teams[1-s].some(m=>m!==t&&m.hp>0)){await trunkEscape(1-s);if(B.over)return;t=active(1-s);e=eff(mv.type,t.types);pre=null;}else{await koWarning(1-s);await abilityBanner(1-s,'MALETERO',`${t.name} intenta huir…`);await fxRun(c=>fxTrunk(c,false),1-s);await say('¡La policía para el coche antes de que arranque!',`Ya no le queda nadie que dé la cara por él: a ${t.name} le toca aguantar el golpe.`);}}}
+  if(mv.racha&&u.vol.rachaN)await say('📈 ¡La bolsa sigue subiendo!',`Potencia ${mv.power+mv.racha*u.vol.rachaN}${u.vol.rachaN<3?'. Si lo repite, más.':'. ¡Máximo histórico!'}`);
   await playFX(id,s);
   const n=mv.multi===2?3+rndE(4):mv.multi?(r=>r<.35?2:r<.7?3:r<.85?4:5)(azar()):1;
   {const pin=PINCH[u.p.ability];if(pin&&pin===mv.type&&u.hp<=u.max/3&&u.hp>0)await verHab(u,'Con poca vida, sus ataques pegan +50%');}
@@ -206,6 +227,7 @@ async function attack(s,mv,id){
   if(!hitSub){if(e>1){await fxRun(fxSuper,s);await say('¡Es súper eficaz! El argumento ha calado.');}else if(e<1){await fxRun(fxWeak,s);await say('No es muy eficaz… nadie lo ha retuiteado.');}}
   if(id==='segadors'&&t.p.id==='abascal'&&t.hp>0)await say(`💬 ${label(t)}`,null,{bub:{s:1-s,m:t,line:'¡A por ellos!'}});
   if(vaseNow){await verHab(t,'Se convierte en jarrón chino',true);t.vased=true;t.vol={vase:2};t.stages={atk:0,def:0,spa:0,spd:0,spe:0};SND.sfx('gong');await fxRun(c=>all(pop('🏺',c.b,{size:90,d:1100}),word('JARRÓN CHINO',up(c.b,70),{size:24,d:1200})),s);renderPlates();await say(`¡${label(t)} se convierte en un jarrón chino!`,'Tiene mucho valor, pero nadie sabe dónde ponerlo. Aguantará los golpes un par de turnos.');return;}
+  if(u.p.legend&&t.p.legend&&!B.avisoLeyendas&&total>=Math.floor(t.max*TOPE_LEYENDAS)){B.avisoLeyendas=true;await fxRun(c=>stamp('¡LEYENDA!',c.b),s);await say('¡Duelo de leyendas!','Entre dos legendarios, ningún golpe quita más del 40% de la vida.');}
   if(capped){await fxRun(c=>stamp('¡TOPE!',c.b),s);await say('¡TOPE! No se le puede cobrar más.',`Limitar alquileres protege a ${label(t)}.`);}
   await resistCheck();
   if(!hitSub)await stepAside(t);
@@ -215,6 +237,7 @@ async function attack(s,mv,id){
     if(mv.secVol&&azar()<mv.secVol.confuse)await confuse(t);
     if(mv.flinch&&!B.acted.has(1-s)&&azar()<mv.flinch)t.vol.flinch=true;
     if(mv.secTarget&&azar()<mv.secTarget.chance)await boost(t,{def:mv.secTarget.def},u);
+    if(mv.tBoost)await boost(t,mv.tBoost,u);
     if(t.p.ability==='aguante'){await verHab(t,'Cada golpe le sube la Defensa');await boost(t,{def:1},null,'Aguante');}
     if(mv.contact&&t.p.ability==='sindicalismo'&&u.hp>0&&!hitSub){const d=Math.max(1,Math.floor(u.max/8));await verHab(t,'Quien le pega se topa con un piquete');hurt(u,d);SND.sfx('whistle');await fxRun(c=>burst('✊',c.a,{n:5,size:22,r:40}),s);flash(s);await say(`Sindicalismo: ${label(u)} se topa con un piquete.`,`Pierde ${d} PS.`);}
     if(mv.contact&&t.p.ability==='estatica'&&!u.status&&!u.types.includes('gal')&&azar()<.3){u.status='par';await verHab(t,'Deja en blanco a quien le ataca',true);await say(`Niebla gallega: ${label(u)} se queda en blanco.`);}
@@ -227,6 +250,10 @@ async function attack(s,mv,id){
   if(mv.purge){const bench=B.teams[s].filter((m,i)=>i!==B.act[s]&&m.hp>1);if(bench.length){const v=bench[rndE(bench.length)];const d=Math.min(v.hp-1,Math.max(1,Math.floor(v.max/5)));hurt(v,d);await say(`La purga alcanza a ${v.name}, de su propio banquillo.`,`Pierde ${d} PS.`);}}
   if(mv.splash){const bench=B.teams[1-s].filter((m,i)=>i!==B.act[1-s]&&m.hp>1);if(bench.length){bench.forEach(m=>hurt(m,Math.min(m.hp-1,Math.max(1,Math.floor(m.max/8)))));renderPlates();await say('¡El AVE también arrolla al banquillo rival!',bench.map(m=>m.name).join(' y ')+' pierden PS.');}}
   if(mv.selfBoost&&u.hp>0)await boost(u,mv.selfBoost,u);
+  if(!hitSub&&t.hp>0&&t===active(1-s)){
+    if(mv.pacto&&u.hp>0)await pactar(s);
+    if(mv.vayase&&u.hp>0)await echarDelPlato(s);
+  }
 }
 function bestResist(atkType,cur){
   let best=[],bv=9;
@@ -255,6 +282,7 @@ async function statusMove(s,mv,id){
     if(k==='cap'){if(u.vol.cap>0){await say('¡Ya tiene los alquileres limitados!');return;}await playFX(id,s);u.vol.cap=3;renderPlates();await say(`${label(u)} limita los alquileres.`,'Durante 3 turnos, ningún golpe le quitará más de 1/4 de su vida.');return;}
     if(k==='otan'){const ch=Math.pow(.5,u.vol.otanCount||0);u.vol.otanCount=(u.vol.otanCount||0)+1;if(azar()>=ch){await say('¡Pero esta vez no le sale! Ha fallado.');return;}await playFX(id,s);u.vol.otan=true;u.vol.otanHit=0;renderPlates();await say(`${label(u)} se pone en guardia.`,'De entrada, no… Si le golpean, devolverá el doble.');return;}
     if(k==='isidoro'){if(u.vol.isidoro>0){await say('¡Ya está en la clandestinidad!');return;}await playFX(id,s);u.vol.isidoro=3;renderPlates();await say(`${label(u)} pasa a la clandestinidad como «Isidoro».`,'3 turnos: le fallan la mitad de los ataques y los suyos son siempre críticos.');return;}
+    if(k==='afeitar'){if(u.playa){await say('¡Ya no le queda bigote que afeitar!');return;}await afeitarBigote(s,id);return;}
     if(k==='copycat')return;
     return;
   }
@@ -302,9 +330,12 @@ async function endTurn(){
     if(m.hp>0&&m.vol.seed&&o.hp>0&&!isAway(o)){const d=Math.min(m.hp,Math.max(1,Math.floor(m.max/8)));hurt(m,d);heal(o,d);flash(s);await say(`${label(m)} pierde energía escuchando.`,`${label(o)} se la queda.`);await stepAside(m);}
     if(m.hp>0&&B.sides[s].obras>0){const d=Math.max(1,Math.floor(m.max/8));hurt(m,d);flash(s);await say(`${label(m)} sigue atrapado en el atasco de las obras.`);await stepAside(m);}
     if(m.hp>0&&B.field.w==='sun'&&m.p.id==='ayuso'){if(m.hp<m.max){heal(m,Math.max(1,Math.floor(m.max/16)));await say(`${label(m)} se toma algo en la terraza.`,'Recupera un poco de PS.');}await addCana(m,s);}
+    if(m.hp>0&&m.vol.pacto>0){m.vol.pacto--;if(!m.vol.pacto){delete m.vol.pacto;m.types=m.p.types.slice();renderPlates();await say(`Se acaba el pacto: ${label(m)} vuelve a ser ${m.p.types.map(t=>TYPES[t].n).join(' y ')}.`,'Lo del catalán era solo en la intimidad.');}}
     if(m.hp>0&&m.vol.drunk){const pp=dkPhase(m);m.vol.drunk--;if(m.vol.drunk){renderPlates();SND.sfx('glug');await fxRun(c=>all(pop('🥃',up(c.a,64),{size:36,d:900}),word('¡HIC!',up(c.a,100),{color:'#ffd36b',size:20,d:800})),s);await say(`¡${m.name} pasa de ${DKPH[pp]} a ${DKPH[dkPhase(m)].toUpperCase()}!`,dkPhase(m)===3?'🍺🍺🍺 Ya no sabe ni dónde está.':'🍺🍺 Cada vez la lía más.');}
       if(!m.vol.drunk){delete m.vol.drunk;renderPlates();m.status='slp';m.slp=1+rndE(2);SND.sfx('sad');await fxRun(c=>all(pop('🤕',up(c.a,64),{size:40,d:1100}),word('RESACA',up(c.a,100),{color:'#c3bcb1',size:20,d:1100})),s);renderPlates();await say(`A ${label(m)} se le pasa la fiesta… ¡y llega la resaca!`,'🤕 Se echa una siesta.');}}
   }
+  // Dar la chapa (Azores): al final de cada turno
+  for(const s of [0,1]){const m=active(s);if(m.hp>0&&m.p.ability==='chapa'&&active(1-s).hp>0)await darChapa(s);}
   for(const s of [0,1]){
     const sd=B.sides[s];
     if(sd.obras>0){sd.obras--;if(!sd.obras){renderPlates();await say(`Terminan las obras en el lado de ${s===ME?'tu equipo':'el rival'}.`);}}
@@ -317,7 +348,7 @@ async function endTurn(){
 }
 async function faintCheck(){
   await resistCheck();
-  for(const s of [1,0]){const m=active(s);if(m.hp<=0&&!m.fainted){m.fainted=true;m.status=null;m.vol={};m.types=m.p.types.slice();if(m.p.id==='abascal')B.sides[s].publico=0;if(s===ME&&m.p.legend)SND.music('battle');await say(`¡${label(m)} se queda sin argumentos!`,null,{bub:{s,m,line:m.p.ko}});await koFly(s);}}
+  for(const s of [1,0]){const m=active(s);if(m.hp<=0&&!m.fainted){if(m.playa)SND.music('battle');m.fainted=true;m.status=null;m.vol={};m.types=m.p.types.slice();if(m.p.id==='abascal')B.sides[s].publico=0;if(s===ME&&m.p.legend)SND.music('battle');await say(`¡${label(m)} se queda sin argumentos!`,null,{bub:{s,m,line:m.p.ko}});await koFly(s);}}
   // si caen los dos equipos a la vez, gana el lado 0 (igual en los dos móviles)
   if(B.teams[1].every(m=>m.hp<=0)){B.over=true;finish(ME===0);return;}
   if(B.teams[0].every(m=>m.hp<=0)){B.over=true;finish(ME===1);return;}
@@ -340,10 +371,10 @@ async function doSwitch(s,idx,afterFaint){
   }
   if(old.p.id==='abascal')B.sides[s].publico=0;
   resetVol(old);
-  B.act[s]=idx;const n=active(s);resetVol(n);setSprite(s);SND.cry(n.p.id);if(n.p.legend)await legendIntro(s);updateMusic();
+  B.act[s]=idx;const n=active(s);resetVol(n);setSprite(s);SND.cry(n.p.id);if(n.p.legend)await legendIntro(s);updateMusic();stageTheme();if(B.duelo&&!enDuelo())B.duelo=false;
   await say(s===ME?`¡Adelante, ${n.name}!`:`El rival saca a ${n.name}.`,null,{bub:{s,m:n,line:n.p.entry}});
   if(B.sides[s].caganer){const d=Math.max(1,Math.floor(n.max/8));hurt(n,d);flash(s);await say(`¡${label(n)} pisa el caganer!`,`Pierde ${d} PS.`);}
-  if(n.hp>0){await onEntry(s);await checkRivalry();}
+  if(n.hp>0){await onEntry(s);await checkRivalry();await choqueLeyendas();}
 }
 async function checkRivalry(){
   const a=active(0),b=active(1);if(a.hp<=0||b.hp<=0)return;

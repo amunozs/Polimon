@@ -40,6 +40,11 @@ const ABIL = {
     n: 'Jarrón chino',
     d: 'La primera vez que iba a caer, se convierte en jarrón chino: 2 turnos sin atacar aguantando los golpes, y vuelve con un 30% de vida.'
   },
+  chapa: {
+    n: 'Dar la chapa',
+    d: 'Al final de cada turno le da la chapa al rival: le quita 1/8 de la vida y tiene un 25% de dormirle un turno (nunca dos turnos seguidos).'
+  },
+
   sindicalismo: {
     n: 'Sindicalismo',
     d: 'Quien la ataque cuerpo a cuerpo se topa con un piquete y pierde 1/8 de sus PS.'
@@ -48,7 +53,7 @@ const ABIL = {
 
 const PINCH={marllamas:'cas',espesura:'asa',torrente:'tui'};
 
-const PP_IDS=new Set(['feijoo','ayuso','almeida','rajoy']);
+const PP_IDS=new Set(['feijoo','ayuso','almeida','rajoy','azores']);
 
 const POL = [
   {
@@ -172,6 +177,19 @@ const POL = [
   },
 
   {
+    id: 'azores',
+    name: 'José María Azores',
+    short: 'José María Azores',
+    legend: 1,
+    types: ['epi','hem'],
+    base: [100,105,100,105,100,105],
+    ability: 'chapa',
+    moves: ['afeitar','catalan','adm','vayase'],
+    entry: '«España va bien.»',
+    ko: '«Me voy a escribir mis memorias. En tres tomos.»'
+  },
+
+  {
     id: 'felipe',
     name: 'Felipe GALzález',
     short: 'Felipe GALzález',
@@ -203,7 +221,20 @@ const LV=50;
 
 const F82=['rosa','ave','votos','hijo'];
 
-let UNL={felipe:false};try{UNL.felipe=localStorage.getItem(KEY('legend-felipe'))==='1';}catch(_){}
+// Forma Rompecorazones de Azores: «Afeitar el bigote» pasa a ser «500 abdominales»
+const PLAYA={afeitar:'abdominales',catalan:'espana',adm:'euro'}; // ataques que cambian en la forma Rompecorazones (Váyase se queda)
+
+// Legendarios: cómo se desbloquea cada uno (en este orden)
+//   pista: lo que se ve en la carta bloqueada · gana(equipo): ¿esta victoria lo desbloquea?
+const LEGENDS=[
+  {id:'felipe',pista:'Gana un combate para desbloquearlo.',gana:eq=>true,
+    hoja:'Hay un expresidente esperando su momento. <b>Gana un combate</b> para desbloquearlo… y prepárate para algo muy distinto.',
+    nuevo:'Jarrón chino, OTAN, Isidoro… y una chaqueta de pana que lo cambia todo.'},
+  {id:'azores',pista:'Gana un combate con Felipe GALzález en tu equipo… y prepárate para lo que venga después.',gana:(eq,B)=>!!(B&&B.jefe),
+    hoja:'Otro expresidente espera su turno, y solo sale si le provocan. <b>Gana un combate con Felipe GALzález en tu equipo</b>… y prepárate para lo que venga después. Para desbloquearlo tendrás que ganarle con lo que te quede.',
+    nuevo:'Una chapa interminable, el catalán en la intimidad… y un bigote que no va a durar mucho.'}
+];
+let UNL={};for(const L of LEGENDS){UNL[L.id]=false;try{UNL[L.id]=localStorage.getItem(KEY('legend-'+L.id))==='1';}catch(_){}}
 
 const isLocked=p=>p.legend&&!UNL[p.id];
 

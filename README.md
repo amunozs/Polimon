@@ -32,16 +32,19 @@ js/
   utilidades.js         funciones pequeñas comunes
   motor/
     combate.js          daño, turnos, estados, cambios, KO
-    especiales.js       borrachera de Isabel, Resistencia de Sanxe, Chaqueta de pana, Culpar a los menas
+    especiales.js       borrachera de Isabel, Resistencia de Sanxe, Chaqueta de pana, Culpar a los menas,
+                        y lo de José María Azores (Dar la chapa, Afeitar el bigote con el plató
+                        del PP, Catalán en la intimidad, Váyase y armas de destrucción masiva)
     ia.js               cómo juega la máquina (rival fácil y rival listo)
   presentacion/
     sonido.js           música y efectos (sintetizados, sin ficheros de audio)
     animaciones.js      piezas de animación y FX de cada ataque
     interfaz.js         mensajes, bocadillos, barras y botones del combate
     pantallas.js        inicio, selección, fichas, flujo del combate y final
-  inicio.js             conecta los botones y arranca (se carga el último)
+  inicio.js             conecta los botones y arranca (en pre, botón para desbloquear legendarios)
+  qr.js                 dibuja el QR del enlace de reto
 img/                    personajes (<id>.webp, 320×320 con fondo transparente)
-img/retro/              fotos del montaje de 1982 y logo del plató del PSOE
+img/retro/              fotos del montaje de 1982 y logos de los platós del PSOE y del PP
 pruebas/                simulaciones automáticas (ver abajo)
 ```
 
@@ -56,6 +59,8 @@ Los ficheros se cargan en ese orden desde `index.html`. Todos comparten las mism
 **Añadir o cambiar un pique:** `js/datos/piques.js`. La clave son los dos ids en orden alfabético separados por `|`, por ejemplo `'iglesias|sanchez'`.
 
 **Cambiar la imagen de un personaje:** sustituye `img/<id>.webp` y cambia `version` en `config.js` para que los móviles no se queden con la antigua.
+
+**Versiones nuevas en el móvil:** al publicar, cada `.js` y `.css` lleva `?v=<commit>`. Como GitHub guarda `index.html` unos minutos en caché, el juego pregunta al abrirse (y al volver a la pestaña) por la página sin caché; si hay otra versión, recarga solo. Nunca lo hace a mitad de un combate o de un reto (`comprobarVersion` en `js/inicio.js`).
 
 ### Añadir un personaje nuevo
 
@@ -72,13 +77,21 @@ Los ficheros se cargan en ese orden desde `index.html`. Todos comparten las mism
 
 ## Modo online (retar a un amigo)
 
-Botón **👥 Retar** en la elección de equipo: crea una sala y da un enlace (`?reto=CÓDIGO`). Quien lo abre elige equipo, pulsa «¡Aceptar reto!» y entráis los dos al combate.
+Botón **👥 Retar** en la elección de equipo (no hace falta elegir equipo antes): crea una sala y enseña un QR y un enlace (`?reto=CÓDIGO`). Quien lo abre ve «¡Te han retado!» y pulsa «¡Aceptar reto!»; a quien reta le sale «¡Reto aceptado!». Entonces los dos eligen equipo, pulsan «¡Listo!» y empieza el combate.
 
 - Sin servidor propio: los móviles se encuentran con el servicio público gratuito de PeerJS y luego hablan directamente (WebRTC).
-- Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
+- Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). Antes del combate viajan también la aceptación del reto y los equipos. El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
+- Al pulsar «Retar» sale un QR grande (`js/qr.js`) para que un amigo que está al lado lo escanee con la cámara, además del enlace para compartir.
+- Saltar texto en el online: un mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado); si no, va a su ritmo normal.
+- Cada mensaje empieza a la vez en los dos móviles: el que va más rápido espera al otro (como mucho 5 s). Los mensajes se cuentan desde el último punto de encuentro, así que no importa lo que haya jugado antes cada uno.
+- Los dos ven el combate a la vez: durante el combate online la velocidad es siempre «Normal», no se saltan textos tocando y, antes de cada ataque, cambio y final de turno, cada móvil espera a que el otro llegue al mismo punto (puntos de encuentro; si el otro no llega en 6 s, sigue).
+- Con datos (4G/5G) la operadora impide la conexión directa entre móviles. Para eso hay un servidor de reenvío (TURN) de Cloudflare: el juego pide credenciales temporales a un Worker (`servidor/turn/worker.js`) cuya dirección va en `config.js` → `online.turn`. Si está vacío o falla, se usa lo de PeerJS (que con datos suele fallar). Gratis hasta 1.000 GB al mes.
+  - Está montado en la cuenta de Cloudflare de Álvaro: Worker `polimon-turn` (`https://polimon-turn.alvaromunoz93.workers.dev`, `/estado` muestra el consumo del mes) y app TURN `polimon`. Frenos: deja de dar credenciales al pasar de `LIMITE_GB` (100) en el mes, credenciales de 2 h, 20 por IP y hora. Lo gratis son 1.000 GB al mes.
+  - Para volver a montarlo: en Cloudflare, **Realtime → TURN Server → Create** (apunta el *Turn Token ID* y el *API Token*). Luego **Workers & Pages → Create → Hello World**, nombre `polimon-turn`, pega `servidor/turn/worker.js` y despliega. En **Settings → Variables and Secrets** añade `TURN_KEY_ID` y `CF_ACCOUNT_ID` (texto) y los secretos `TURN_KEY_API_TOKEN` y `CF_API_TOKEN` (token con «Account Analytics: Read»). La dirección del Worker (`https://polimon-turn.<tu-cuenta>.workers.dev`) va en `config.js`.
+  - Solo atiende a las webs de la lista `ORIGENES` del Worker (amunozs.github.io y polimon.es); para otra, añádela ahí o en la variable `ORIGENES_EXTRA`.
 - Código: `js/online.js`. Para probarlo en un solo navegador: `?local=1`.
 - Pruebas: `python3 pruebas/online.py [combates]` (canal local) o con `--real` (PeerJS por internet). En GitHub se lanzan solas con cada cambio en `pre` (pestaña Actions, «Prueba online»).
-- Para quitarlo: borrar `js/online.js`, su `<script>` y el botón `btnReto` de `index.html`.
+- Para quitarlo: borrar `js/online.js` y `js/qr.js`, sus `<script>` y el botón `btnReto` de `index.html`.
 
 ## Entornos
 
@@ -106,7 +119,8 @@ El juego puede contar visitas y partidas de forma anónima con [GoatCounter](htt
 
 - `evento/partida-empezada`, `evento/victoria`, `evento/derrota`
 - `evento/personaje/<id>` por cada personaje elegido
-- `evento/felipe-desbloqueado`
+- `evento/felipe-desbloqueado`, `evento/azores-desbloqueado`
+- `evento/jefe-azores` (aparece Azores al ganar con Felipe), `evento/jefe-azores-ganado`, `evento/jefe-azores-perdido`
 
 ## Pendiente para Android
 
@@ -115,4 +129,8 @@ El juego puede contar visitas y partidas de forma anónima con [GoatCounter](htt
 
 ## Material de terceros
 
-Las fotos de `img/retro/` y el logo del PSOE se usan en tono de parodia. Si algún titular de derechos lo pide, se retiran sin más.
+Las fotos de `img/retro/azores-conbigote.webp`, `img/retro/azores-sinbigote.webp` y `img/retro/azores-playa1..5.webp` (transición de «Afeitar el bigote»; algunas conservan la marca de agua de su origen) se usan en tono de parodia; si algún titular de derechos lo pide, se retiran.
+
+El generador de QR (`js/qr.js`) es «QRCode for JavaScript» de Kazuhiko Arase, con licencia MIT.
+
+Las fotos de `img/retro/` y los logos del PSOE y del PP se usan en tono de parodia. Si algún titular de derechos lo pide, se retiran sin más.

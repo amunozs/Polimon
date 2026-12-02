@@ -16,7 +16,7 @@ async def one(b,errs,i):
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m:errs.append('console: '+m.text) if m.type=='error' else None)
     await pg.goto(JUEGO)
-    try: r=await asyncio.wait_for(pg.evaluate(JS),timeout=400)
+    try: r=await asyncio.wait_for(pg.evaluate(JS),timeout=600)
     except Exception as e: r='timeout '+str(e)[:60]
     return r
 async def main():

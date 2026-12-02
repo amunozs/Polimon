@@ -21,7 +21,10 @@
     </div>
     <div class="parade" aria-hidden="true"><div class="parade-in" id="parade"></div></div>
     <div class="tt-new" id="ttNew"></div>
-    <button class="start" id="btnStart" type="button">PULSA START</button>
+    <div class="modes">
+      <button class="start" id="btnStart" type="button"><b>▶ 1 JUGADOR</b><small>Contra la máquina</small></button>
+      <button class="start p2" id="btnRetoTitle" type="button"><b>👥 2 JUGADORES</b><small>Reta a un amigo</small></button>
+    </div>
     <div class="tt-links"><button class="btn ghost" id="btnHow" type="button">Cómo se juega</button></div>
     <p class="foot tt-foot">Parodia sin afiliación. Estadísticas basadas en Pokémon reales a nivel 50.</p>
   </section>
@@ -30,9 +33,10 @@
     <header class="sel-head">
       <h1 class="logo">POLIMÓN</h1>
       <p class="tag">Combates de argumentos, edición generales 29&#8209;N. Elige a 3 políticos y gana el debate a la máquina.</p>
-      <p class="retob" id="retoBanner" hidden>🥊 Te han retado a un debate online. Elige a tus 3 políticos y acepta el reto.</p>
+      <p class="retob" id="retoBanner" hidden></p>
     </header>
     <div class="sel-tools">
+      <button class="btn ghost" id="btnMenu" type="button">← Menú</button>
       <button class="btn ghost" id="btnRandom" type="button">🎲 Equipo al azar</button>
       <button class="btn ghost" id="btnTypes" type="button">📊 Tabla de tipos</button>
       <button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button>
@@ -41,9 +45,13 @@
     <p class="foot">Parodia sin afiliación. Estadísticas basadas en Pokémon reales a nivel 50.</p>
     <div class="selbar">
       <div class="slots" id="slots"></div>
-      <button class="btn ghost" id="btnReto" type="button" disabled>👥 Retar</button>
       <button class="btn" id="btnGo" type="button" disabled>¡Al debate!</button>
     </div>
+  </section>
+
+  <section id="scr-online" class="screen" aria-label="Dos jugadores">
+    <div class="ol-top"><button class="btn ghost" id="olVolver" type="button">← Menú</button><span class="ol-modo">👥 2 JUGADORES</span><button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button></div>
+    <div class="ol-body" id="olBody"></div>
   </section>
 
   <section id="scr-battle" class="screen" aria-label="Combate">
@@ -56,7 +64,7 @@
       </div>
     </div>
     <div class="field" id="field">
-      <div class="stage" id="stage"><div class="wall"></div><div class="floor"></div><div class="psoe"><div class="sun"></div><div class="glow"></div><img class="logo" src="img/retro/psoe.webp" alt="" loading="lazy"><i class="pet" style="left:8%;animation-duration:7s">🌹</i><i class="pet" style="left:30%;animation-duration:9s;animation-delay:-3s">🌹</i><i class="pet" style="left:55%;animation-duration:8s;animation-delay:-5s">🌹</i><i class="pet" style="left:78%;animation-duration:10s;animation-delay:-1s">🌹</i><i class="pet" style="left:92%;animation-duration:7.5s;animation-delay:-6s">🌹</i><div class="lema">POR EL CAMBIO</div></div><div class="beam l"></div><div class="beam r"></div><div class="crowd" id="crowd"><i></i><i></i></div><div class="live"><b></b>DIRECTO</div></div>
+      <div class="stage" id="stage"><div class="wall"></div><div class="floor"></div><div class="psoe"><div class="sun"></div><div class="glow"></div><img class="logo" src="img/retro/psoe.webp" alt="" loading="lazy"><i class="pet" style="left:8%;animation-duration:7s">🌹</i><i class="pet" style="left:30%;animation-duration:9s;animation-delay:-3s">🌹</i><i class="pet" style="left:55%;animation-duration:8s;animation-delay:-5s">🌹</i><i class="pet" style="left:78%;animation-duration:10s;animation-delay:-1s">🌹</i><i class="pet" style="left:92%;animation-duration:7.5s;animation-delay:-6s">🌹</i><div class="lema">POR EL CAMBIO</div></div><div class="ppbg"><div class="sun"></div><div class="glow"></div><img class="logo" src="img/retro/pp.webp" alt="" loading="lazy"><i class="gull" style="top:12%;animation-duration:11s"><svg viewBox="0 0 120 40" width="100%"><path d="M2 30 Q30 2 57 22 Q60 30 63 22 Q90 2 118 30 Q90 13 63 31 Q60 38 57 31 Q30 13 2 30Z" fill="#fff"/></svg></i><i class="gull" style="top:26%;width:34px;animation-duration:15s;animation-delay:-6s"><svg viewBox="0 0 120 40" width="100%"><path d="M2 30 Q30 2 57 22 Q60 30 63 22 Q90 2 118 30 Q90 13 63 31 Q60 38 57 31 Q30 13 2 30Z" fill="#fff"/></svg></i><i class="gull" style="top:6%;width:26px;animation-duration:19s;animation-delay:-11s"><svg viewBox="0 0 120 40" width="100%"><path d="M2 30 Q30 2 57 22 Q60 30 63 22 Q90 2 118 30 Q90 13 63 31 Q60 38 57 31 Q30 13 2 30Z" fill="#fff"/></svg></i><div class="lema">ESPAÑA VA BIEN</div></div><div class="beam l"></div><div class="beam r"></div><div class="crowd" id="crowd"><i></i><i></i></div><div class="live"><b></b>DIRECTO</div></div>
       <div id="wx"></div>
       <div id="ftag"></div>
       <div class="row foe-row">
@@ -67,13 +75,14 @@
         <div class="pod me"><div class="sprite" id="sp0"></div><div class="deco" id="deco0"></div></div>
         <div class="plate" id="plate0"></div>
       </div>
+      <div id="fxfondo"></div>
       <div id="fx"></div>
     </div>
     <div class="msg" id="msg" role="status" aria-live="polite">
       <div class="th"><img id="msgAv" alt=""><div><b>Rufi Impresoras</b> <span>@RufiImpresoras · 3 a. m.</span></div></div>
       <p id="msgText"></p><p class="q" id="msgSub" hidden></p>
       <div class="tf"><span>💬 1,2 mil</span><span>🔁 3,4 mil</span><span>♥ 18 mil</span></div>
-      <span class="nx">▼</span>
+      <span class="nx">▼</span><span class="olsk" id="olSk"></span>
     </div>
     <div class="controls" id="controls"></div>
   </section>
@@ -98,6 +107,7 @@
 <script src="js/presentacion/interfaz.js"></script>
 <script src="js/presentacion/pantallas.js"></script>
 <script src="js/inicio.js"></script>
+<script src="js/qr.js"></script>
 <script src="js/online.js"></script>
 </body>
 </html>
