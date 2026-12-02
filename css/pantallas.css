@@ -22,8 +22,9 @@
 .tt-links{display:flex;gap:8px}
 .tt-foot{text-align:center}
 /* ---------- Legendarios ---------- */
-.card.legend{background:linear-gradient(135deg,#fff3c4,#f3d27a 50%,#fff3c4);border-color:#d9a520;position:relative;overflow:hidden}
-.card.legend::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffaa,transparent);animation:shine 2.6s ease-in-out infinite;pointer-events:none}
+.card.legend{background:linear-gradient(100deg,transparent 42%,#ffffffaa 50%,transparent 58%) -150% 0/250% 100% no-repeat,linear-gradient(135deg,#fff3c4,#f3d27a 50%,#fff3c4);border-color:#d9a520;position:relative;animation:shineBg 2.6s ease-in-out infinite}
+/* el brillo va en el fondo (sin overflow:hidden) para que no recorte el número rojo de la carta */
+@keyframes shineBg{0%{background-position:-150% 0,0 0}60%,100%{background-position:250% 0,0 0}}
 @keyframes shine{0%{left:-60%}60%,100%{left:130%}}
 .card.locked{background:#1d2440;color:#cfc8de;border:3px dashed #f3c34d88}
 .card.locked .avs img{filter:brightness(0) drop-shadow(0 0 6px #f3c34d)}
@@ -94,7 +95,7 @@
 .news .hl{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:21px;line-height:1.15;text-wrap:balance}
 .news .sb{font-size:12.5px;color:var(--muted);margin-top:6px}
 @media (max-height:660px){.pod{width:100px;height:98px}.pod.me{width:116px;height:112px}.sprite{width:88px;height:88px}.pod.me .sprite{width:104px;height:104px}.controls{min-height:140px}.move{min-height:52px}}
-@media (prefers-reduced-motion:reduce){.logo.big,.parade-in,.parade-in .pc,.start,.card.legend::after,.ul-rays,.sprite.legend img{animation:none}.sprite.hit,.sprite.in,.msg.ready .nx,.field.dizzy,.controls.dizzy .move,.deco .clap,#wx.rain{animation:none}.hp i,.sprite{transition:none}}
+@media (prefers-reduced-motion:reduce){.logo.big,.parade-in,.parade-in .pc,.start,.card.legend,.ul-rays,.sprite.legend img{animation:none}.sprite.hit,.sprite.in,.msg.ready .nx,.field.dizzy,.controls.dizzy .move,.deco .clap,#wx.rain{animation:none}.hp i,.sprite{transition:none}}
 
 /* Distintivo de preproducción */
 .prebadge{position:fixed;top:6px;left:6px;z-index:999;background:#ff8a00;color:#1c1a24;font:800 11px/1 system-ui,sans-serif;letter-spacing:1px;padding:4px 7px;border-radius:6px;box-shadow:0 2px 0 #0006;pointer-events:none}
