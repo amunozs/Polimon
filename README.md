@@ -41,7 +41,8 @@ js/
     animaciones.js      piezas de animación y FX de cada ataque
     interfaz.js         mensajes, bocadillos, barras y botones del combate
     pantallas.js        inicio, selección, fichas, flujo del combate y final
-  inicio.js             conecta los botones y arranca (se carga el último)
+  inicio.js             conecta los botones y arranca (en pre, botón para desbloquear legendarios)
+  qr.js                 dibuja el QR del enlace de reto
 img/                    personajes (<id>.webp, 320×320 con fondo transparente)
 img/retro/              fotos del montaje de 1982 y logos de los platós del PSOE y del PP
 pruebas/                simulaciones automáticas (ver abajo)
@@ -78,9 +79,10 @@ Botón **👥 Retar** en la elección de equipo: crea una sala y da un enlace (`
 
 - Sin servidor propio: los móviles se encuentran con el servicio público gratuito de PeerJS y luego hablan directamente (WebRTC).
 - Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
+- Al pulsar «Retar» sale un QR grande (`js/qr.js`) para que un amigo que está al lado lo escanee con la cámara, además del enlace para compartir.
 - Código: `js/online.js`. Para probarlo en un solo navegador: `?local=1`.
 - Pruebas: `python3 pruebas/online.py [combates]` (canal local) o con `--real` (PeerJS por internet). En GitHub se lanzan solas con cada cambio en `pre` (pestaña Actions, «Prueba online»).
-- Para quitarlo: borrar `js/online.js`, su `<script>` y el botón `btnReto` de `index.html`.
+- Para quitarlo: borrar `js/online.js` y `js/qr.js`, sus `<script>` y el botón `btnReto` de `index.html`.
 
 ## Entornos
 
@@ -116,5 +118,7 @@ El juego puede contar visitas y partidas de forma anónima con [GoatCounter](htt
 - El botón de «Invítame a un café» está preparado en `config.js` (`cafe`), apagado por ahora. Revisar las normas de pagos de Google Play antes de activarlo en la app (`plataforma: 'android'`).
 
 ## Material de terceros
+
+El generador de QR (`js/qr.js`) es «QRCode for JavaScript» de Kazuhiko Arase, con licencia MIT.
 
 Las fotos de `img/retro/` y los logos del PSOE y del PP se usan en tono de parodia. Si algún titular de derechos lo pide, se retiran sin más.

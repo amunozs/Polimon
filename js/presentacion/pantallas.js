@@ -25,7 +25,7 @@ function renderGrid(){
 }
 function togglePick(id){
   const p=POLBY[id];
-  if(isLocked(p)){SND.sfx('lock');openSheet(`<h2>🔒 Personaje legendario</h2><p style="line-height:1.5;margin:10px 0 0">${LEGENDS.find(L=>L.id===id).hoja}</p>`);return;}
+  if(isLocked(p)){SND.sfx('lock');openSheet(`<h2>🔒 Personaje legendario</h2><p style="line-height:1.5;margin:10px 0 0">${LEGENDS.find(L=>L.id===id).hoja}</p>${ENTORNO==='pre'?'<button class="btn" type="button" id="preUnl" style="margin-top:14px;width:100%">🔓 Desbloquear legendarios (PRE)</button>':''}`);const pu=$('#preUnl');if(pu)pu.onclick=()=>{closeSheet();const b=$('#btnLegPre');if(b)b.click();};return;}
   if(p.legend&&!picked.includes(id)){const other=picked.find(x=>POLBY[x].legend);if(other)picked.splice(picked.indexOf(other),1);}
   const i=picked.indexOf(id);
   if(i>=0)picked.splice(i,1);else if(picked.length<3){picked.push(id);SND.cry(id);}else{picked.shift();picked.push(id);SND.cry(id);}

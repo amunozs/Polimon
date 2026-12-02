@@ -207,7 +207,8 @@ async function crearReto(){
   const equipo=picked.slice();let code=codigoReto();let canal=null,ses=null,empezado=false;
   const link=()=>enlaceReto(code);
   openSheet(`<h2>👥 Retar a un amigo</h2>
-    <p style="margin:8px 0 10px">Mándale este enlace. Cuando lo abra y elija a sus 3 políticos, empezáis el debate.</p>
+    <p style="margin:8px 0 10px">¿Está a tu lado? Que escanee este código con la cámara del móvil. Si no, mándale el enlace. Cuando lo abra y elija a sus 3 políticos, empezáis el debate.</p>
+    <div class="olqr" id="olQr"><span>Preparando la sala…</span></div>
     <div class="olink" id="olLink">Preparando la sala…</div>
     <div class="olbtns"><button class="btn" type="button" id="olShare" disabled>📤 Compartir enlace</button><button class="btn ghost" type="button" id="olCopy" disabled>📋 Copiar</button></div>
     <p class="olst" id="olSt">Preparando la sala…</p>
@@ -232,10 +233,11 @@ async function crearReto(){
     try{canal=await canalAnfitrion(code,ev);}catch(e){if(e&&e.type==='unavailable-id'){code=codigoReto();continue;}break;}
   }
   if(!$('#sheet').classList.contains('on')){if(canal)canal.cerrar();return;}
-  if(!canal){st('No se ha podido crear la sala. Comprueba tu conexión e inténtalo de nuevo.');$('#olLink').textContent='—';return;}
+  if(!canal){st('No se ha podido crear la sala. Comprueba tu conexión e inténtalo de nuevo.');$('#olLink').textContent='—';$('#olQr').innerHTML='<span>—</span>';return;}
   ses=sesionOnline(canal);
   evento('online/reto-creado');
   $('#olLink').textContent=link();
+  try{$('#olQr').innerHTML=QR.svg(link());$('#olQr').classList.add('ok');}catch(e){console.error(e);$('#olQr').remove();}
   $('#olShare').disabled=false;$('#olCopy').disabled=false;
   st('⏳ Esperando a que tu amigo abra el enlace…');
   const txt=`¡Te reto a un debate en Polimón! Elige a tus 3 políticos y nos vemos en el plató:`;
