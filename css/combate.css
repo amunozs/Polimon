@@ -294,8 +294,6 @@
 .rvcard small{display:block;font:800 11px/1 system-ui,sans-serif;letter-spacing:2px;color:#ffd36b;margin-bottom:6px}
 .msg .olsk{position:absolute;left:10px;bottom:-11px;font:700 11px/1 system-ui,sans-serif;background:var(--ink);color:var(--gold);padding:4px 8px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
 .msg .olsk.on{opacity:1}
-.fotoaz{position:absolute;left:50%;top:50%;height:84%;aspect-ratio:640/746;overflow:hidden;border:6px solid #fff;border-radius:4px;box-shadow:0 10px 30px #000c;background:#000;opacity:0}
-.fotoaz img{width:100%;height:100%;object-fit:cover;will-change:transform}
 /* ---- Duelo de formas épicas: plató partido en diagonal (arriba el rival, abajo tú) y chispas ---- */
 .stage.duelo .psoe,.stage.duelo .ppbg{opacity:1}
 .stage.duelo .wall,.stage.duelo .floor,.stage.duelo .beam{opacity:0}
@@ -314,3 +312,10 @@
 @keyframes chispa{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(40deg)}60%{opacity:.8;transform:translate(calc(-50% + 10px),calc(-50% - 14px)) scale(.8) rotate(120deg)}100%{opacity:0;transform:translate(calc(-50% - 6px),calc(-50% + 18px)) scale(.3) rotate(200deg)}}
 .abdos{position:absolute;left:50%;top:52%;height:88%;aspect-ratio:1;overflow:hidden;opacity:0}
 .abdos img{width:100%;height:100%;object-fit:contain;will-change:transform;filter:drop-shadow(0 0 18px #4d8bff88)}
+.fotoaz{position:absolute;inset:0;overflow:hidden;opacity:0;background:#000}
+.fotoaz img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+/* Fotos de la playa de fondo mientras el muñeco hace abdominales */
+.playas{position:absolute;inset:0;overflow:hidden;opacity:0;background:#000}
+.playas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;filter:brightness(.55) saturate(1.2);transform:scale(1.08);transition:opacity .12s}
+.playas img.on{opacity:1;animation:playaKB 1.2s ease-out forwards}
+@keyframes playaKB{from{transform:scale(1.18)}to{transform:scale(1.05)}}
