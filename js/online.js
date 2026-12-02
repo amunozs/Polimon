@@ -16,7 +16,7 @@
    Para quitar el modo online basta con borrar este archivo, su <script> y el botón «Retar».
    ===================================================================== */
 
-const ONLINE_V=4;
+const ONLINE_V=5;
 const MSG_MAX=5000; // en cada mensaje se espera al rival como mucho esto (los textos de cada lado pueden durar distinto)
 const ENC_MAX=6000; // si el rival no llega a un punto de encuentro en este tiempo, se sigue sin él
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
@@ -303,6 +303,11 @@ function msgSala(d){
   if(S.empezado){if(S.ses)S.ses.recibir(d);return;}
   if(d.t==='adios'){salaRota('Tu rival ha salido del reto.');return;}
   if(S.rol==='reta'){
+    if(d.t==='veo'||d.t==='hola'||((d.t==='acepto')&&d.v!==ONLINE_V)){
+      if(d.v!==ONLINE_V||(d.w&&VERSION_WEB&&d.w!==VERSION_WEB)){S.canal.send({t:'version'});olSt('⚠️ Tu amigo tiene otra versión del juego. Que recargue la página y vuelva a escanear el código.');return;}
+      if(d.t==='veo'){olSt('📲 Tu amigo ha abierto el reto. Esperando a que lo acepte…',true);return;}
+    }
+    if(d.t==='rechazo'){olSt('Tu amigo ha dicho que ahora no. Puede volver a escanear el código cuando quiera.',true);return;}
     if(d.t==='acepto'){
       if(d.v!==ONLINE_V||(d.w&&VERSION_WEB&&d.w!==VERSION_WEB)){S.canal.send({t:'version'});olSt('Tu amigo tiene otra versión del juego. Que recargue la página y vuelva a abrir el enlace.');return;}
       S.canal.send({t:'aceptado'});retoAceptado();
@@ -312,7 +317,7 @@ function msgSala(d){
     }else if(d.t==='nolisto'){S.suyo=null;pintarSala();}
   }else{
     if(d.t==='aceptado')retoAceptado();
-    else if(d.t==='version')olSt('Tenéis versiones distintas del juego. Recargad la página los dos y volved a probar.');
+    else if(d.t==='version'){S.version=true;olSt('⚠️ Tenéis versiones distintas del juego. Recargad la página los dos y volved a probar.');const b=$('#olAcepta');if(b){b.disabled=true;b.innerHTML='<b>RECARGA LA PÁGINA</b>';}}
     else if(d.t==='listo'){S.suyo=true;pintarSala();}
     else if(d.t==='nolisto'){S.suyo=null;pintarSala();}
     else if(d.t==='empieza'){S.empezado=true;empezarOnline(d.teams,1,d.seed>>>0,S.canal,S.ses);}
@@ -375,9 +380,11 @@ async function crearReto(){
 }
 
 /* ---------- Quien recibe el reto ---------- */
+// Al abrir el enlace ya se conecta (así quien reta ve que su amigo ha entrado y aceptar es instantáneo)
 function pantallaReto(){
   show('online');
-  $('#olVolver').onclick=()=>{if(SALAOL&&SALAOL.canal)try{SALAOL.canal.cerrar();}catch(_){}SALAOL=null;volverMenuOnline();};
+  const S={rol:'retado',canal:null,ses:null,mio:null,suyo:null,empezado:false,quiere:false};SALAOL=S;
+  $('#olVolver').onclick=()=>{if(SALAOL===S&&S.canal){try{S.canal.send({t:'rechazo'});}catch(_){}const c=S.canal;setTimeout(()=>{try{c.cerrar();}catch(_){}},300);}SALAOL=null;volverMenuOnline();};
   $('#olBody').innerHTML=`${pasos(1).replace('1 · Invita','1 · Acepta')}
     <div class="ol-ico">🥊</div>
     <h2 class="ol-tit">¡Te han retado!</h2>
@@ -387,30 +394,40 @@ function pantallaReto(){
     <p class="olst" id="olSt"></p>`;
   $('#olNo').onclick=()=>$('#olVolver').onclick();
   $('#olAcepta').onclick=()=>{SND.init();SND.sfx('start');aceptarReto();};
+  conectarRetado(S);
 }
-async function aceptarReto(){
-  if(!RETO||SALAOL)return;
-  const S={rol:'retado',canal:null,ses:null,mio:null,suyo:null,empezado:false};SALAOL=S;
-  const b=$('#olAcepta');if(b){b.disabled=true;b.innerHTML='<b>Conectando…</b>';}
+async function conectarRetado(S){
   olSt('Conectando con tu amigo…',true);
+  const b=()=>$('#olAcepta');
   const ev={
     msg:d=>{if(SALAOL===S)msgSala(d);},
-    cerrado(){if(SALAOL!==S)return;if(S.aceptado)cerradoSala();else olSt('Se ha cortado la conexión antes de empezar. Pide a tu amigo que cree otro reto.');},
-    reintento(n){if(SALAOL===S)olSt(`Buscando a tu amigo… Si se ha ido a WhatsApp, dile que vuelva al juego. (intento ${n+1})`,true);}
+    cerrado(){if(SALAOL!==S)return;if(S.aceptado)cerradoSala();else{S.canal=null;olSt('Se ha cortado la conexión antes de empezar. Pide a tu amigo que cree otro reto.');}},
+    reintento(n){if(SALAOL===S)olSt(`Buscando a tu amigo… Que no cierre la pantalla del reto. (intento ${n+1})`,true);}
   };
   let canal;
   try{canal=await canalInvitado(RETO,ev);}
   catch(e){
-    if(SALAOL!==S)return;SALAOL=null;
+    if(SALAOL!==S)return;
     const m=e&&e.message;
-    olSt((m==='noexiste'?'No encuentro a tu amigo: puede que haya cerrado la página o la tenga en segundo plano. Pídele que vuelva al juego o que cree otro reto.':m==='carga'?'No se ha podido cargar la conexión. Comprueba tu internet.':'No se ha podido conectar con tu amigo. Probad otra vez o con otra red (por ejemplo, datos móviles).')+` (código: ${m||'desconocido'})`);
-    if(b){b.disabled=false;b.innerHTML='<b>REINTENTAR</b>';}
+    olSt((m==='noexiste'?'No encuentro a tu amigo: puede que haya cerrado la pantalla del reto o la tenga en segundo plano. Pídele que la abra o que cree otro reto.':m==='carga'?'No se ha podido cargar la conexión. Comprueba tu internet.':'No se ha podido conectar con tu amigo. Probad otra vez o con otra red (por ejemplo, datos móviles).')+` (código: ${m||'desconocido'})`);
+    S.fallo=true;if(b()){b().disabled=false;b().innerHTML='<b>REINTENTAR</b>';}
     return;
   }
   if(SALAOL!==S){canal.cerrar();return;}
-  S.canal=canal;S.ses=sesionOnline(canal);
-  olSt('¡Conectado! Avisando a tu amigo…',true);
-  canal.send({t:'acepto',v:ONLINE_V,w:VERSION_WEB});
+  S.canal=canal;S.ses=sesionOnline(canal);S.fallo=false;
+  canal.send({t:'veo',v:ONLINE_V,w:VERSION_WEB}); // aviso a quien reta de que he abierto el reto
+  if(S.version)return;
+  if(S.quiere)enviarAcepto(S);else olSt('✅ Conectado con tu amigo. Acepta cuando quieras.');
+}
+function enviarAcepto(S){
+  olSt('¡Aceptado! Avisando a tu amigo…',true);
+  S.canal.send({t:'acepto',v:ONLINE_V,w:VERSION_WEB});
+}
+function aceptarReto(){
+  const S=SALAOL;if(!RETO||!S||S.rol!=='retado'||S.aceptado||S.version)return;
+  if(S.fallo){const b=$('#olAcepta');if(b){b.innerHTML='<b>¡ACEPTAR RETO!</b>';}S.quiere=true;conectarRetado(S);return;}
+  S.quiere=true;const b=$('#olAcepta');if(b){b.disabled=true;b.innerHTML='<b>Aceptando…</b>';}
+  if(S.canal)enviarAcepto(S);
 }
 
 /* ---------- Arranque ---------- */

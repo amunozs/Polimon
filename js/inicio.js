@@ -45,8 +45,10 @@ renderGrid();renderTitle();syncSoundBtns();
 const VERSION_PAG=(()=>{try{return new URL(document.querySelector('script[src*="combate.js"]').src).searchParams.get('v')||'';}catch(_){return '';}})();
 async function comprobarVersion(){
   if(!VERSION_PAG||location.protocol==='file:')return;
-  if(!$('#scr-title').classList.contains('on')&&!$('#scr-select').classList.contains('on'))return;
-  if((typeof ONLINE!=='undefined'&&ONLINE)||(typeof SALAOL!=='undefined'&&SALAOL))return;
+  const retadoEsperando=typeof SALAOL!=='undefined'&&SALAOL&&SALAOL.rol==='retado'&&!SALAOL.aceptado;
+  if(!retadoEsperando&&!$('#scr-title').classList.contains('on')&&!$('#scr-select').classList.contains('on'))return;
+  // el retado que aún no ha aceptado sí recarga (así no se queda con una versión vieja)
+  if((typeof ONLINE!=='undefined'&&ONLINE)||(typeof SALAOL!=='undefined'&&SALAOL&&(SALAOL.rol!=='retado'||SALAOL.aceptado)))return;
   try{
     const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const m=(await r.text()).match(/js\/motor\/combate\.js\?v=([a-z0-9]+)/);if(!m||m[1]===VERSION_PAG)return;
