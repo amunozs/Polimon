@@ -222,7 +222,7 @@ const LV=50;
 const F82=['rosa','ave','votos','hijo'];
 
 // Forma Rompecorazones de Azores: «Afeitar el bigote» pasa a ser «500 abdominales»
-const PLAYA={afeitar:'abdominales'};
+const PLAYA={afeitar:'abdominales',catalan:'espana',adm:'euro'}; // ataques que cambian en la forma Rompecorazones (Váyase se queda)
 
 // Legendarios: cómo se desbloquea cada uno (en este orden)
 //   pista: lo que se ve en la carta bloqueada · gana(equipo): ¿esta victoria lo desbloquea?

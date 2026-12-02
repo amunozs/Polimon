@@ -27,6 +27,7 @@ function cancelCharge(u){if(u.vol.charging)u.vol.charging=null;}
 const TOPE_LEYENDAS=.4;
 function calcDamage(u,t,mv,crit,rand){
   let power=mv.power;
+  if(mv.racha)power+=mv.racha*((u.vol&&u.vol.rachaN)||0);
   if(mv.eruption)power=Math.max(1,Math.floor(mv.power*u.hp/u.max));
   const pin=PINCH[u.p.ability];if(pin&&pin===mv.type&&u.hp<=u.max/3)power*=1.5;
   if(u.vol&&u.vol.drunk)power*=1.3;
@@ -126,6 +127,9 @@ async function useMove(s,a){
 }
 async function execMove(s,id,forced){
   const u=active(s);let mv=MOVES[id];
+  // Ataques en racha (España va bien): cada uso seguido pega más; cambiar de ataque la corta
+  if(mv.racha)u.vol.rachaN=u.vol.ultimo===id?Math.min((u.vol.rachaN||0)+1,3):0;
+  u.vol.ultimo=id;
   let firstCharge=mv.charge&&!forced;
   if(firstCharge&&mv.charge==='law'&&B.field.w==='sun')firstCharge=false;
   await say(`${label(u)} usa ${mv.name}.`,firstCharge?null:(u.vol.drunk&&mv.quip?slur(mv.quip,true)+' ¡Hic!':mv.quip),u.p.id==='rufian'?{tweet:true}:null);
@@ -188,6 +192,7 @@ async function attack(s,mv,id){
   let pre=null;
   if(t.p.ability==='maletero'&&!t.trunkUsed&&!(t.vol.sub>0)){const crit=(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||azar()<1/24||(mv.highCrit&&azar()<1/4);const roll=.85+azar()*.15;pre={crit,roll};
     if(calcDamage(u,t,mv,crit,roll)>=t.hp){t.trunkUsed=true;if(B.teams[1-s].some(m=>m!==t&&m.hp>0)){await trunkEscape(1-s);if(B.over)return;t=active(1-s);e=eff(mv.type,t.types);pre=null;}else{await koWarning(1-s);await abilityBanner(1-s,'MALETERO',`${t.name} intenta huir…`);await fxRun(c=>fxTrunk(c,false),1-s);await say('¡La policía para el coche antes de que arranque!',`Ya no le queda nadie que dé la cara por él: a ${t.name} le toca aguantar el golpe.`);}}}
+  if(mv.racha&&u.vol.rachaN)await say('📈 ¡La bolsa sigue subiendo!',`Potencia ${mv.power+mv.racha*u.vol.rachaN}${u.vol.rachaN<3?'. Si lo repite, más.':'. ¡Máximo histórico!'}`);
   await playFX(id,s);
   const n=mv.multi===2?3+rndE(4):mv.multi?(r=>r<.35?2:r<.7?3:r<.85?4:5)(azar()):1;
   {const pin=PINCH[u.p.ability];if(pin&&pin===mv.type&&u.hp<=u.max/3&&u.hp>0)await verHab(u,'Con poca vida, sus ataques pegan +50%');}
@@ -232,6 +237,7 @@ async function attack(s,mv,id){
     if(mv.secVol&&azar()<mv.secVol.confuse)await confuse(t);
     if(mv.flinch&&!B.acted.has(1-s)&&azar()<mv.flinch)t.vol.flinch=true;
     if(mv.secTarget&&azar()<mv.secTarget.chance)await boost(t,{def:mv.secTarget.def},u);
+    if(mv.tBoost)await boost(t,mv.tBoost,u);
     if(t.p.ability==='aguante'){await verHab(t,'Cada golpe le sube la Defensa');await boost(t,{def:1},null,'Aguante');}
     if(mv.contact&&t.p.ability==='sindicalismo'&&u.hp>0&&!hitSub){const d=Math.max(1,Math.floor(u.max/8));await verHab(t,'Quien le pega se topa con un piquete');hurt(u,d);SND.sfx('whistle');await fxRun(c=>burst('✊',c.a,{n:5,size:22,r:40}),s);flash(s);await say(`Sindicalismo: ${label(u)} se topa con un piquete.`,`Pierde ${d} PS.`);}
     if(mv.contact&&t.p.ability==='estatica'&&!u.status&&!u.types.includes('gal')&&azar()<.3){u.status='par';await verHab(t,'Deja en blanco a quien le ataca',true);await say(`Niebla gallega: ${label(u)} se queda en blanco.`);}

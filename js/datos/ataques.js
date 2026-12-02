@@ -709,7 +709,7 @@ const MOVES = {
     pp: 1,
     target: 'self',
     eff: {kind:'afeitar'},
-    desc: 'ATAQUE LEGENDARIO (1 vez). Se arranca el traje y se afeita el bigote: el plató se vuelve azul gaviota, recupera la mitad de la vida y pasa a la forma Rompecorazones (+50% Ataque y Velocidad, −30% Defensa). Este ataque se convierte en «500 abdominales».',
+    desc: 'ATAQUE LEGENDARIO (1 vez). Se arranca el traje y se afeita el bigote: el plató se vuelve azul gaviota, recupera la mitad de la vida y pasa a la forma Rompecorazones (+50% Ataque y Velocidad, −30% Defensa). Sus ataques cambian: «500 abdominales», «España va bien» y «Entrar al euro» (Váyase se queda).',
     quip: '¡Va a hacer algo que nadie esperaba!'
   },
 
@@ -759,6 +759,30 @@ const MOVES = {
     contact: 1,
     desc: 'Forma Rompecorazones: una tanda de abdominales y un golpe de tableta de chocolate.',
     quip: '¡Quinientos al día, y sin camiseta!'
+  },
+
+  espana: {
+    name: 'España va bien',
+    type: 'mit',
+    cat: 'S',
+    power: 60,
+    acc: 100,
+    pp: 10,
+    racha: 30,
+    desc: 'Forma Rompecorazones: le lanza banderas mientras la bolsa se dispara. Si lo repite seguido, cada vez pega más (60 → 90 → 120 → 150).',
+    quip: '«España va bien.»'
+  },
+
+  euro: {
+    name: 'Entrar al euro',
+    type: 'hem',
+    cat: 'S',
+    power: 80,
+    acc: 100,
+    pp: 10,
+    tBoost: {atk:-1},
+    desc: 'Forma Rompecorazones: pasa la vida del rival de pesetas a euros y le cae encima una moneda gigante. Con el redondeo pierde poder adquisitivo: le baja el Ataque y el Ataque Esp.',
+    quip: '«1 euro, 166,386 pesetas.»'
   },
 
   pataleta: {

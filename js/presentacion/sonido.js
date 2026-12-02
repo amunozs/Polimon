@@ -139,7 +139,7 @@ const SND=(()=>{
     calderon:'chant',parlem:'chime',flotilla:'horn',desahucios:'megaphone',caganer:'prrt',maletero:'door',chalet:'build',purga:'gong',comunismo:'fire',verbena:'fireworks',
     obras:'drill',cambio:'whoosh',otan:'door',isidoro:'whoosh',rosa:'thud',giratoria:'door',ave:'jet',votos:'printer',hijo:'chant',plasma:'static',vecino:'zap',derogar:'zap',nisino:'zap',chiringuitos:'lock',captura:'camera',tuit3am:'tweet',escucha:'chime',sonrisa:'heal',
     asaltar:'whoosh',casta:'whoosh',jornada:'fanfare',lucha:'thud',alquiler:'lock',bocata:'pop',mitinmadrid:'fire',caballo:'thud',pataleta:'thud',
-    vayase:'slap',abdominales:'thud',adm:'pow',catalan:'chime'};
+    vayase:'slap',abdominales:'thud',adm:'pow',catalan:'chime',espana:'fanfare',euro:'coins'};
   // Música: corcheas; melodía y bajo originales
   const SONGS={
     battle:{s:.15,mel:'A4 . C5 E5 D5 . C5 B4 A4 . E4 . A4 B4 C5 . D5 . F5 . E5 D5 C5 . B4 . G4 . B4 C5 D5 . E5 . D5 C5 B4 . A4 B4 C5 . B4 A4 G#4 . E4 . A4 C5 E5 A5 G#5 . E5 . A5 . . . E5 . D5 .',

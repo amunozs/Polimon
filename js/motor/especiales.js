@@ -361,6 +361,63 @@ Object.assign(FX,{
   adm:async c=>{await all(pop('💥',c.b,{size:130,d:1000}),flashScr('#ffe14d',420),shake(900,18),ring(c.b,{color:'#ffe14d',size:60,d:800}),ring(c.b,{color:'#ff5a3d',size:60,d:800,delay:150}),burst(['🔥','💥','💨'],c.b,{n:14,r:110,size:30,d:1000}));},
 });
 
+// ---------- Forma Rompecorazones: España va bien y Entrar al euro ----------
+const BANDERA='<svg class="fxband" viewBox="0 0 36 26"><rect x="0" y="0" width="2.4" height="26" rx="1" fill="#6b4a2b"/><rect x="2.4" y="1" width="33" height="20" fill="#c60b1e"/><rect x="2.4" y="6" width="33" height="10" fill="#ffc400"/></svg>';
+// Posición de un elemento dentro de la capa de efectos
+function enFx(el,fx,fy){const r=el.getBoundingClientRect(),f=$('#fx').getBoundingClientRect();return P(r.left-f.left+r.width*fx,r.top-f.top+r.height*fy);}
+async function fxEspana(c){
+  const n=(active(c.s).vol&&active(c.s).vol.rachaN)||0;
+  const pct=['+1.000%','+5.000%','+25.000%','+∞%'][n];
+  // Curva de bolsa: sube cada vez más rápido y se sale por arriba del recuadro (más cuanto más racha)
+  const alto=170+n*60,pts=[];let cruce=1;
+  for(let i=0;i<=40;i++){const f=i/40,y=92-(Math.exp(4*f)-1)/(Math.exp(4)-1)*(92+alto)+(i%2?3:-3)*(1-f);pts.push([i*5,y]);if(cruce===1&&y<0)cruce=i/40;}
+  const g=document.createElement('div');g.className='bolsa';
+  g.innerHTML=`<div class="bolsa-tit">📈 BOLSA DE MADRID</div><svg viewBox="0 0 200 100" preserveAspectRatio="none"><g class="rej">${[25,50,75].map(y=>`<line x1="0" x2="200" y1="${y}" y2="${y}"/>`).join('')}${[40,80,120,160].map(x=>`<line y1="0" y2="100" x1="${x}" x2="${x}"/>`).join('')}</g><path class="lin" pathLength="1" d="M${pts.map(p=>p.join(' ')).join(' L')}"/></svg>`;
+  $('#fxfondo').appendChild(g);
+  const lin=g.querySelector('.lin'),DUR=1900;
+  const entra=g.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:250*FXS(),fill:'forwards'});
+  SND.sfx('rise');
+  const linea=lin.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:DUR*FXS(),easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'});
+  // Banderas sin parar hacia el rival
+  const nb=6+n*2,band=[];
+  for(let i=0;i<nb;i++)band.push(fly(BANDERA,P(c.a.x+(i%2?-14:14),c.a.y-20),P(c.b.x+(i%3-1)*22,c.b.y-10+(i%2)*14),{d:520,size:30,arc:50+(i%3)*25,spin:(i%2?-1:1)*200,delay:i*(DUR-500)/nb,ease:'ease-in'}));
+  const tirar=(async()=>{for(let i=0;i<nb;i++){await sleep((DUR-500)/nb);if(i%2===0)SND.sfx('whoosh');}})();
+  // La línea rompe el marco
+  const rompe=(async()=>{
+    await sleep(DUR*Math.min(.92,cruce+.05));
+    const pt=enFx(g.querySelector('svg'),pts[Math.round(cruce*40)][0]/200,0);
+    g.classList.add('rota');SND.sfx('pow');
+    await all(pop('💥',pt,{size:64,d:700}),shake(400,10),word(pct,P(pt.x,pt.y+40),{color:'#3ddc84',size:30+n*4,d:1300}));
+  })();
+  await all(...band,tirar,rompe,linea.finished.catch(()=>{}),lunge(c,{dist:20,d:300}),word('¡ESPAÑA VA BIEN!',up(c.a,90),{color:'#ffc400',size:24,d:1200}));
+  await all(burst([BANDERA,'💥',BANDERA],c.b,{n:8+n*2,size:26,r:70}),flashScr('#3ddc84',300),shake(500,12+n*2),ring(c.b,{color:'#3ddc84',size:60,d:700}));
+  await g.animate([{opacity:1},{opacity:0}],{duration:300*FXS(),fill:'forwards'}).finished.catch(()=>{});
+  entra.cancel();g.remove();
+}
+async function fxEuro(c){
+  const vida=Math.max(1,active(c.t).hp),pesetas=Math.round(vida*166.386).toLocaleString('es-ES');
+  SND.sfx('coin');
+  word('¡AL EURO!',up(c.a,80),{color:'#ffd36b',size:26,d:1000});
+  // Contador: la vida del rival en pesetas, girando, y de golpe en euros
+  const caja=$('#fx').getBoundingClientRect(),at=P(caja.width/2,caja.height*.36),e=mk('<span class="contador">0 pts</span>',32),txt=e.querySelector('span');
+  const cont=run(e,[{transform:T(at,.3),opacity:0},{transform:T(at,1.1),opacity:1,offset:.08},{transform:T(at,1),opacity:1,offset:.85},{transform:T(at,1.2),opacity:0}],1900);
+  const tic=setInterval(()=>{txt.textContent=Math.floor(Math.random()*99999).toLocaleString('es-ES')+' pts';SND.sfx('blip');},70);
+  await sleep(850);clearInterval(tic);txt.textContent=pesetas+' pts';SND.sfx('ding');
+  await sleep(380);
+  txt.classList.add('euros');txt.textContent=vida+' €';SND.sfx('coins');
+  pop('<span class="cambio">1 € = 166,386 pts</span>',P(at.x,at.y+40),{size:15,d:1100});
+  await sleep(350);
+  // Las 12 estrellas de Europa rodean al rival y se cierran
+  const est=[];
+  for(let i=0;i<12;i++){const a0=i/12*Math.PI*2,kf=[];for(let k=0;k<=10;k++){const f=k/10,r=95-70*f*f,a=a0+f*Math.PI;kf.push({transform:T(P(c.b.x+Math.cos(a)*r,c.b.y+Math.sin(a)*r*.7),1,f*180),opacity:k===10?0:1});}
+    est.push(run(mk('<span class="estrella">★</span>',24),kf,950,{ease:'ease-in'}));}
+  // Cae la moneda gigante
+  const mon=mk('<div class="moneda">1<small>€</small></div>',16);
+  const cae=run(mon,[{transform:T(P(c.b.x,-90),1.8)+' rotateY(0deg)',opacity:1},{transform:T(c.b,1.1)+' rotateY(1080deg)',opacity:1,offset:.85},{transform:T(c.b,1.25)+' rotateY(1080deg)',opacity:0}],1100,{delay:500,ease:'ease-in'});
+  await all(cont,...est,(async()=>{await sleep(1430);SND.sfx('pow');await all(flashScr('#ffd700',320),shake(650,18),ring(c.b,{color:'#ffd700',size:70,d:750}),ring(c.b,{color:'#1c3f9e',size:60,d:750,delay:120}),burst(['🪙','💶','★'],c.b,{n:12,r:90,size:24,d:850}));})(),cae);
+}
+Object.assign(FX,{espana:fxEspana,euro:fxEuro});
+
 // Váyase: el rival se tiene que ir del plató y entra otro de su equipo al azar
 async function echarDelPlato(s){
   const t=active(1-s),side=1-s;
@@ -506,7 +563,7 @@ async function afeitarBigote(s,id){
   const el=$('#sp'+s);if(el){el.getAnimations().forEach(a=>a.cancel());const img=el.querySelector('img');if(img)img.src=monImg(m);}
   renderPlates();updateMusic();
   await say(`¡${label(m)} se afeita el bigote!`,'Forma Rompecorazones: recupera la mitad de la vida, +50% Ataque y Velocidad, −30% Defensa.',{bub:{s,m,line:'¡España va bien!'}});
-  await say('«Afeitar el bigote» pasa a ser «500 abdominales».');
+  await say('¡Ataques nuevos!','«500 abdominales», «España va bien» y «Entrar al euro». Váyase se queda.');
   await choqueLeyendas();
 }
 
