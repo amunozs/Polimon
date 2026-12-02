@@ -90,7 +90,7 @@ async function runTurn(acts){
   const myB=B;const dead=()=>B!==myB||B.over;
   B.acted=new Set();
   await encuentro();if(dead())return;
-  for(const s of [0,1])if(acts[s].type==='switch'){await encuentro();if(dead())return;await doSwitch(s,acts[s].idx,false);B.acted.add(s);await faintCheck();if(dead())return;}
+  for(const s of [0,1])if(acts[s].type==='switch'){if(s===ME&&B.st)B.st.camb++;await encuentro();if(dead())return;await doSwitch(s,acts[s].idx,false);B.acted.add(s);await faintCheck();if(dead())return;}
   const movers=[0,1].filter(s=>acts[s].type==='move');
   const pr={};movers.forEach(s=>pr[s]=actionPrio(s,acts[s]));
   movers.sort((a,b)=>{if(pr[a]!==pr[b])return pr[b]-pr[a];const sa=stat(active(a),'spe'),sb=stat(active(b),'spe');if(sa!==sb)return sb-sa;return azar()-.5;});
@@ -225,7 +225,7 @@ async function attack(s,mv,id){
   if(mv.multi)await say(id==='votos'?`¡${landed} lluvias de papeletas! ¡${(landed*1700000).toLocaleString('es-ES')} votos!`:`¡${landed} ${id==='impresora'?'folios':'urnas'} seguidos!`);
   if(REFC){const b=REFC.querySelector('b');b.textContent='92%';SND.sfx('applause');const r=REFC;REFC=null;setTimeout(()=>r.remove(),1600);}
   if(anyCrit&&!hitSub){SND.sfx('ooh');const ch=chyron();await say('¡Golpe crítico! Esto abre el telediario.');unchyron(ch);}
-  if(!hitSub){if(e>1){await fxRun(fxSuper,s);await say('¡Es súper eficaz! El argumento ha calado.');}else if(e<=.5){await fxRun(fxWeak,s);await say('No es muy eficaz… nadie lo ha retuiteado.');}}
+  if(!hitSub){if(e>1){if(s===ME&&B.st)B.st.sup++;await fxRun(fxSuper,s);await say('¡Es súper eficaz! El argumento ha calado.');}else if(e<=.5){await fxRun(fxWeak,s);await say('No es muy eficaz… nadie lo ha retuiteado.');}}
   if(id==='segadors'&&t.p.id==='abascal'&&t.hp>0)await say(`💬 ${label(t)}`,null,{bub:{s:1-s,m:t,line:'¡A por ellos!'}});
   if(vaseNow){await verHab(t,'Se convierte en jarrón chino',true);t.vased=true;t.vol={vase:2};t.stages={atk:0,def:0,spa:0,spd:0,spe:0};SND.sfx('gong');await fxRun(c=>all(pop('🏺',c.b,{size:90,d:1100}),word('JARRÓN CHINO',up(c.b,70),{size:24,d:1200})),s);renderPlates();await say(`¡${label(t)} se convierte en un jarrón chino!`,'Tiene mucho valor, pero nadie sabe dónde ponerlo. Aguantará los golpes un par de turnos.');return;}
   if(u.p.legend&&t.p.legend&&!B.avisoLeyendas&&total>=Math.floor(t.max*TOPE_LEYENDAS)){B.avisoLeyendas=true;await fxRun(c=>stamp('¡LEYENDA!',c.b),s);await say('¡Duelo de leyendas!','Entre dos legendarios, ningún golpe quita más del 40% de la vida.');}

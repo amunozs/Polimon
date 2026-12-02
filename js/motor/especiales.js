@@ -299,7 +299,7 @@ const GESTION=[
 // Cómo elige la máquina (y las pruebas automáticas)
 function gestionIA(s){
   const me=active(s),foe=active(1-s);
-  if(s===1&&CONFIG.rival!=='listo')return rnd(3);
+  if(s===1&&iaActual()!=='listo')return rnd(3);
   if(foe.hp<=Math.floor(foe.max/4))return 0;
   if(me.hp<=me.max/2)return 2;
   if(recortables(foe).length&&Math.random()<.4)return 1;

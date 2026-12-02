@@ -7,8 +7,10 @@
    - 'listo': el rival de siempre, que calcula daños y cambia cuando le conviene.
    ===================================================================== */
 
-function aiChoose(){return CONFIG.rival==='listo'?aiChooseListo():aiChooseFacil();}
-function aiReplace(){return CONFIG.rival==='listo'?aiReplaceListo():aiReplaceFacil();}
+// En 1 jugador cada combate decide su rival (B.ia, ver iaDelRival en progreso.js); si no, manda config.js
+const iaActual=()=>(B&&B.ia)||CONFIG.rival;
+function aiChoose(){return iaActual()==='listo'?aiChooseListo():aiChooseFacil();}
+function aiReplace(){return iaActual()==='listo'?aiReplaceListo():aiReplaceFacil();}
 
 // ¿Este ataque sería una tontería evidente? (no afecta al rival o cura con la vida llena)
 function absurdo(me,foe,mv){
