@@ -67,12 +67,32 @@ function openFicha(p,mon){
     <h4>Argumentos</h4><div class="mvl">${mv}</div>${dos?`<h4>${F2.titulo}</h4><div class="mvl">${lista(F2.moves)}</div>`:''}`);
 }
 function openTypeChart(){
-  // Triángulo: cada flecha apunta al tipo al que gana (×2); al revés, ×½
-  const V=[['epi',150,28],['asa',262,212],['cas',38,212]];
-  const nodo=([k,x,y])=>`<g><circle cx="${x}" cy="${y}" r="30" fill="${TYPES[k].c}" stroke="#2a2233" stroke-width="3"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26">${TYPES[k].e}</text><text x="${x}" y="${y+50}" text-anchor="middle" font-size="14" font-weight="700" fill="#2a2233">${TYPES[k].n}</text></g>`;
-  const flecha=(a,b)=>{const dx=b[1]-a[1],dy=b[2]-a[2],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;const x1=a[1]+ux*38,y1=a[2]+uy*38,x2=b[1]-ux*42,y2=b[2]-uy*42;
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2a2233" stroke-width="4" marker-end="url(#pt)"/><text x="${(x1+x2)/2+uy*16}" y="${(y1+y2)/2-ux*16+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2233">×2</text>`;};
-  const svg=`<svg viewBox="0 0 300 275" style="width:100%;max-width:320px;display:block;margin:0 auto"><defs><marker id="pt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a2233"/></marker></defs>${flecha(V[0],V[1])}${flecha(V[1],V[2])}${flecha(V[2],V[0])}${V.map(nodo).join('')}</svg>`;
+  // Rueda de tipos: los tres del triángulo en un círculo, cada arco va del que gana al que pierde (×2),
+  // y Resistencia en el centro, fuera del ciclo.
+  const C=160,R=104,NR=33,rad=a=>a*Math.PI/180,pos=a=>[C+R*Math.cos(rad(a)),C+R*Math.sin(rad(a))];
+  const N=[['epi',-90],['asa',30],['cas',150]];
+  const gap=deg=>deg*180/Math.PI;
+  const g0=gap((NR+9)/R),g1=gap((NR+16)/R); // hueco al salir y al llegar (deja sitio a la punta)
+  const arco=(k,a,b)=>{const c=TYPES[k].c,[x1,y1]=pos(a+g0),[x2,y2]=pos(b-g1),m=(a+b)/2,[mx,my]=pos(m);
+    return `<path class="tw-arc" d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" marker-end="url(#tw-${k})"/>
+      <g class="tw-pill"><rect x="${mx-19}" y="${my-12}" width="38" height="24" rx="12" fill="#fffaf0" stroke="${c}" stroke-width="2.5"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#2a2233">×2</text></g>`;};
+  const nodo=(k,a,arriba)=>{const[x,y]=pos(a),t=TYPES[k],ly=arriba?y-NR-14:y+NR+22;
+    return `<g class="tw-node"><circle cx="${x}" cy="${y+3}" r="${NR}" fill="#0002"/><circle cx="${x}" cy="${y}" r="${NR}" fill="${t.c}" stroke="#fffaf0" stroke-width="4"/><circle cx="${x}" cy="${y}" r="${NR+2}" fill="none" stroke="#2a2233" stroke-width="2"/>
+      <text x="${x}" y="${y+10}" text-anchor="middle" font-size="28">${t.e}</text>
+      <text x="${x}" y="${ly}" text-anchor="middle" font-size="15" font-weight="800" fill="#2a2233">${t.n}</text></g>`;};
+  const r=TYPES.res;
+  const centro=`<g class="tw-node"><circle cx="${C}" cy="${C}" r="42" fill="none" stroke="#a7b1c4" stroke-width="2" stroke-dasharray="4 5"/>
+      <circle cx="${C}" cy="${C+3}" r="28" fill="#0002"/><circle cx="${C}" cy="${C}" r="28" fill="${r.c}" stroke="#fffaf0" stroke-width="4"/><circle cx="${C}" cy="${C}" r="30" fill="none" stroke="#2a2233" stroke-width="2"/>
+      <text x="${C}" y="${C+8}" text-anchor="middle" font-size="22">${r.e}</text>
+      <text x="${C}" y="${C+60}" text-anchor="middle" font-size="13" font-weight="800" fill="#2a2233">Resistencia</text>
+      <text x="${C}" y="${C+74}" text-anchor="middle" font-size="11" fill="#6c6577">neutro</text></g>`;
+  const marcas=N.map(([k])=>`<marker id="tw-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="${TYPES[k].c}" stroke="${TYPES[k].c}" stroke-width="1.5" stroke-linejoin="round"/></marker>`).join('');
+  const svg=`<svg class="tw" viewBox="0 0 320 330" style="width:100%;max-width:330px;display:block;margin:4px auto 0;overflow:visible"><defs>${marcas}</defs>
+    <style>.tw-arc{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:twDraw .7s ease-out forwards}.tw-arc:nth-of-type(2){animation-delay:.15s}.tw-arc:nth-of-type(3){animation-delay:.3s}
+      .tw-pill,.tw-node{animation:twPop .45s cubic-bezier(.3,1.6,.5,1) both}.tw-pill{animation-delay:.6s}
+      @keyframes twDraw{to{stroke-dashoffset:0}}@keyframes twPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+      .tw-pill,.tw-node{transform-box:fill-box;transform-origin:center}</style>
+    <g transform="translate(0,20)">${arco('epi',-90,30)}${arco('asa',30,150)}${arco('cas',150,270)}${nodo('epi',-90,true)}${nodo('asa',30)}${nodo('cas',150)}${centro}</g></svg>`;
   const por=[
     ['epi','asa','mientras la asamblea vota si hay que votar, el de la épica ya ha cargado a caballo.'],
     ['asa','cas','la asociación de vecinos le para las obras y le cierra la terraza.'],
