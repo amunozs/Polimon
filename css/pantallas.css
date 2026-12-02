@@ -152,3 +152,8 @@ body.listo .sel-tools .btn:not(#olSalir){opacity:.4;pointer-events:none}
 body.retado #btnMenu{display:none}
 .retob[hidden]{display:none}
 .plate .lgt.pl{display:table;margin:0 0 3px}
+
+/* Leyenda del dibujo de tipos */
+.tw-ley{display:grid;gap:6px;margin:8px auto 0;max-width:340px;font-size:13px;line-height:1.3;color:#2a2233}
+.tw-ley>div{display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:10px;padding:6px 10px}
+.tw-ley svg{flex:none}

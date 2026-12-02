@@ -34,7 +34,7 @@ const ABIL = {
     n: 'Maletero',
     d: 'La primera vez que un ataque le iba a dejar KO, se mete en un maletero y huye: no recibe el golpe y entra un compañero. Si es el último que queda, no tiene escapatoria.'
   },
-  torrente: {n:'18 meses',d:'Cuando parece que se va, se crece: con 1/3 de PS o menos, Tuit +50%.'},
+  torrente: {n:'18 meses',d:'Cuando parece que se va, se crece: con 1/3 de PS o menos, Asamblea +50%.'},
   presion: {n:'Presión',d:'El rival gasta 2 PP por ataque intentando entenderle.'},
   jarron: {
     n: 'Jarrón chino',
@@ -51,7 +51,7 @@ const ABIL = {
   }
 };
 
-const PINCH={marllamas:'cas',espesura:'asa',torrente:'tui'};
+const PINCH={marllamas:'cas',espesura:'asa',torrente:'asa'};
 
 const PP_IDS=new Set(['feijoo','ayuso','almeida','rajoy','azores']);
 
@@ -60,7 +60,7 @@ const POL = [
     id: 'sanchez',
     name: 'Perro Sanxe',
     short: 'Perro Sanxe',
-    types: ['res','fug'],
+    types: ['res'],
     base: [98,87,105,53,85,67],
     ability: 'robustez',
     moves: ['peugeot','dondedije','tezanazo','falcon'],
@@ -72,7 +72,7 @@ const POL = [
     id: 'feijoo',
     name: 'Núñez Fariña',
     short: 'Núñez Fariña',
-    types: ['gal'],
+    types: ['cas'],
     base: [90,75,85,115,90,55],
     ability: 'estatica',
     moves: ['nisino','derogar','gestion','barco'],
@@ -85,7 +85,7 @@ const POL = [
     name: 'Isabel Libertad',
     short: 'Isabel Libertad',
     types: ['cas'],
-    base: [73,76,75,81,100,100],
+    base: [73,76,75,95,100,100],
     ability: 'marllamas',
     moves: ['comunismo','fruta','cana','bocata'],
     entry: '«¡Libertad!»',
@@ -144,7 +144,7 @@ const POL = [
     id: 'puigdemont',
     name: 'Puchi Esteladas',
     short: 'Puchi Esteladas',
-    types: ['fug'],
+    types: ['epi'],
     base: [85,120,70,50,60,100],
     ability: 'maletero',
     moves: ['proces','referendum','segadors','independencia'],
@@ -156,7 +156,7 @@ const POL = [
     id: 'rufian',
     name: 'Rufi Impresoras',
     short: 'Rufi Impresoras',
-    types: ['tui'],
+    types: ['asa'],
     base: [85,105,100,79,83,78],
     ability: 'torrente',
     moves: ['zasca','tuit3am','impresora','captura'],
@@ -168,7 +168,7 @@ const POL = [
     id: 'rajoy',
     name: 'Mariano Viva el Vino',
     short: 'Mariano Viva el Vino',
-    types: ['gal','fug'],
+    types: ['res'],
     base: [50,65,107,105,107,86],
     ability: 'presion',
     moves: ['alcalde','vecino','plasma','rescate'],
@@ -181,7 +181,7 @@ const POL = [
     name: 'José María Azores',
     short: 'José María Azores',
     legend: 1,
-    types: ['epi','hem'],
+    types: ['epi'],
     base: [100,105,100,105,100,105],
     ability: 'chapa',
     moves: ['afeitar','catalan','adm','vayase'],
@@ -194,7 +194,7 @@ const POL = [
     name: 'Felipe GALzález',
     short: 'Felipe GALzález',
     legend: 1,
-    types: ['asa','epi'],
+    types: ['epi'],
     base: [100,100,100,100,100,100],
     ability: 'jarron',
     moves: ['cambio','otan','giratoria','pana'],
@@ -206,8 +206,8 @@ const POL = [
     id: 'colau',
     name: 'Ada Okupau',
     short: 'Ada Okupau',
-    types: ['asa','res'],
-    base: [74,94,131,54,116,20],
+    types: ['asa'],
+    base: [90,94,131,54,116,20],
     ability: 'sindicalismo',
     moves: ['desahucios','lucha','alquiler','flotilla'],
     entry: '«Esta casa ahora es mía.»',
