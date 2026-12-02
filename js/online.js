@@ -219,7 +219,7 @@ function modoReto(on){
 }
 function bannerSala(){
   const t=$('#retoBanner');if(!t||!SALAOL)return;
-  t.innerHTML=`🥊 ¡Reto aceptado! Elige a tus 3 políticos y pulsa «¡Listo!».${SALAOL.suyo?'<br>✅ Tu rival ya está listo.':''} <button class="btn ghost" type="button" id="olSalir" style="margin-left:6px;padding:4px 10px;font-size:12px">Salir</button>`;
+  t.innerHTML=`🥊 ¡Reto aceptado! Elige a tus 3 políticos y pulsa «¡Listo!».${SALAOL.suyo?'<br>✅ Tu rival ya está listo.':''} <button class="btn" type="button" id="olSalir" style="margin-left:6px;padding:4px 10px;font-size:12px;background:var(--ink);color:#fff;box-shadow:none">Salir</button>`;
   $('#olSalir').onclick=salirSala;
 }
 function salirSala(){

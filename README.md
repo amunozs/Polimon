@@ -75,10 +75,10 @@ Los ficheros se cargan en ese orden desde `index.html`. Todos comparten las mism
 
 ## Modo online (retar a un amigo)
 
-Botón **👥 Retar** en la elección de equipo: crea una sala y da un enlace (`?reto=CÓDIGO`). Quien lo abre elige equipo, pulsa «¡Aceptar reto!» y entráis los dos al combate.
+Botón **👥 Retar** en la elección de equipo (no hace falta elegir equipo antes): crea una sala y enseña un QR y un enlace (`?reto=CÓDIGO`). Quien lo abre ve «¡Te han retado!» y pulsa «¡Aceptar reto!»; a quien reta le sale «¡Reto aceptado!». Entonces los dos eligen equipo, pulsan «¡Listo!» y empieza el combate.
 
 - Sin servidor propio: los móviles se encuentran con el servicio público gratuito de PeerJS y luego hablan directamente (WebRTC).
-- Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
+- Los dos móviles ejecutan el mismo combate con la misma semilla; solo viajan las decisiones (ataque o cambio, relevo tras un KO y carpeta de Gestión). Antes del combate viajan también la aceptación del reto y los equipos. El motor usa `azar()`/`rndE()` para su azar; las animaciones usan `Math.random()`/`rnd()` y no cuentan.
 - Al pulsar «Retar» sale un QR grande (`js/qr.js`) para que un amigo que está al lado lo escanee con la cámara, además del enlace para compartir.
 - Código: `js/online.js`. Para probarlo en un solo navegador: `?local=1`.
 - Pruebas: `python3 pruebas/online.py [combates]` (canal local) o con `--real` (PeerJS por internet). En GitHub se lanzan solas con cada cambio en `pre` (pestaña Actions, «Prueba online»).
