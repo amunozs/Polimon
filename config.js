@@ -17,7 +17,7 @@ const CONFIG = {
   // Modo online. turn: dirección del Worker de Cloudflare que da los servidores de reenvío
   // (servidor/turn/worker.js). Hace falta para jugar cuando un móvil va con datos (4G/5G). Vacío = sin TURN propio.
   online: {
-    turn: ''
+    turn: 'https://polimon-turn.alvaromunoz93.workers.dev'
   },
 
   // Rival: 'facil' (ataca al azar, para jugadores casuales) o 'listo' (calcula y cambia de polímon).
