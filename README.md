@@ -123,7 +123,7 @@ El juego puede contar visitas y partidas de forma anónima con [GoatCounter](htt
 
 ## Material de terceros
 
-La foto de la playa de `img/retro/azores-foto.webp` (transición de «Afeitar el bigote») conserva la marca de agua de su origen y se usa en tono de parodia; si el titular de los derechos lo pide, se retira.
+La foto de `img/retro/azores-sinbigote.webp` (transición de «Afeitar el bigote») se usa en tono de parodia; si el titular de los derechos lo pide, se retira.
 
 El generador de QR (`js/qr.js`) es «QRCode for JavaScript» de Kazuhiko Arase, con licencia MIT.
 
