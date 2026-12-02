@@ -16,7 +16,8 @@
    Para quitar el modo online basta con borrar este archivo, su <script> y el botón «Retar».
    ===================================================================== */
 
-const ONLINE_V=1;
+const ONLINE_V=2;
+const ENC_MAX=6000; // si el rival no llega a un punto de encuentro en este tiempo, se sigue sin él
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const SALA='polimon-reto-';
 const URLP=new URLSearchParams(location.search);
@@ -119,12 +120,14 @@ function huella(){
 }
 function sesionOnline(canal){
   const cola=[];let espera=null;const cnt=[0,0];let avisado=false;
+  let nEnc=0,suyoEnc=0,esperaEnc=null;
   const desincro=info=>{console.error('Polimón online: los móviles no coinciden',info);if(avisado)return;avisado=true;evento('online/desincronizado');
     const d=document.createElement('div');d.className='olwarn';d.textContent='⚠️ Los dos móviles no coinciden: el combate puede verse distinto en cada uno.';document.body.appendChild(d);setTimeout(()=>d.remove(),6000);};
   const S={
     canal,terminado:false,
     recibir(d){
       if(d.t==='d'){if(espera){const w=espera;espera=null;w(d);}else cola.push(d);}
+      else if(d.t==='e'){suyoEnc=Math.max(suyoEnc,d.i|0);if(esperaEnc&&suyoEnc>=esperaEnc.i){const w=esperaEnc;esperaEnc=null;w.res();}}
       else if(d.t==='adios')rivalFuera('Tu rival ha abandonado el debate.');
     },
     // decisión de este móvil: se toma aquí y se envía al rival
@@ -145,11 +148,25 @@ function sesionOnline(canal){
       else if(d.h!==h)desincro({paso:[k,i],aqui:h,alli:d.h});
       return d.v;
     },
+    // Punto de encuentro: aviso al rival de que he llegado y espero a que llegue él (máximo ENC_MAX ms)
+    async encuentro(){
+      const i=++nEnc;canal.send({t:'e',i});
+      if(suyoEnc<i)await new Promise((res,rej)=>{const t=setTimeout(()=>{esperaEnc=null;res();},ENC_MAX);esperaEnc={i,res:()=>{clearTimeout(t);res();}};S.cancelar=()=>{clearTimeout(t);esperaEnc=null;rej(ABORTERR);};});
+      S.cancelar=null;
+      if(window.__enc)window.__enc.push([i,performance.timeOrigin+performance.now()]);
+    },
     cancelar:null,
     cerrar(){S.terminado=true;try{canal.cerrar();}catch(_){}},
     abandonar(){try{canal.send({t:'adios'});}catch(_){}setTimeout(()=>S.cerrar(),300);}
   };
   return S;
+}
+// En el combate online los dos van al mismo ritmo: velocidad «Normal» y sin saltar textos tocando
+let RITMO_PREV=null;
+function ritmoOnline(on){
+  if(on){if(RITMO_PREV===null)RITMO_PREV=MODE;MODE='normal';}
+  else if(RITMO_PREV!==null){MODE=RITMO_PREV;RITMO_PREV=null;}
+  setModeLabel();const b=$('#btnSpeed');if(b){b.disabled=on;if(on)b.textContent='👥 Online';}
 }
 function pararCombate(){ABORT=true;if(skipFn)skipFn();if(B)B.over=true;if(ONLINE&&ONLINE.cancelar)ONLINE.cancelar();}
 function rivalFuera(txt){
@@ -162,6 +179,7 @@ function rivalFuera(txt){
   $('#olBack').onclick=()=>closeSheet();
 }
 function volverMenuOnline(){
+  ritmoOnline(false);
   if(ONLINE)ONLINE.cerrar();ONLINE=null;ME=0;azar=Math.random;
   if(SALAOL&&SALAOL.canal&&!SALAOL.empezado)try{SALAOL.canal.cerrar();}catch(_){}SALAOL=null;
   if(RETO)history.replaceState(null,'',location.pathname+(PRUEBA_LOCAL?'?local=1':''));
@@ -180,6 +198,7 @@ function finOnline(won){
 async function empezarOnline(teams,me,seed,canal,ses){
   ABORT=false;if(skipFn)skipFn();
   ME=me;azar=semilla(seed);ONLINE=ses;orientar();
+  ritmoOnline(true);
   lastTeam=teams[me].slice();
   evento('online/partida');
   B={teams:[teams[0].map(id=>makeMon(id,0)),teams[1].map(id=>makeMon(id,1))],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,

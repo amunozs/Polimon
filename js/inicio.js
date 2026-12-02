@@ -29,8 +29,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
 document.addEventListener('pointerdown',()=>{SND.init();if($('#scr-select').classList.contains('on')||$('#scr-title').classList.contains('on'))SND.music('title');},{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest('.sndbtn');if(b){SND.toggle();syncSoundBtns();}});
 
-$('#msg').addEventListener('click',()=>{if(skipFn)skipFn();});
-$('#btnSpeed').onclick=()=>{MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
+$('#msg').addEventListener('click',()=>{if(skipFn&&!ONLINE)skipFn();}); // en el online no se salta: los dos van al mismo ritmo
+$('#btnSpeed').onclick=()=>{if(ONLINE)return;MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 
 $('#btnQuit').onclick=()=>{const eraOnline=!!(ONLINE||SALAOL);if(ONLINE){const o=ONLINE;if(o.cancelar)o.cancelar();o.abandonar();ONLINE=null;ME=0;azar=Math.random;}ABORT=true;if(skipFn)skipFn();if(B)B.over=true;closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());if(eraOnline){volverMenuOnline();return;}show('select');SND.music('title');};

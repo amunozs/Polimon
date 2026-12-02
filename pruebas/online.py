@@ -4,6 +4,7 @@
 #   - no aparece el aviso de que los móviles no coinciden,
 #   - no hay errores de JavaScript,
 #   - si uno abandona, al otro le llega el aviso,
+#   - a velocidad real, los dos móviles ven cada ataque a la vez (menos de medio segundo de diferencia),
 #   - con --real: si el que reta tiene la página dormida o sin red cuando el otro acepta, al volver se conectan.
 #
 # Uso:
@@ -106,6 +107,24 @@ async def abandono(ctx,url):
     await A.close();await Bp.close()
     return ok
 
+async def sincronia(ctx,url,segundos=75):
+    # A velocidad real: los dos móviles tienen que llegar a cada punto de encuentro (cada ataque,
+    # cambio y final de turno) casi a la vez. Mide la mayor diferencia en un rato de combate.
+    errs=[]
+    try:A,Bp=await conectar(ctx,url,errs,rapido=False,auto=False)
+    except Exception as e:
+        print('sincronía: NO CONECTA',e.__class__.__name__);return False
+    for pg in (A,Bp):await pg.evaluate("window.__enc=[];"+AUTO)
+    await asyncio.sleep(segundos)
+    ea=dict(await A.evaluate('window.__enc'));eb=dict(await Bp.evaluate('window.__enc'))
+    comunes=sorted(set(ea)&set(eb))
+    difs=[abs(ea[i]-eb[i]) for i in comunes]
+    peor=max(difs) if difs else None
+    ok=len(comunes)>=4 and peor is not None and peor<500 and not errs
+    print(f"sincronía: {'OK' if ok else 'FALLA'} · {len(comunes)} puntos de encuentro · mayor diferencia {peor:.0f} ms"+('' if ok else f' · errores {errs[:3]}') if peor is not None else f"sincronía: FALLA · sin puntos de encuentro · errores {errs[:3]}",flush=True)
+    await A.close();await Bp.close()
+    return ok
+
 async def dormido(ctx,url,modo):
     # El que reta crea la sala y su página se «duerme» (congelada, como en segundo plano) o se queda sin red;
     # mientras, el amigo acepta. A los 20 s el que reta vuelve: tienen que conectarse y jugar.
@@ -147,6 +166,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':390,'height':760})
         res=[await combate(ctx,url,k) for k in range(N)]
         res.append(await abandono(ctx,url))
+        res.append(await sincronia(ctx,url))
         if REAL:
             for modo in ('congelada','sin red'):res.append(await dormido(ctx,url,modo))
         await b.close()

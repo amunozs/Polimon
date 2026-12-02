@@ -80,20 +80,25 @@ async function stepAside(m){
 }
 
 function actionPrio(s,a){const m=active(s);if(a.type!=='move')return 99;if(a.forced||a.struggle||a.away||a.vase)return 0;return MOVES[m.moves[a.idx].id]?.prio||0;}
+// Modo online: punto de encuentro (los dos móviles esperan a estar en el mismo momento del combate)
+const encuentro=()=>ONLINE&&ONLINE.encuentro?ONLINE.encuentro():null;
 async function runTurn(acts){
   const myB=B;const dead=()=>B!==myB||B.over;
   B.acted=new Set();
-  for(const s of [0,1])if(acts[s].type==='switch'){await doSwitch(s,acts[s].idx,false);B.acted.add(s);await faintCheck();if(dead())return;}
+  await encuentro();if(dead())return;
+  for(const s of [0,1])if(acts[s].type==='switch'){await encuentro();if(dead())return;await doSwitch(s,acts[s].idx,false);B.acted.add(s);await faintCheck();if(dead())return;}
   const movers=[0,1].filter(s=>acts[s].type==='move');
   const pr={};movers.forEach(s=>pr[s]=actionPrio(s,acts[s]));
   movers.sort((a,b)=>{if(pr[a]!==pr[b])return pr[b]-pr[a];const sa=stat(active(a),'spe'),sb=stat(active(b),'spe');if(sa!==sb)return sb-sa;return azar()-.5;});
   const start=[active(0),active(1)];
   for(const s of movers){
     if(dead())return;const u=active(s);if(u.hp<=0||u!==start[s])continue;
+    await encuentro();if(dead())return;
     await useMove(s,acts[s]);B.acted.add(s);
     await faintCheck();if(dead())return;
   }
   if(dead())return;
+  await encuentro();if(dead())return;
   await endTurn();
   await faintCheck();if(dead())return;
   await replaceFainted();
