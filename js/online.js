@@ -6,7 +6,8 @@
    - Quien reta crea una sala con un código y comparte el enlace (?reto=CÓDIGO) o enseña el QR.
    - El retado acepta el reto, a quien reta le sale «¡Reto aceptado!» y los dos eligen equipo.
    - Los dos móviles se encuentran a través del servicio público gratuito de PeerJS
-     y luego hablan directamente entre ellos (WebRTC). No hay servidor propio.
+     y luego hablan directamente entre ellos (WebRTC). Si uno va con datos (4G/5G) y no
+     pueden hablar directamente, los mensajes pasan por el TURN de Cloudflare (servidoresIce).
    - Los dos móviles ejecutan exactamente el mismo combate: misma semilla de azar
      y las mismas decisiones. Solo se envían las decisiones de cada jugador
      (ataque o cambio, relevo tras un KO, carpeta de Gestión).
@@ -29,6 +30,23 @@ const VERSION_WEB=(()=>{try{return new URL(document.querySelector('script[src*="
 
 function codigoReto(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function enlaceReto(code){return location.origin+location.pathname+'?reto='+code+(PRUEBA_LOCAL?'&local=1':'');}
+// Servidores de reenvío (TURN) para cuando un móvil va con datos (4G/5G): los da nuestro Worker de Cloudflare
+// (servidor/turn/worker.js). Si falla o no hay URL en config.js, se usan los de PeerJS de siempre.
+let ICE_CACHE=null;
+async function servidoresIce(){
+  const url=(typeof CONFIG!=='undefined'&&CONFIG.online&&CONFIG.online.turn)||'';
+  if(!url)return null;
+  if(ICE_CACHE&&Date.now()-ICE_CACHE.t<6*3600e3)return ICE_CACHE.ice;
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
+    const r=await fetch(url,{signal:ctl.signal,cache:'no-store'});clearTimeout(t);
+    if(!r.ok)return null;
+    const ice=(await r.json()).iceServers;
+    if(!Array.isArray(ice)||!ice.length)return null;
+    ICE_CACHE={t:Date.now(),ice};return ice;
+  }catch(_){return null;}
+}
+async function opcionesPeer(){const ice=await servidoresIce();return ice?{debug:0,config:{iceServers:ice}}:{debug:0};}
 function cargarPeerJS(){
   if(window.Peer)return Promise.resolve();
   return new Promise((res,rej)=>{const s=document.createElement('script');s.src=PEERJS_URL;s.onload=()=>res();s.onerror=()=>rej(new Error('carga'));document.head.appendChild(s);});
@@ -42,9 +60,10 @@ async function canalAnfitrion(code,ev){
     return {send:d=>bc.postMessage({para:'guest',d}),cerrar:()=>bc.close(),reactivar:()=>{}};
   }
   await cargarPeerJS();
+  const OPC=await opcionesPeer();
   let peer=null,conn=null,cerrado=false,abierta=false;
   const nuevaSala=()=>new Promise((res,rej)=>{
-    const p=new Peer(SALA+code,{debug:0});peer=p;
+    const p=new Peer(SALA+code,OPC);peer=p;
     p.on('open',()=>{abierta=true;ev.sala&&ev.sala(true);res();});
     p.on('connection',k=>{
       if(conn&&conn.open){k.on('open',()=>k.close());return;}
@@ -79,10 +98,11 @@ async function canalInvitado(code,ev){
     return {send:d=>bc.postMessage({para:'host',d}),cerrar:()=>bc.close()};
   }
   await cargarPeerJS();
+  const OPC=await opcionesPeer();
   const LIMITE=Date.now()+150000;
   let peer=null,cerrado=false,ok=false;
   const abrirPeer=()=>new Promise((res,rej)=>{
-    const p=new Peer({debug:0});peer=p;let listo=false;
+    const p=new Peer(OPC);peer=p;let listo=false;
     p.on('open',()=>{listo=true;res(p);});
     p.on('error',e=>{if(!listo){try{p.destroy();}catch(_){}rej(new Error('red'));}else if(e&&e.type==='peer-unavailable'&&p.__fallo)p.__fallo('noexiste');});
     setTimeout(()=>{if(!listo){try{p.destroy();}catch(_){}rej(new Error('red'));}},15000);
