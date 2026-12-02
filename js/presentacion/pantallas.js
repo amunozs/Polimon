@@ -81,12 +81,14 @@ function openTypeChart(){
       <text x="${x}" y="${y+10}" text-anchor="middle" font-size="28">${t.e}</text>
       <text x="${x}" y="${ly}" text-anchor="middle" font-size="15" font-weight="800" fill="#2a2233">${t.n}</text></g>`;};
   const r=TYPES.res;
-  const centro=`<g class="tw-node"><circle cx="${C}" cy="${C}" r="42" fill="none" stroke="#a7b1c4" stroke-width="2" stroke-dasharray="4 5"/>
-      <circle cx="${C}" cy="${C+3}" r="28" fill="#0002"/><circle cx="${C}" cy="${C}" r="28" fill="${r.c}" stroke="#fffaf0" stroke-width="4"/><circle cx="${C}" cy="${C}" r="30" fill="none" stroke="#2a2233" stroke-width="2"/>
-      <text x="${C}" y="${C+8}" text-anchor="middle" font-size="22">${r.e}</text>
-      <text x="${C}" y="${C+60}" text-anchor="middle" font-size="13" font-weight="800" fill="#2a2233">Resistencia</text>
-      <text x="${C}" y="${C+74}" text-anchor="middle" font-size="11" fill="#6c6577">ni gana ni pierde</text></g>
-    <g class="tw-pill"><rect x="${C-58}" y="${C-57}" width="116" height="26" rx="13" fill="#fffaf0" stroke="${r.c}" stroke-width="2.5"/><text x="${C}" y="${C-39.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2233">🛡️ recibe ×0,8</text></g>`;
+  // Resistencia en el centro, un poco más abajo para que su etiqueta quepa entre Épico y el anillo sin tapar nada
+  const cy=C+12;
+  const centro=`<g class="tw-node"><circle cx="${C}" cy="${cy}" r="34" fill="none" stroke="#a7b1c4" stroke-width="2" stroke-dasharray="4 5"/>
+      <circle cx="${C}" cy="${cy+3}" r="24" fill="#0002"/><circle cx="${C}" cy="${cy}" r="24" fill="${r.c}" stroke="#fffaf0" stroke-width="4"/><circle cx="${C}" cy="${cy}" r="26" fill="none" stroke="#2a2233" stroke-width="2"/>
+      <text x="${C}" y="${cy+7}" text-anchor="middle" font-size="19">${r.e}</text>
+      <text x="${C}" y="${cy+50}" text-anchor="middle" font-size="13" font-weight="800" fill="#2a2233">Resistencia</text>
+      <text x="${C}" y="${cy+64}" text-anchor="middle" font-size="11" fill="#6c6577">ni gana ni pierde</text></g>
+    <g class="tw-pill"><rect x="${C-58}" y="${C-58}" width="116" height="26" rx="13" fill="#fffaf0" stroke="${r.c}" stroke-width="2.5"/><text x="${C}" y="${C-40.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2233">🛡️ recibe ×0,8</text></g>`;
   const marcas=N.map(([k])=>`<marker id="tw-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="${TYPES[k].c}" stroke="${TYPES[k].c}" stroke-width="1.5" stroke-linejoin="round"/></marker>`).join('');
   const svg=`<svg class="tw" viewBox="0 0 320 330" style="width:100%;max-width:330px;display:block;margin:4px auto 0;overflow:visible"><defs>${marcas}</defs>
     <style>.tw-arc{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:twDraw .7s ease-out forwards}.tw-arc:nth-of-type(2){animation-delay:.15s}.tw-arc:nth-of-type(3){animation-delay:.3s}
