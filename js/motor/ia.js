@@ -23,7 +23,6 @@ function aiChooseFacil(){
   const me=active(1),foe=active(0);
   if(isAway(me))return{type:'move',away:true};
   if(me.vol.vase>0)return{type:'move',vase:true};
-  if(me.vol.rancho>0)return{type:'move',rancho:true};
   if(me.vol.charging)return{type:'move',forced:true};
   const usable=me.moves.map((x,i)=>({...x,i})).filter(x=>x.pp>0);
   if(!usable.length)return{type:'move',struggle:true};
@@ -55,7 +54,6 @@ function aiChooseListo(){
   const me=active(1),foe=active(0);
   if(isAway(me))return{type:'move',away:true};
   if(me.vol.vase>0)return{type:'move',vase:true};
-  if(me.vol.rancho>0)return{type:'move',rancho:true};
   if(me.vol.charging)return{type:'move',forced:true};
   const usable=me.moves.map((x,i)=>({...x,i})).filter(x=>x.pp>0);
   if(!usable.length)return{type:'move',struggle:true};
@@ -86,8 +84,7 @@ function aiChooseListo(){
       else if(k==='peugeot')sc=hpF<.45?58:0;
       else if(k==='retype'){const lt=me.vol.lastHitType||foe.types[0];sc=eff(lt,me.types)>=1?26:3;}
       else if(k==='otan')sc=(!me.vol.otanCount&&threat>.25)?24:0;
-      else if(k==='trabajando')sc=me.vol.resaca>0?45:((me.stages.def<2&&threat>.2&&hpF>.4)?20:3);
-      else if(k==='rancho')sc=(me.vol.rancho>0||me.vol.resaca>0||foeAway)?0:(hpF>.35?34:12);
+      else if(k==='afeitar')sc=me.playa?0:200;
       else if(k==='isidoro')sc=me.vol.isidoro>0?0:30;
       else if(k==='swaphp')sc=foeAway?0:Math.max(0,(foe.hp/foe.max-hpF)*130);
       else if(k==='cap')sc=(!me.vol.cap&&threat>.3)?30:2;

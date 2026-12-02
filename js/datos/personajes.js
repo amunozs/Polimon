@@ -40,9 +40,9 @@ const ABIL = {
     n: 'Jarrón chino',
     d: 'La primera vez que iba a caer, se convierte en jarrón chino: 2 turnos sin atacar aguantando los golpes, y vuelve con un 30% de vida.'
   },
-  abdominales: {
-    n: 'Abdominales de acero',
-    d: 'La primera vez que cae, no dimite: vuelve sin camiseta con la mitad de la vida, el plató se vuelve azul gaviota y pasa a la forma Playa (+50% Ataque y Velocidad, −30% Defensa). Cambia «Estamos trabajando en ello» por «500 abdominales».'
+  piesmesa: {
+    n: 'Pies sobre la mesa',
+    d: 'La primera vez que baja de la mitad de la vida, se repantinga en el sillón, sube los pies a la mesa y se cura del todo.'
   },
   sindicalismo: {
     n: 'Sindicalismo',
@@ -179,10 +179,11 @@ const POL = [
     id: 'azores',
     name: 'José María Azores',
     short: 'José María Azores',
+    legend: 1,
     types: ['epi','hem'],
-    base: [88,92,88,92,85,62],
-    ability: 'abdominales',
-    moves: ['trabajando','rancho','adm','vayase'],
+    base: [100,105,100,105,100,90],
+    ability: 'piesmesa',
+    moves: ['afeitar','catalan','adm','vayase'],
     entry: '«España va bien.»',
     ko: '«Me voy a escribir mis memorias. En tres tomos.»'
   },
@@ -219,10 +220,20 @@ const LV=50;
 
 const F82=['rosa','ave','votos','hijo'];
 
-// Forma Playa de Azores: «Estamos trabajando en ello» pasa a ser «500 abdominales»
-const PLAYA={trabajando:'abdominales'};
+// Forma Playa de Azores: «Afeitar el bigote» pasa a ser «500 abdominales»
+const PLAYA={afeitar:'abdominales'};
 
-let UNL={felipe:false};try{UNL.felipe=localStorage.getItem(KEY('legend-felipe'))==='1';}catch(_){}
+// Legendarios: cómo se desbloquea cada uno (en este orden)
+//   pista: lo que se ve en la carta bloqueada · gana(equipo): ¿esta victoria lo desbloquea?
+const LEGENDS=[
+  {id:'felipe',pista:'Gana un combate para desbloquearlo.',gana:eq=>true,
+    hoja:'Hay un expresidente esperando su momento. <b>Gana un combate</b> para desbloquearlo… y prepárate para algo muy distinto.',
+    nuevo:'Jarrón chino, OTAN, Isidoro… y una chaqueta de pana que lo cambia todo.'},
+  {id:'azores',pista:'Gana un combate con Felipe GALzález en tu equipo.',gana:eq=>eq.includes('felipe'),
+    hoja:'Otro expresidente espera su turno, y solo sale si le provocan. <b>Gana un combate con Felipe GALzález en tu equipo</b> para desbloquearlo.',
+    nuevo:'Los pies sobre la mesa, el catalán en la intimidad… y un bigote que no va a durar mucho.'}
+];
+let UNL={};for(const L of LEGENDS){UNL[L.id]=false;try{UNL[L.id]=localStorage.getItem(KEY('legend-'+L.id))==='1';}catch(_){}}
 
 const isLocked=p=>p.legend&&!UNL[p.id];
 

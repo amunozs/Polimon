@@ -270,34 +270,23 @@
 .cdown .cdarc{fill:none;stroke:#e5533d;stroke-width:8;stroke-dasharray:100 100;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear}
 .cdown b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:56px;color:#1c1a24}
 
-/* ---- José María Azores: plató azul gaviota (forma Playa) y desierto del Modo Rancho ---- */
-.stage .ppbg,.stage .desierto{position:absolute;inset:0;opacity:0;transition:opacity 1s;overflow:hidden}
-.stage.pp .ppbg,.stage.ranch .desierto{opacity:1}
-.stage.pp .wall,.stage.pp .floor,.stage.pp .beam,.stage.ranch .wall,.stage.ranch .floor,.stage.ranch .beam{opacity:0;transition:opacity 1s}
+/* ---- José María Azores: plató azul gaviota (forma Playa) ---- */
+.stage .ppbg{position:absolute;inset:0;opacity:0;transition:opacity 1s;overflow:hidden}
+.stage.pp .ppbg{opacity:1}
+.stage.pp .wall,.stage.pp .floor,.stage.pp .beam{opacity:0;transition:opacity 1s}
 .stage .ppbg .sun{position:absolute;left:50%;top:42%;width:260%;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#2456c9 0 9deg,#163a8f 9deg 18deg);animation:psoeSpin 50s linear infinite}
 .stage .ppbg .glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#9cc6ff66,transparent 55%),linear-gradient(transparent 55%,#061a4af0 100%)}
 .stage .ppbg .logo{position:absolute;left:50%;top:40%;width:72%;translate:-50% -50%;opacity:.3;filter:drop-shadow(0 0 18px #cfe3ff)}
 .stage .ppbg .gull{position:absolute;left:-15%;width:46px;opacity:.75;animation:gullFly linear infinite}
 @keyframes gullFly{0%{left:-15%;translate:0 0}25%{translate:0 -12px}50%{translate:0 4px}75%{translate:0 -8px}100%{left:115%;translate:0 0}}
 .stage .ppbg .lema{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-family:var(--display);font-size:20px;letter-spacing:3px;color:#e3eeff;opacity:.4}
-.stage .desierto{background:linear-gradient(#ffcf7a 0%,#f59a4a 42%,#d9773a 60%,#a85a28 100%)}
-.stage .desierto .sol{position:absolute;left:68%;top:14%;width:64px;height:64px;border-radius:50%;background:#fff3b0;box-shadow:0 0 40px 14px #ffe08a88}
-.stage .desierto .duna{position:absolute;left:-10%;right:-10%;bottom:0;height:42%;background:radial-gradient(ellipse at 25% 0%,#c8783a 0 45%,transparent 46%) 0 0/60% 60% repeat-x,linear-gradient(#b8682f,#7a421c)}
-.stage .desierto .cac{position:absolute;bottom:26%;font-size:42px;font-style:normal;opacity:.85}
-.stage .desierto .bola{position:absolute;bottom:14%;left:-12%;width:38px;animation:bolaRoll 7s linear infinite}
-@keyframes bolaRoll{0%{left:-12%;rotate:0deg;translate:0 0}20%{translate:0 -16px}40%{translate:0 0}60%{translate:0 -10px}80%{translate:0 0}100%{left:112%;rotate:900deg;translate:0 0}}
-.stage .desierto .lema{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-family:var(--display);font-size:18px;letter-spacing:3px;color:#5a2e10;opacity:.35}
-.fxi .amigo{display:inline-block;position:relative}
-.fxi .amigo .sil{display:inline-block;filter:brightness(0) drop-shadow(0 0 6px #ffcf7a)}
-.fxi .amigo .sh{position:absolute;left:-14%;top:-22%;width:128%;line-height:0}
-.fxi .amigo small{position:absolute;left:50%;top:100%;transform:translateX(-50%);font:800 9px/1 system-ui,sans-serif;letter-spacing:.5px;white-space:nowrap;background:#1c1a24;color:#ffcf7a;padding:3px 5px;border-radius:4px}
 .fxi .fxgull{display:inline-block;width:70px;filter:drop-shadow(0 2px 2px #0006)}
 .admcard{background:#efe7d2;border:3px solid #1c1a24;box-shadow:4px 4px 0 #0008;padding:8px 12px;text-align:center;font:700 12px/1.2 system-ui,sans-serif;color:#1c1a24;width:230px;white-space:normal}
 .admcard small{display:block;font-size:9px;letter-spacing:1px;color:#a11;margin-bottom:4px}
 .admcard b{display:block;font-family:var(--display);font-size:18px;line-height:1.05}
 .admcard i{display:block;margin-top:5px;font-size:11px;color:#6c6577}
-.rvtxt{position:absolute;left:50%;top:34%;transform:translate(-50%,0);width:88%;text-align:center;color:#fff;font-family:var(--display);font-size:22px;letter-spacing:1px;text-shadow:0 2px 0 #000}
-.rvtxt.b{top:48%;color:#8fc0ff;font-size:24px}
+.rvtxt{position:absolute;left:50%;top:22%;transform:translate(-50%,0);width:88%;text-align:center;color:#fff;font-family:var(--display);font-size:22px;letter-spacing:1px;text-shadow:0 2px 0 #000}
+.rvtxt.b{top:56%;color:#8fc0ff;font-size:24px}
 .abscnt{background:#0d1f52;border:3px solid #fff;outline:3px solid #2456c9;border-radius:10px;padding:6px 14px;text-align:center;color:#fff;min-width:150px}
 .abscnt small{display:block;font:800 10px/1 system-ui,sans-serif;letter-spacing:2px;color:#8fc0ff}
 .abscnt b{display:block;font-family:var(--display);font-size:40px;line-height:1.05;color:#ffd36b}

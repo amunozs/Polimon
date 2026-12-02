@@ -702,26 +702,27 @@ const MOVES = {
     quip: '«¡Felipe, capullo, queremos un hijo tuyo!»'
   },
 
-  trabajando: {
-    name: 'Estamos trabajando en ello',
-    type: 'hem',
-    cat: 'X',
-    pp: 10,
-    target: 'self',
-    eff: {kind:'trabajando'},
-    desc: 'Con acento tejano. No ataca, pero sube su Defensa y su Defensa Esp. Si tiene Resaca diplomática, se le quita.',
-    quip: '«We are working on it.»'
-  },
-
-  rancho: {
-    name: 'Pies sobre la mesa',
+  afeitar: {
+    name: 'Afeitar el bigote',
     type: 'epi',
     cat: 'X',
-    pp: 5,
+    pp: 1,
     target: 'self',
-    eff: {kind:'rancho'},
-    desc: 'MODO RANCHO 3 turnos: él no ataca, pero cada turno llega el Amigo Americano y ataca por él (Lazo, Barbacoa o Sanción comercial). Mientras, recibe la mitad de daño y no puede cambiarse. Después, 1 turno de Resaca diplomática: recibe un 50% más.',
-    quip: 'Sube las botas a la mesa del rancho.'
+    eff: {kind:'afeitar'},
+    desc: 'ATAQUE LEGENDARIO (1 vez). Se arranca el traje y se afeita el bigote: el plató se vuelve azul gaviota, recupera la mitad de la vida y pasa a la forma Playa (+50% Ataque y Velocidad, −30% Defensa). Este ataque se convierte en «500 abdominales».',
+    quip: '¡Va a hacer algo que nadie esperaba!'
+  },
+
+  catalan: {
+    name: 'Catalán en la intimidad',
+    type: 'mit',
+    cat: 'S',
+    power: 75,
+    acc: 100,
+    pp: 10,
+    pacto: 3,
+    desc: 'Pacta con el rival y se pone su chaqueta: además del daño, copia los tipos del rival durante 3 turnos.',
+    quip: '«Hablo catalán en la intimidad.»'
   },
 
   adm: {
@@ -760,43 +761,6 @@ const MOVES = {
     quip: '¡Quinientos al día, y sin camiseta!'
   },
 
-  // Ataques del Amigo Americano (Modo Rancho de Azores). No los elige nadie: salen solos.
-  amigolazo: {
-    name: 'Lazo',
-    type: 'epi',
-    cat: 'P',
-    power: 45,
-    acc: null,
-    pp: 1,
-    lazo: 1,
-    desc: 'Amigo Americano: echa el lazo al rival, que pierde su próximo turno.',
-    quip: '¡Yiiihaaa!'
-  },
-
-  amigobbq: {
-    name: 'Barbacoa',
-    type: 'cas',
-    cat: 'S',
-    power: 70,
-    acc: null,
-    pp: 1,
-    sec: {status:'brn',chance:.4},
-    desc: 'Amigo Americano: barbacoa tejana. 40% de quemar.',
-    quip: 'Costillas, humo y mucha salsa.'
-  },
-
-  amigosancion: {
-    name: 'Sanción comercial',
-    type: 'res',
-    cat: 'S',
-    power: 60,
-    acc: null,
-    pp: 1,
-    foeDrop: {atk:-1,spa:-1},
-    desc: 'Amigo Americano: aranceles al rival. Le baja el Ataque y el Ataque Esp.',
-    quip: 'Aranceles del 200%. Por amistad.'
-  },
-
   pataleta: {
     name: 'Pataleta',
     type: null,
@@ -811,4 +775,4 @@ const MOVES = {
   }
 };
 
-const NOCOPY=new Set(['m360','pataleta','rescate','pana','cambio','rancho','amigolazo','amigobbq','amigosancion']);
+const NOCOPY=new Set(['m360','pataleta','rescate','pana','cambio','afeitar']);

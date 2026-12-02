@@ -10,7 +10,7 @@ function renderGrid(){
     if(isLocked(p))return `<div class="card locked" role="button" tabindex="0" data-id="${p.id}">
       <div class="hd">${avs(p)}<div class="nm">???</div></div>
       <div><span class="lgtag">⭐ LEGENDARIO</span></div>
-      <div class="meta">Gana un combate para desbloquearlo.</div></div>`;
+      <div class="meta">${LEGENDS.find(L=>L.id===p.id).pista}</div></div>`;
     const i=picked.indexOf(p.id);const tot=p.base.reduce((a,b)=>a+b,0);
     return `<div class="card${i>=0?' sel':''}${p.legend?' legend':''}" role="button" tabindex="0" aria-pressed="${i>=0}" data-id="${p.id}">
       ${i>=0?`<span class="num">${i+1}</span>`:''}
@@ -25,7 +25,7 @@ function renderGrid(){
 }
 function togglePick(id){
   const p=POLBY[id];
-  if(isLocked(p)){SND.sfx('lock');openSheet(`<h2>🔒 Personaje legendario</h2><p style="line-height:1.5;margin:10px 0 0">Hay un expresidente esperando su momento. <b>Gana un combate</b> para desbloquearlo… y prepárate para algo muy distinto.</p>`);return;}
+  if(isLocked(p)){SND.sfx('lock');openSheet(`<h2>🔒 Personaje legendario</h2><p style="line-height:1.5;margin:10px 0 0">${LEGENDS.find(L=>L.id===id).hoja}</p>`);return;}
   if(p.legend&&!picked.includes(id)){const other=picked.find(x=>POLBY[x].legend);if(other)picked.splice(picked.indexOf(other),1);}
   const i=picked.indexOf(id);
   if(i>=0)picked.splice(i,1);else if(picked.length<3){picked.push(id);SND.cry(id);}else{picked.shift();picked.push(id);SND.cry(id);}
@@ -34,7 +34,8 @@ function togglePick(id){
 function renderTitle(){
   const one=POL.map(p=>`<div class="pc${isLocked(p)?' lock':p.legend?' leg':''}"><img src="${IMG(p.id)}" alt=""></div>`).join('');
   $('#parade').innerHTML=one+one;
-  $('#ttNew').innerHTML=UNL.felipe?'⭐ Tienes desbloqueado a <b>Felipe GALzález</b>, legendario. Llévalo al debate.':'🆕 Hay un político <b>LEGENDARIO</b> escondido. Gana un combate para desbloquearlo.';
+  const sig=LEGENDS.find(L=>!UNL[L.id]),ult=[...LEGENDS].reverse().find(L=>UNL[L.id]);
+  $('#ttNew').innerHTML=sig?(ult?`⭐ Ya tienes a <b>${esc(POLBY[ult.id].name)}</b>. 🆕 Queda otro <b>LEGENDARIO</b>: ${sig.pista.charAt(0).toLowerCase()+sig.pista.slice(1)}`:'🆕 Hay un político <b>LEGENDARIO</b> escondido. Gana un combate para desbloquearlo.'):'⭐ Tienes desbloqueados a todos los <b>LEGENDARIOS</b>. Llévalos al debate.';
 }
 function openSheet(html){alCerrarHoja=null;$('#pane').innerHTML=`<button class="x" type="button" id="sheetX">Cerrar</button>`+html;$('#sheet').classList.add('on');$('#sheetX').onclick=closeSheet;$('#sheetX').focus();}
 let alCerrarHoja=null; // qué hacer cuando se cierra la hoja (lo usa el modo online)
@@ -44,6 +45,11 @@ function moveMeta(m,pp){
   const pw=m.eruption?'≤'+m.power:m.multi?`${m.power} ×${m.multi===2?'3-6':'2-5'}`:m.power;
   return `${m.cat==='P'?'Físico':'Especial'} · Potencia ${pw}${m.acc?' · Precisión '+m.acc:''} · PP ${pp}${m.prio?' · Prioridad +'+m.prio:''}`;
 }
+// Segunda forma de los legendarios (para la ficha)
+const FORMA2={
+  felipe:{img:'felipe82',alt:'Forma del 82',nota:'Con «Chaqueta de pana» se transforma en el Felipe del 82.',titulo:'Argumentos de la forma del 82',moves:F82},
+  azores:{img:'azores-playa',alt:'Forma Playa',nota:'Con «Afeitar el bigote» pasa a la forma Playa.',titulo:'Argumento de la forma Playa',moves:Object.values(PLAYA)}
+};
 function openFicha(p,mon){
   const tot=p.base.reduce((a,b)=>a+b,0);
   const labels=['PS','Ataque','Defensa','Ataque Esp.','Defensa Esp.','Velocidad'];
@@ -52,11 +58,12 @@ function openFicha(p,mon){
     return `<div class="mvi" style="--tc:${TYPES[m.type].c}"><div class="a"><span>${esc(m.name)}</span><span>${TYPES[m.type].e} ${TYPES[m.type].n}</span></div>
     <div class="b">${moveMeta(m,pp)}</div>
     <div class="c">${esc(m.desc)} <i>${esc(m.quip)}</i></div></div>`;}).join('');
-  const az=p.id==='azores',dos=p.legend||az;
-  openSheet(`<div class="big" style="${dos?'display:flex;gap:8px;width:auto':''}"><img src="${IMG(p.id)}" alt="" style="${dos?'width:120px':''}">${p.legend?`<img src="${IMG('felipe82')}" alt="Forma del 82" style="width:120px">`:az?`<img src="${IMG('azores-playa')}" alt="Forma Playa" style="width:120px">`:''}</div><h2>${p.legend?'⭐ ':''}${esc(p.name)}</h2>${p.legend?'<p style="margin:4px 0 0;font-size:13px;color:#6c6577">Legendario. Solo puedes llevar uno por equipo. Con «Chaqueta de pana» se transforma en el Felipe del 82.</p>':''}<div class="chips" style="margin-top:8px">${p.types.map(chipHTML).join('')}</div>
+  const F2=FORMA2[p.id],dos=!!F2;
+  const lista=ids=>ids.map(id=>{const m=MOVES[id];return `<div class="mvi" style="--tc:${TYPES[m.type].c}"><div class="a"><span>${esc(m.name)}</span><span>${TYPES[m.type].e} ${TYPES[m.type].n}</span></div><div class="b">${moveMeta(m,m.pp)}</div><div class="c">${esc(m.desc)} <i>${esc(m.quip)}</i></div></div>`;}).join('');
+  openSheet(`<div class="big" style="${dos?'display:flex;gap:8px;width:auto':''}"><img src="${IMG(p.id)}" alt="" style="${dos?'width:120px':''}">${dos?`<img src="${IMG(F2.img)}" alt="${esc(F2.alt)}" style="width:120px">`:''}</div><h2>${p.legend?'⭐ ':''}${esc(p.name)}</h2>${p.legend?`<p style="margin:4px 0 0;font-size:13px;color:#6c6577">Legendario. Solo puedes llevar uno por equipo. ${F2.nota}</p>`:''}<div class="chips" style="margin-top:8px">${p.types.map(chipHTML).join('')}</div>
     <h4>Habilidad</h4><div><b>${ABIL[p.ability].n}.</b> ${ABIL[p.ability].d}</div>
     <h4>Estadísticas base · total ${tot}</h4><div class="stats">${stats}</div>
-    <h4>Argumentos</h4><div class="mvl">${mv}</div>${az?`<h4>Argumento de la forma Playa</h4><div class="mvl">${Object.values(PLAYA).map(id=>{const m=MOVES[id];return `<div class="mvi" style="--tc:${TYPES[m.type].c}"><div class="a"><span>${esc(m.name)}</span><span>${TYPES[m.type].e} ${TYPES[m.type].n}</span></div><div class="b">${moveMeta(m,m.pp)}</div><div class="c">${esc(m.desc)} <i>${esc(m.quip)}</i></div></div>`;}).join('')}</div>`:''}${p.legend?`<h4>Argumentos de la forma del 82</h4><div class="mvl">${F82.map(id=>{const m=MOVES[id];return `<div class="mvi" style="--tc:${TYPES[m.type].c}"><div class="a"><span>${esc(m.name)}</span><span>${TYPES[m.type].e} ${TYPES[m.type].n}</span></div><div class="b">${moveMeta(m,m.pp)}</div><div class="c">${esc(m.desc)} <i>${esc(m.quip)}</i></div></div>`;}).join('')}</div>`:''}`);
+    <h4>Argumentos</h4><div class="mvl">${mv}</div>${dos?`<h4>${F2.titulo}</h4><div class="mvl">${lista(F2.moves)}</div>`:''}`);
 }
 function openTypeChart(){
   const rows=Object.keys(TYPES).map(a=>{
@@ -109,19 +116,21 @@ function finish(won){
     :`<h2>DERROTA</h2><p>Te has quedado sin argumentos. Toca dimitir… o escribir un manual de resistencia.</p>`)+paper;
   $('#endBox').innerHTML+=`<button class="btn ghost" type="button" id="eCopy">📋 Copiar titular</button><button class="btn" type="button" id="eAgain">Revancha</button><button class="btn ghost" type="button" id="eNew">Cambiar de equipo</button>`;
   SND.jingle(won);
-  if(won&&!UNL.felipe){UNL.felipe=true;try{localStorage.setItem(KEY('legend-felipe'),'1');}catch(_){}setTimeout(showUnlock,1200);}
+  const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq));
+  if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}setTimeout(()=>showUnlock(nuevo.id),1200);}
   else setTimeout(()=>$('#end').classList.add('on'),900*SPEED);
   $('#eCopy').onclick=async()=>{const txt=`${h}. ${sub} #Polimón`;try{await navigator.clipboard.writeText(txt);$('#eCopy').textContent='✔ Copiado';}catch(_){const r=document.createRange();r.selectNodeContents($('#hl'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#eCopy').textContent='Selecciónalo y cópialo';}};
   $('#eAgain').onclick=()=>startBattle(lastTeam);
   if(ONLINE)finOnline(won);
   $('#eNew').onclick=()=>{$('#end').classList.remove('on');show('select');SND.music('title');};
 }
-function showUnlock(){
-  evento('felipe-desbloqueado');
+function showUnlock(id){
+  const L=LEGENDS.find(x=>x.id===id),p=POLBY[id];
+  evento(id+'-desbloqueado');
   const u=$('#unlock');
-  $('#ulBox').innerHTML=`<div class="ttl">¡NUEVO PERSONAJE DESBLOQUEADO!</div><div class="pic" id="ulPic"><img src="${IMG('felipe')}" alt="Felipe GALzález"></div><div class="nm">Felipe GALzález</div><span class="lgtag">⭐ LEGENDARIO</span><p>Jarrón chino, OTAN, Isidoro… y una chaqueta de pana que lo cambia todo.</p><button class="btn" type="button" id="ulPlay">⭐ Jugar con él</button><button class="btn ghost" type="button" id="ulSkip">Ver el resultado</button>`;
+  $('#ulBox').innerHTML=`<div class="ttl">¡NUEVO PERSONAJE DESBLOQUEADO!</div><div class="pic" id="ulPic"><img src="${IMG(id)}" alt="${esc(p.name)}"></div><div class="nm">${esc(p.name)}</div><span class="lgtag">⭐ LEGENDARIO</span><p>${L.nuevo}</p><button class="btn" type="button" id="ulPlay">⭐ Jugar con él</button><button class="btn ghost" type="button" id="ulSkip">Ver el resultado</button>`;
   u.classList.add('on');SND.sfx('legend');
-  setTimeout(()=>{$('#ulPic').classList.add('rev');SND.sfx('fanfare');SND.cry('felipe');},900);
-  $('#ulPlay').onclick=()=>{u.classList.remove('on');$('#end').classList.remove('on');picked=['felipe'];show('select');renderGrid();SND.music('title');};
+  setTimeout(()=>{$('#ulPic').classList.add('rev');SND.sfx('fanfare');SND.cry(id);},900);
+  $('#ulPlay').onclick=()=>{u.classList.remove('on');$('#end').classList.remove('on');picked=[id];show('select');renderGrid();SND.music('title');};
   $('#ulSkip').onclick=()=>{u.classList.remove('on');$('#end').classList.add('on');};
 }

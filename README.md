@@ -33,8 +33,8 @@ js/
   motor/
     combate.js          daño, turnos, estados, cambios, KO
     especiales.js       borrachera de Isabel, Resistencia de Sanxe, Chaqueta de pana, Culpar a los menas,
-                        y todo lo de José María Azores (Modo Rancho, Váyase, armas de destrucción masiva
-                        y la resurrección «Abdominales de acero» con el plató del PP)
+                        y lo de José María Azores (Pies sobre la mesa, Afeitar el bigote con el plató
+                        del PP, Catalán en la intimidad, Váyase y armas de destrucción masiva)
     ia.js               cómo juega la máquina (rival fácil y rival listo)
   presentacion/
     sonido.js           música y efectos (sintetizados, sin ficheros de audio)
@@ -108,7 +108,7 @@ El juego puede contar visitas y partidas de forma anónima con [GoatCounter](htt
 
 - `evento/partida-empezada`, `evento/victoria`, `evento/derrota`
 - `evento/personaje/<id>` por cada personaje elegido
-- `evento/felipe-desbloqueado`
+- `evento/felipe-desbloqueado`, `evento/azores-desbloqueado`
 
 ## Pendiente para Android
 

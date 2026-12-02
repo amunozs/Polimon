@@ -4,9 +4,8 @@
    ===================================================================== */
 
 function updateMusic(){if(!B||B.over)return;const m=active(ME),act=[0,1].map(s=>active(s)).filter(x=>x&&x.hp>0);
-  if(m.p.legend&&m.hp>0)SND.music(m.pana?'legend82':'legend');
+  if(m.p.legend&&m.hp>0)SND.music(m.pana?'legend82':m.playa?'gaviota':'legend');
   else if(act.some(x=>x.playa))SND.music('gaviota');
-  else if(act.some(x=>x.vol.rancho>0))SND.music('rancho');
   else SND.music('battle');}
 const SND=(()=>{
   let ctx=null,master,mus,fx,nbuf=null,on=true,song=null,timer=null,step=0,nextT=0;
@@ -111,10 +110,6 @@ const SND=(()=>{
     start:()=>{['C5','E5','G5','C6'].forEach(n=>tone({f:NOTE(n),d:.6,type:'square',v:.22}));tone({f:NOTE('C3'),d:.6,type:'triangle',v:.5});},
     tvon:()=>{noise({d:.06,v:.8,f:2000});tone({f:15000,d:.5,type:'sine',v:.05});},
     // José María Azores
-    banjo:()=>{['G4','B4','D5','G5','D5','B4','G4','D5'].forEach((n,i)=>{tone({f:NOTE(n),d:.12,type:'square',v:.18,t:i*.09});tone({f:NOTE(n)*2,d:.05,type:'triangle',v:.12,t:i*.09});});tone({f:NOTE('G5'),f2:NOTE('B5'),d:.35,type:'square',v:.16,t:.75});},
-    yeehaw:()=>{tone({f:500,f2:1400,d:.35,type:'sine',v:.35});tone({f:1400,f2:600,d:.45,type:'sine',v:.35,t:.36});},
-    lasso:()=>{for(let i=0;i<4;i++)noise({d:.16,v:.4,f:600,f2:2200,q:2,t:i*.17});},
-    sizzle:()=>{noise({d:1,v:.35,f:6000,type:'highpass',att:.05});noise({d:.6,v:.3,f:900,f2:2500,q:.7,t:.1});},
     rip:()=>{for(let i=0;i<7;i++)noise({d:.06,v:.8,f:2500+Math.random()*2000,q:1,t:i*.035});noise({d:.25,v:.5,f:1200,f2:300,t:.25});},
     gull:()=>{tone({f:1500,f2:1100,d:.18,type:'sawtooth',v:.12,vib:18,vibD:.05});tone({f:1450,f2:1000,d:.22,type:'sawtooth',v:.12,vib:18,vibD:.05,t:.24});},
     thunder:()=>{noise({d:1.6,v:1,f:900,f2:60,type:'lowpass',att:.01});noise({d:.25,v:.8,f:4000,q:.5});tone({f:55,f2:30,d:1.2,type:'sine',v:.8});},
@@ -144,16 +139,13 @@ const SND=(()=>{
     calderon:'chant',parlem:'chime',flotilla:'horn',desahucios:'megaphone',caganer:'prrt',maletero:'door',chalet:'build',purga:'gong',comunismo:'fire',verbena:'fireworks',
     obras:'drill',cambio:'whoosh',otan:'door',isidoro:'whoosh',rosa:'thud',giratoria:'door',ave:'jet',votos:'printer',hijo:'chant',plasma:'static',vecino:'zap',derogar:'zap',nisino:'zap',chiringuitos:'lock',captura:'camera',tuit3am:'tweet',escucha:'chime',sonrisa:'heal',
     asaltar:'whoosh',casta:'whoosh',jornada:'fanfare',lucha:'thud',alquiler:'lock',bocata:'pop',mitinmadrid:'fire',caballo:'thud',pataleta:'thud',
-    trabajando:'yeehaw',vayase:'slap',abdominales:'thud',adm:'pow',amigolazo:'lasso',amigobbq:'sizzle',amigosancion:'lock'};
+    vayase:'slap',abdominales:'thud',adm:'pow',catalan:'chime'};
   // Música: corcheas; melodía y bajo originales
   const SONGS={
     battle:{s:.15,mel:'A4 . C5 E5 D5 . C5 B4 A4 . E4 . A4 B4 C5 . D5 . F5 . E5 D5 C5 . B4 . G4 . B4 C5 D5 . E5 . D5 C5 B4 . A4 B4 C5 . B4 A4 G#4 . E4 . A4 C5 E5 A5 G#5 . E5 . A5 . . . E5 . D5 .',
       bass:'A2 A2 D3 G2 C3 E2 A2 E2',lead:'square',bas:'triangle'},
     legend:{s:.14,mel:'D5 . . A4 D5 . E5 F#5 G5 . F#5 . E5 . D5 . B4 . . G4 B4 . C#5 D5 E5 . D5 . C#5 . A4 . D5 . . A4 D5 . E5 F#5 A5 . G5 . F#5 . E5 . F#5 . E5 . D5 . C#5 . D5 . . . A4 . . .',bass:'D3 G2 G2 A2 D3 B2 A2 D3',lead:'square',bas:'triangle'},
     legend82:{s:.115,mel:'D5 . . A4 D5 . E5 F#5 G5 . F#5 . E5 . D5 . B4 . . G4 B4 . C#5 D5 E5 . D5 . C#5 . A4 . D5 . . A4 D5 . E5 F#5 A5 . G5 . F#5 . E5 . F#5 . E5 . D5 . C#5 . D5 . . . A5 . . .',bass:'D3 G2 G2 A2 D3 B2 A2 D3',lead:'sawtooth',bas:'square'},
-    // Country de rancho (Modo Rancho de Azores)
-    rancho:{s:.12,mel:'G4 B4 D5 B4 G4 B4 D5 G5 E5 D5 B4 D5 G4 . . . C5 E5 G5 E5 C5 E5 G5 C6 A5 G5 E5 G5 C5 . . . D5 F#5 A5 F#5 D5 F#5 A5 D6 C6 A5 F#5 A5 G5 . B4 . G4 B4 D5 B4 G4 B4 D5 G5 E5 D5 B4 A4 G4 . . .',
-      bass:'G2 G2 C3 C3 D3 D3 G2 G2',lead:'square',bas:'triangle'},
     // Épica azul gaviota (forma Playa de Azores). Melodía original.
     gaviota:{s:.12,mel:'D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . G5 . F#5 . E5 . D5 . B4 . D5 . G5 . F#5 E5 D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . B5 . A5 . G5 F#5 E5 . F#5 . . . D5 . . .',
       bass:'D3 A2 G2 A2 D3 B2 G2 A2',lead:'sawtooth',bas:'square'},
