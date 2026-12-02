@@ -126,3 +126,7 @@ body.retado #btnReto{display:none}
 .olok .btn.big{width:100%;font-size:20px;padding:14px}
 .olok .btn.ghost{width:100%}
 @keyframes olpop{from{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.2) rotate(6deg);opacity:1}to{transform:none}}
+.ttreto{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:1px;color:var(--ink);background:#f3c34d;border:3px solid #fff;border-radius:12px;padding:10px 22px;margin-top:-6px;box-shadow:0 4px 0 #9a7417,0 0 0 3px #f3c34d;cursor:pointer}
+.ttreto:active{transform:translateY(3px);box-shadow:0 1px 0 #9a7417,0 0 0 3px #f3c34d}
+body.retado .ttreto{display:none}
+.sheet .btn.ghost{color:var(--ink);border-color:#1c1a2440}

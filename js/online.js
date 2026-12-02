@@ -362,6 +362,7 @@ async function aceptarReto(){
 /* ---------- Arranque ---------- */
 const irAlDebate=$('#btnGo').onclick;
 $('#btnReto').onclick=()=>{SND.init();crearReto();};
+$('#btnRetoTitle').onclick=()=>{SND.init();SND.sfx('start');crearReto();};
 if(RETO){
   show('title');pantallaReto();
   evento('online/enlace-abierto');
