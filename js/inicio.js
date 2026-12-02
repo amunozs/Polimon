@@ -39,5 +39,16 @@ renderGrid();renderTitle();syncSoundBtns();
 // Distintivo de preproducción
 if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE';document.body.appendChild(b);}
 
+// Solo en preproducción: botón para desbloquear (o volver a bloquear) a los legendarios y probarlos sin tener que ganar
+if(ENTORNO==='pre'){
+  const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnLegPre';
+  const pinta=()=>{b.textContent=LEGENDS.some(L=>!UNL[L.id])?'🔓 Desbloquear legendarios (PRE)':'🔒 Volver a bloquearlos (PRE)';};
+  b.onclick=()=>{const abrir=LEGENDS.some(L=>!UNL[L.id]);
+    for(const L of LEGENDS){UNL[L.id]=abrir;try{if(abrir)localStorage.setItem(KEY('legend-'+L.id),'1');else localStorage.removeItem(KEY('legend-'+L.id));}catch(_){}}
+    if(!abrir)picked=picked.filter(id=>!POLBY[id].legend);
+    SND.sfx(abrir?'fanfare':'lock');pinta();renderGrid();renderTitle();};
+  pinta();$('.sel-tools').appendChild(b);
+}
+
 // Estadísticas anónimas (solo en producción, ver config.js)
 if(ANALITICA_ON){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.analitica.codigo}.goatcounter.com/count`;document.head.appendChild(g);}
