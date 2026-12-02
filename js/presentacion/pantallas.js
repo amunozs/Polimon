@@ -67,42 +67,42 @@ function openFicha(p,mon){
     <h4>Argumentos</h4><div class="mvl">${mv}</div>${dos?`<h4>${F2.titulo}</h4><div class="mvl">${lista(F2.moves)}</div>`:''}`);
 }
 function openTypeChart(){
-  // Rueda de tipos: los tres del triángulo en un círculo, cada arco va del que gana al que pierde (×2),
-  // y Resistencia en el centro, fuera del ciclo.
-  const C=160,R=104,NR=33,rad=a=>a*Math.PI/180,pos=a=>[C+R*Math.cos(rad(a)),C+R*Math.sin(rad(a))];
-  const N=[['epi',-90],['asa',30],['cas',150]];
-  const gap=deg=>deg*180/Math.PI;
-  const g0=gap((NR+9)/R),g1=gap((NR+16)/R); // hueco al salir y al llegar (deja sitio a la punta)
-  const arco=(k,a,b)=>{const c=TYPES[k].c,[x1,y1]=pos(a+g0),[x2,y2]=pos(b-g1),m=(a+b)/2,[mx,my]=pos(m);
-    return `<path class="tw-arc" d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" marker-end="url(#tw-${k})"/>
-      <g class="tw-pill"><rect x="${mx-19}" y="${my-12}" width="38" height="24" rx="12" fill="#fffaf0" stroke="${c}" stroke-width="2.5"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#2a2233">×2</text></g>`;};
-  const nodo=(k,a,arriba)=>{const[x,y]=pos(a),t=TYPES[k],ly=arriba?y-NR-14:y+NR+22;
-    return `<g class="tw-node"><circle cx="${x}" cy="${y+3}" r="${NR}" fill="#0002"/><circle cx="${x}" cy="${y}" r="${NR}" fill="${t.c}" stroke="#fffaf0" stroke-width="4"/><circle cx="${x}" cy="${y}" r="${NR+2}" fill="none" stroke="#2a2233" stroke-width="2"/>
-      <text x="${x}" y="${y+10}" text-anchor="middle" font-size="28">${t.e}</text>
-      <text x="${x}" y="${ly}" text-anchor="middle" font-size="15" font-weight="800" fill="#2a2233">${t.n}</text></g>`;};
-  const r=TYPES.res;
-  // Resistencia en el centro, un poco más abajo para que su etiqueta quepa entre Épico y el anillo sin tapar nada
-  const cy=C+12;
-  const centro=`<g class="tw-node"><circle cx="${C}" cy="${cy}" r="34" fill="none" stroke="#a7b1c4" stroke-width="2" stroke-dasharray="4 5"/>
-      <circle cx="${C}" cy="${cy+3}" r="24" fill="#0002"/><circle cx="${C}" cy="${cy}" r="24" fill="${r.c}" stroke="#fffaf0" stroke-width="4"/><circle cx="${C}" cy="${cy}" r="26" fill="none" stroke="#2a2233" stroke-width="2"/>
-      <text x="${C}" y="${cy+7}" text-anchor="middle" font-size="19">${r.e}</text>
-      <text x="${C}" y="${cy+50}" text-anchor="middle" font-size="13" font-weight="800" fill="#2a2233">Resistencia</text>
-      <text x="${C}" y="${cy+64}" text-anchor="middle" font-size="11" fill="#6c6577">ni gana ni pierde</text></g>
-    <g class="tw-pill"><rect x="${C-58}" y="${C-58}" width="116" height="26" rx="13" fill="#fffaf0" stroke="${r.c}" stroke-width="2.5"/><text x="${C}" y="${C-40.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2233">🛡️ recibe ×0,8</text></g>`;
-  const marcas=N.map(([k])=>`<marker id="tw-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="${TYPES[k].c}" stroke="${TYPES[k].c}" stroke-width="1.5" stroke-linejoin="round"/></marker>`).join('');
-  const svg=`<svg class="tw" viewBox="0 0 320 330" style="width:100%;max-width:330px;display:block;margin:4px auto 0;overflow:visible"><defs>${marcas}</defs>
-    <style>.tw-arc{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:twDraw .7s ease-out forwards}.tw-arc:nth-of-type(2){animation-delay:.15s}.tw-arc:nth-of-type(3){animation-delay:.3s}
-      .tw-pill,.tw-node{animation:twPop .45s cubic-bezier(.3,1.6,.5,1) both}.tw-pill{animation-delay:.6s}
-      @keyframes twDraw{to{stroke-dashoffset:0}}@keyframes twPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-      .tw-pill,.tw-node{transform-box:fill-box;transform-origin:center}</style>
-    <g transform="translate(0,20)">${arco('epi',-90,30)}${arco('asa',30,150)}${arco('cas',150,270)}${nodo('epi',-90,true)}${nodo('asa',30)}${nodo('cas',150)}${centro}</g></svg>`;
+  // Dibujo de los tipos. Los tres del ciclo van en una rueda: cada arco de color sale del que gana
+  // y llega al que pierde (×2). Resistencia va en el centro, del mismo tamaño que los demás:
+  // las flechas grises que le llegan desde los otros tres indican que todo le hace ×0,8.
+  const W=340,C=[170,168],R=118,NR=30,rad=a=>a*Math.PI/180,pos=(a,r=R)=>[C[0]+r*Math.cos(rad(a)),C[1]+r*Math.sin(rad(a))];
+  const N={epi:-90,asa:30,cas:150},INK='#2a2233',PAPEL='#fffaf0',GRIS='#8f98ad';
+  const deg=px=>px/R*180/Math.PI,f=n=>n.toFixed(1);
+  const pastilla=(x,y,txt,borde,w=40)=>`<g class="tw-pop"><rect x="${f(x-w/2)}" y="${f(y-13)}" width="${w}" height="26" rx="13" fill="${PAPEL}" stroke="${borde}" stroke-width="2.5"/><text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-size="14" font-weight="800" fill="${INK}">${txt}</text></g>`;
+  const arco=(k,a,b)=>{const c=TYPES[k].c,[x1,y1]=pos(a+deg(NR+10)),[x2,y2]=pos(b-deg(NR+17)),[mx,my]=pos((a+b)/2);
+    return `<path class="tw-arc" d="M${f(x1)} ${f(y1)} A${R} ${R} 0 0 1 ${f(x2)} ${f(y2)}" stroke="${c}" marker-end="url(#tw-${k})"/>${pastilla(mx,my,'×2',c)}`;};
+  const flecha=k=>{const a=N[k],[ox,oy]=pos(a),dx=C[0]-ox,dy=C[1]-oy,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    const x1=ox+ux*(NR+8),y1=oy+uy*(NR+8),x2=C[0]-ux*(NR+13),y2=C[1]-uy*(NR+13);
+    return `<line class="tw-in" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${GRIS}" marker-end="url(#tw-gris)"/>`;};
+  const ficha=(k,x,y,lab)=>{const t=TYPES[k],ly=lab==='arriba'?y-NR-12:y+NR+21;
+    return `<g class="tw-pop"><circle cx="${f(x)}" cy="${f(y+3)}" r="${NR+2}" fill="#00000022"/><circle cx="${f(x)}" cy="${f(y)}" r="${NR}" fill="${t.c}" stroke="${PAPEL}" stroke-width="4"/><circle cx="${f(x)}" cy="${f(y)}" r="${NR+2}" fill="none" stroke="${INK}" stroke-width="2"/>
+      <text x="${f(x)}" y="${f(y+9)}" text-anchor="middle" font-size="26">${t.e}</text>
+      <text x="${f(x)}" y="${f(ly)}" text-anchor="middle" font-size="15" font-weight="800" fill="${INK}">${t.n}</text></g>`;};
+  const punta=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9z" fill="${c}" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/></marker>`;
+  const svg=`<svg class="tw" viewBox="0 0 ${W} 310" style="width:100%;max-width:340px;display:block;margin:22px auto 0;overflow:visible">
+    <defs>${Object.keys(N).map(k=>punta('tw-'+k,TYPES[k].c)).join('')}${punta('tw-gris',GRIS)}</defs>
+    <style>.tw-arc{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:twDraw .7s ease-out forwards}
+      .tw-in{stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7;opacity:0;animation:twFade .5s .55s forwards}
+      .tw-pop{transform-box:fill-box;transform-origin:center;animation:twPop .45s cubic-bezier(.3,1.6,.5,1) both}
+      @keyframes twDraw{to{stroke-dashoffset:0}}@keyframes twFade{to{opacity:1}}@keyframes twPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}</style>
+    ${arco('epi',N.epi,N.asa)}${arco('asa',N.asa,N.cas)}${arco('cas',N.cas,N.epi+360)}
+    ${['epi','asa','cas'].map(flecha).join('')}
+    ${ficha('epi',...pos(N.epi),'arriba')}${ficha('asa',...pos(N.asa))}${ficha('cas',...pos(N.cas))}${ficha('res',C[0],C[1])}${pastilla(C[0],C[1]+NR+44,'×0,8 de todos',GRIS,112)}
+  </svg>`;
+  const leyenda=`<div class="tw-ley"><div><svg viewBox="0 0 44 14" width="44" height="14"><line x1="3" y1="7" x2="33" y2="7" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M32 2L41 7L32 12z" fill="${INK}"/></svg><span><b>×2</b> le gana al que apunta. Al revés, <b>×½</b>.</span></div>
+    <div><svg viewBox="0 0 44 14" width="44" height="14"><line x1="3" y1="7" x2="33" y2="7" stroke="${GRIS}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/><path d="M32 2L41 7L32 12z" fill="${GRIS}"/></svg><span>A <b>Resistencia</b> todo le hace <b>×0,8</b>. Ella pega normal a todos.</span></div></div>`;
   const por=[
     ['epi','asa','mientras la asamblea vota si hay que votar, el de la épica ya ha cargado a caballo.'],
     ['asa','cas','la asociación de vecinos le para las obras y le cierra la terraza.'],
     ['cas','epi','con una caña y unas bravas, la épica se desinfla.']];
   const filas=por.map(([a,b,t])=>`<div class="r" style="--tc:${TYPES[a].c}"><b>${TYPES[a].e} ${TYPES[a].n} gana a ${TYPES[b].e} ${TYPES[b].n}</b>${t}</div>`).join('')
     +`<div class="r" style="--tc:${TYPES.res.c}"><b>${TYPES.res.e} Resistencia</b>No gana ni pierde contra nadie, pero aguanta un poco más los golpes (le hacen ×0,8).</div>`;
-  openSheet(`<h2>Tabla de tipos</h2><p style="font-size:13px;color:#6c6577;margin:6px 0 10px">Cada flecha apunta al tipo al que gana: le hace el doble (×2). Al revés, la mitad (×½). Si el atacante es del mismo tipo que su argumento, +50%.</p>${svg}<div class="tch" style="margin-top:8px">${filas}</div><p style="font-size:13px;color:#6c6577;margin:10px 0 0">Con lluvia, lo Resistencia no falla y pega ×1,3, y lo Épico ×0,5. Con terrazas, lo Castizo pega ×1,3 y lo Asamblea ×0,5.</p>`);
+  openSheet(`<h2>Tabla de tipos</h2>${svg}${leyenda}<div class="tch" style="margin-top:10px">${filas}</div><p style="font-size:13px;color:#6c6577;margin:10px 0 0">Si el atacante es del mismo tipo que su argumento, +50%. Con lluvia, lo Resistencia no falla y pega ×1,3, y lo Épico ×0,5. Con terrazas, lo Castizo pega ×1,3 y lo Asamblea ×0,5.</p>`);
 }
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));if(id==='title')renderTitle();}
