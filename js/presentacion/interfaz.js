@@ -86,7 +86,7 @@ function renderField(){
     {const dc=$('#deco'+s);if(dc.dataset.h!==h){dc.innerHTML=h;dc.dataset.h=h;}}
     const el=$('#sp'+s);
     el.classList.toggle('subbed',m.vol.sub>0&&m.hp>0);
-    {const ch=el.querySelector('.chalet');if(ch){const q=m.vol.subN==='bolso'?'👜':'🏡';if(ch.textContent!==q)ch.textContent=q;}}
+    {const ch=el.querySelector('.chalet');if(ch){const q=m.vol.subN==='bolso'?'bolso':'chalet';if(ch.dataset.q!==q){ch.dataset.q=q;ch.innerHTML=q==='bolso'?'👜':'<img class="chimg" src="img/obj/chalet.webp" alt="Chalet">';}}}
     el.classList.toggle('vased',m.vol.vase>0&&m.hp>0);el.classList.toggle('clan',m.vol.isidoro>0&&m.hp>0);el.classList.toggle('legend',!!m.p.legend&&m.hp>0);el.classList.toggle('f82',!!m.pana);el.classList.toggle('playa',!!m.playa&&m.hp>0);
     if(isAway(m)&&!el.classList.contains('gone')&&!B.animating)el.classList.add('gone');
     if(!isAway(m))el.classList.remove('gone');
@@ -103,7 +103,7 @@ function orientar(){
   abajo.querySelector('.sprite').id='sp'+ME;abajo.querySelector('.deco').id='deco'+ME;abajo.querySelector('.plate').id='plate'+ME;
   arriba.querySelector('.sprite').id='sp'+(1-ME);arriba.querySelector('.deco').id='deco'+(1-ME);arriba.querySelector('.plate').id='plate'+(1-ME);
 }
-function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet">🏡</span><span class="vase">🏺</span><span class="shades">🕶️</span><span class="marca"></span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';pintaMarca(s);}
+function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet" data-q="chalet"><img class="chimg" src="img/obj/chalet.webp" alt="Chalet"></span><span class="vase">🏺</span><span class="shades">🕶️</span><span class="marca"></span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';pintaMarca(s);}
 function flash(s){const el=$('#sp'+s);el.classList.remove('hit','in');void el.offsetWidth;el.classList.add('hit');}
 function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82','playa','estrellado');el.classList.add('out');}
 

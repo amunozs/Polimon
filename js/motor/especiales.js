@@ -493,10 +493,10 @@ async function fxAfeitar(c,m){
   const otraPlaya=()=>{if(fp>=0)fotos[fp].classList.remove('on');fp=(fp+1)%fotos.length;fotos[fp].classList.add('on');SND.sfx('camera');};
   pl.animate([{opacity:0},{opacity:1}],{duration:400*FXS(),fill:'forwards'});otraPlaya();
   const ad=document.createElement('div');ad.className='abdos';ad.innerHTML='<img src="img/azores-abd1.webp" alt="">';$('#fx').appendChild(ad);
-  const ai=ad.querySelector('img');ai.style.transformOrigin='48% 74%'; // los abdominales
+  const ai=ad.querySelector('img');ai.style.transformOrigin='48% 74%';ai.style.transform='scale(.42)'; // los abdominales (empieza pequeño: se ve la foto de fondo)
   await ad.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.8)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:300*FXS(),fill:'forwards'}).finished.catch(()=>{});
   const ab=mk('<div class="abscnt"><small>ABDOMINALES</small><b>0</b></div>',16);ab.style.opacity='1';ab.style.transform=T(P(W/2,H*.12));ab.style.zIndex='3';
-  const nb=ab.querySelector('b');let z=1;
+  const nb=ab.querySelector('b');let z=.42;
   const cuadro=n=>{ai.src=`img/azores-abd${n}.webp`;};
   const zoom=(zz,ms)=>{ai.animate([{transform:`scale(${z})`},{transform:`scale(${zz})`}],{duration:ms*FXS(),easing:'ease-out',fill:'forwards'});z=zz;};
   const cuenta=n=>{nb.textContent=n;ab.animate([{transform:T(P(W/2,H*.12),1.3)},{transform:T(P(W/2,H*.12),1)}],{duration:150*FXS(),fill:'forwards'});};
@@ -504,14 +504,14 @@ async function fxAfeitar(c,m){
   // con traje: tumbado y arriba, cada vez más rápido
   let rep=0;
   for(const ms of [420,340,280,230,190]){
-    cuadro(2);SND.sfx('beat');shake(ms*.5,3);cuenta(++rep);zoom(z+.06,ms*.8);otraPlaya();await sleep(ms);
+    cuadro(2);SND.sfx('beat');shake(ms*.5,3);cuenta(++rep);zoom(z+.05,ms*.8);otraPlaya();await sleep(ms);
     cuadro(1);await sleep(ms*.75);
   }
   // ¡se le revienta el traje!
-  cuadro(3);SND.sfx('rip');shake(450,10);cuenta(rep=10);zoom(1.35,300);
+  cuadro(3);SND.sfx('rip');shake(450,10);cuenta(rep=10);zoom(.8,300);
   await all(burst(['👔','🧥','💥'],P(W/2,H*.6),{n:10,r:130,size:28,d:900}),word('¡RAAAS!',P(W/2,H*.3),{color:'#ffffff',size:30,d:900}),flashScr('#ffffff',240));
   // sin camiseta: la tableta, y el zoom cada vez más rápido
-  for(const [zz,ms,n] of [[1.6,240,25],[1.9,200,50],[2.4,170,100],[3.1,140,180],[4,115,260],[5.2,95,340],[6.8,80,420],[8.8,70,480],[11,60,500]]){
+  for(const [zz,ms,n] of [[.95,240,25],[1.2,200,50],[1.6,170,100],[2.2,140,180],[3.1,115,260],[4.4,95,340],[6.2,80,420],[8.5,70,480],[11,60,500]]){
     cuadro(4);SND.sfx(n===500?'crit':'beat');cuenta(n);zoom(zz,ms*.9);otraPlaya();
     ai.animate([{translate:'0 0'},{translate:'0 -3%'},{translate:'0 0'}],{duration:ms*FXS()});
     shake(ms*.6,2+zz*.7);await sleep(ms);

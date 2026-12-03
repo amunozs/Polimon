@@ -321,7 +321,7 @@
 .fotoaz img.sin{opacity:0}
 /* Fotos de la playa de fondo mientras el muñeco hace abdominales */
 .playas{position:absolute;inset:0;overflow:hidden;opacity:0;background:#000}
-.playas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;filter:brightness(.55) saturate(1.2);transform:scale(1.08);transition:opacity .12s}
+.playas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;filter:brightness(.72) saturate(1.2);transform:scale(1.08);transition:opacity .12s}
 .playas img.on{opacity:1;animation:playaKB 1.2s ease-out forwards}
 @keyframes playaKB{from{transform:scale(1.18)}to{transform:scale(1.05)}}
 .fxi .chapa{display:inline-block;background:#fff;color:#1c1a24;border:2px solid #1c1a24;border-radius:10px;padding:3px 7px;font:700 12px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:2px 2px 0 #0006}
@@ -428,6 +428,10 @@
 .esc-cara.caida img{filter:grayscale(1) brightness(.7)}
 .esc-cara b{display:block;font-family:var(--display);font-size:20px;color:#fff;text-shadow:2px 2px 0 #7a1240}
 .esc-cara b.nuevo{color:#fff36b}
+.esc-cara b{font-size:13px;line-height:1.15;margin-top:2px}
+.fxi .sumacara{display:flex;flex-direction:column;align-items:center;width:84px}
+.fxi .sumacara img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 0 8px #ff6fae) drop-shadow(0 3px 0 #0008)}
+.fxi .sumacara b{background:#ff3d8b;color:#fff;font:800 10.5px/1.15 system-ui,sans-serif;border-radius:6px;padding:2px 5px;text-align:center;white-space:normal}
 .esc-mas{transform:translate(-50%,-50%);font-family:var(--display);font-size:44px;color:#fff;text-shadow:3px 3px 0 #7a1240}
 .esc-gran{left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--display);font-weight:700;font-size:170px;line-height:1;color:#fff;text-shadow:0 0 30px #ff3d8b,6px 6px 0 #7a1240}
 .esc-sebusca{left:50%;top:48%;width:170px;transform:translate(-50%,-50%);background:#f3e2b5;border:3px solid #5a4520;padding:8px 10px 6px;text-align:center;box-shadow:0 8px 0 #0008}
@@ -480,3 +484,8 @@
 .esc-sirena i:first-child{left:-25%;background:#ff2a2a}
 .esc-sirena i:last-child{right:-25%;background:#2a5bff;animation-delay:-.3s}
 @keyframes sirena{0%{opacity:.55}50%{opacity:0}}
+
+/* Dibujos de objetos (chalet de Galapagar, Falcon) */
+.fxi img.fxobj{display:block;height:auto;filter:drop-shadow(0 4px 0 #0007)}
+.sprite .chalet img.chimg,.pod.me .sprite .chalet img.chimg{position:absolute;left:50%;bottom:-4px;width:150%;max-width:none;height:auto;transform:translateX(-50%);filter:drop-shadow(0 4px 0 #0008)}
+.sprite.subbed .chalet img.chimg{opacity:1}

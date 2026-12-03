@@ -38,12 +38,23 @@ async function escena(s,id,data){
   updateMusic();
 }
 
+// Un golpe de Sumar: el compañero asoma junto a Yolanda y suelta su ataque
+async function fxSumarGolpe(c,m,mv,id){
+  const lado=c.b.x>c.a.x?-1:1,at=P(c.a.x+lado*46,c.a.y-50);
+  SND.sfx('pop');
+  pop(`<div class="sumacara"><img src="${IMG(m.p.id)}" alt=""><b>${esc(mv.name)}</b></div>`,at,{size:13,d:1500});
+  await sleep(350);
+  SND.move(id);const f=FX[id];
+  if(f)await (Array.isArray(f)?f[rnd(f.length)]:f)(c);else await all(lunge(c),burst(['💥','✨'],c.b,{n:7,r:55,size:24}));
+}
+
 // Un tuit del hilo de Rufián (2/3 y 3/3), al final del turno
 async function escTuit(c,n){
   SND.sfx('tweet');
   const tw=mk(`<div class="esc-tuit"><b>@rufian</b> · ${n}/3<br>${n===2?'Y lo peor no es eso. Lo peor es que…':'Fin del hilo. Gracias por venir a mi charla TED.'}</div>`,13);
   await all(run(tw,[{transform:T(up(c.a,40),.3),opacity:0},{transform:T(up(c.b,60),1),opacity:1,offset:.45},{transform:T(up(c.b,60),1),opacity:1,offset:.85},{transform:T(c.b,.4),opacity:0}],1500,{ease:'ease-out'}),
-    rise(['❤️','🔁','🔔'],c.b,{n:6,size:20,spread:110,delay:500}));
+    rise(['❤️','🔁','🔔'],c.b,{n:8,size:20,spread:110,delay:500}),
+    sleep(1250).then(()=>{SND.sfx('pow');return all(pop('💥',c.b,{size:70,d:600}),shake(450,9),burst(['🔁','🔁','❤️','🔔'],c.b,{n:16,r:100,size:22,d:900}),ring(c.b,{color:'#1d9bf0',size:60,d:700}));}));
 }
 
 const ESC={
@@ -178,29 +189,23 @@ const ESC={
     await all(flashScr('#c79bff',500),shake(500,9),burst(['✊','⭐','✊','☁️'],P(W/2,H*.55),{n:14,r:130,size:28,d:1100}),word('¡AL ASALTO!',P(W/2,H*.86),{color:'#e2c8ff',size:34,d:1500,rot:-6}));
     await nubes;await sale(cp,350);
   },
-  /* ---------- Yolanda: suma las vidas de todo el equipo ---------- */
-  async yolanda(c,{antes,cada}){
+  /* ---------- Yolanda: suma a todo el equipo y cada uno trae su ataque ---------- */
+  async yolanda(c,{golpes}){
     const {W,H}=dims(),cp=escCapa('radial-gradient(circle at 50% 45%,#ffd6ea,#b8286a 85%)');await entra(cp);
-    const eq=B.teams[c.s],n=eq.length;
-    const caras=eq.map((m,i)=>hijo(cp,'esc-cara'+(m.hp<=0?' caida':''),`<img src="${IMG(m.p.id)}" alt=""><b>${Math.round(antes[i]*100)}%</b>`,`left:${(i+.5)/n*100}%;top:44%`));
+    const n=golpes.length;
+    const caras=golpes.map(({m,id},i)=>hijo(cp,'esc-cara'+(m.hp<=0?' caida':''),`<img src="${IMG(m.p.id)}" alt=""><b>${esc(MOVES[id].name)}</b>`,`left:${(i+.5)/n*100}%;top:46%`));
     for(const f of caras){SND.sfx('pop');await anim(f,[{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],280);}
-    const mas=[];for(let i=1;i<n;i++)mas.push(hijo(cp,'esc-mas','+',`left:${i/n*100}%;top:44%`));
+    const mas=[];for(let i=1;i<n;i++)mas.push(hijo(cp,'esc-mas','+',`left:${i/n*100}%;top:40%`));
     for(const m of mas){SND.sfx('ding');await anim(m,[{transform:'translate(-50%,-50%) scale(0) rotate(-90deg)'},{transform:'translate(-50%,-50%) scale(1) rotate(0)'}],250);}
-    const extra=hijo(cp,'esc-rotulo oscuro','');await typeFx(extra,`…y un 35% más por cabeza`);await sleep(300);
-    // se juntan en el centro
+    if(golpes.some(g=>g.m.hp<=0)){const r=hijo(cp,'esc-rotulo oscuro','');await typeFx(r,'Aquí no se queda nadie atrás');}
+    await sleep(500);
     SND.sfx('rise');
-    await all(...caras.map(f=>anim(f,[{left:f.style.left,transform:'translate(-50%,-50%) scale(1)'},{left:'50%',transform:'translate(-50%,-50%) scale(.6)'}],600,{ease:'ease-in'})),...mas.map(m=>sale(m,300)),sale(extra,300));
+    await all(...caras.map(f=>anim(f,[{left:f.style.left,transform:'translate(-50%,-50%) scale(1)'},{left:'50%',transform:'translate(-50%,-50%) scale(.6)'}],600,{ease:'ease-in'})),...mas.map(m=>sale(m,300)));
     const gran=hijo(cp,'esc-gran','+');
-    SND.sfx('crit');
-    await all(flashScr('#ffffff',380),anim(gran,[{transform:'translate(-50%,-50%) scale(0) rotate(-180deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.2) rotate(0)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1}],700));
-    await sleep(350);
-    await sale(gran,250);
-    // y se reparten a partes iguales
-    caras.forEach(f=>{f.classList.remove('caida');f.querySelector('b').textContent=Math.round(cada*100)+'%';f.querySelector('b').classList.add('nuevo');});
-    SND.sfx('bigfanfare');setTimeout(()=>SND.sfx('applause'),250);
-    await all(...caras.map((f,i)=>anim(f,[{left:'50%',transform:'translate(-50%,-50%) scale(.6)'},{left:((i+.5)/n*100)+'%',transform:'translate(-50%,-50%) scale(1.05)'}],500,{ease:'ease-out'})),
-      burst(['💖','➕','✨'],P(W/2,H*.44),{n:14,r:150,size:24,d:1100}),word('¡SUMAMOS!',P(W/2,H*.15),{color:'#ff3d8b',size:32,d:1500,rot:-5}));
-    await sleep(500);await sale(cp,350);
+    SND.sfx('crit');SND.sfx('chant');
+    await all(flashScr('#ffffff',380),anim(gran,[{transform:'translate(-50%,-50%) scale(0) rotate(-180deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.2) rotate(0)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1}],700),
+      word('¡SUMAMOS!',P(W/2,H*.15),{color:'#ff3d8b',size:32,d:1500,rot:-5}),burst(['💖','✊','✨'],P(W/2,H*.46),{n:14,r:150,size:24,d:1100}));
+    await sleep(300);await sale(cp,350);
   },
   /* ---------- Puigdemont: Operación Jaula y el trile de coches ---------- */
   async puigdemont(c){
@@ -289,7 +294,21 @@ const ESC={
 Object.assign(FX,{
   est_reconquista:async c=>{SND.sfx('hooves');await all(fly('🐎',side(c,-30),c.b,{size:62,d:520,s0:.8,s1:1.3}),lunge(c,{dist:60}));await all(shake(500,10),burst(['💥','🛡️','🐎'],c.b,{n:8,r:70,size:26}),word('¡RECONQUISTA!',up(c.b,90),{color:'#3fa34d',size:24,d:1000}));},
   est_waterloo:async c=>{SND.sfx('pow');await all(fly('🥸',up(c.a,40),c.b,{size:54,d:420,spin:360,arc:80}),lunge(c,{dist:50}));await all(burst(['💥','🚗'],c.b,{n:6,r:60,size:26}),shake(400,8));},
-  est_viral:async c=>{SND.sfx('tweet');await all(...[0,1,2].map(i=>fly('📱',up(c.a,30),P(c.b.x+(i-1)*30,c.b.y-10),{size:30,d:450,delay:i*120,arc:50})));await all(burst(['❤️','🔁','🔔'],c.b,{n:9,r:70,size:22}),shake(350,6));}
+  est_viral:async c=>{
+    SND.sfx('tweet');
+    // una lluvia de móviles y tuits hacia el rival
+    await all(...[...Array(9)].map((_,i)=>fly(i%3?'🔁':'📱',P(c.a.x+(Math.random()-.5)*60,c.a.y-20-Math.random()*30),P(c.b.x+(Math.random()-.5)*50,c.b.y-10+(Math.random()-.5)*30),{size:22+(i%3)*6,d:420,delay:i*55,arc:40+i*6,spin:i%2?200:-200})));
+    // ¡impacto! explosiones en cadena
+    SND.sfx('pow');SND.sfx('crit');
+    const {W,H}=dims();
+    await all(flashScr('#ffffff',380),shake(900,16),ring(c.b,{color:'#1d9bf0',size:70,d:800}),ring(c.b,{color:'#ffffff',size:70,d:800,delay:150}),ring(c.b,{color:'#1d9bf0',size:70,d:800,delay:300}),
+      ...[0,1,2,3,4].map(i=>pop('💥',P(c.b.x+(i-2)*26+(Math.random()-.5)*16,c.b.y-10+(i%2?-26:14)),{size:56+i*8,d:650,delay:i*110})),
+      ...[0,1,2].map(i=>sleep(i*170).then(()=>SND.sfx(i%2?'pop':'tweet'))));
+    // y el contador de retuits se vuelve loco
+    await all(burst(['🔁','❤️','🔁','🔔','💬'],c.b,{n:20,r:120,size:24,d:1000}),burst(['🔁','🔁','❤️'],c.b,{n:14,r:75,size:20,d:900,delay:200}),
+      rain(['🔁','❤️','🔁','🔔'],P(W/2,H*.9),{n:26,spread:W,h:H,size:22,stagger:25,d:900}),
+      word('🔁 1,2 M',up(c.b,95),{color:'#1d9bf0',size:26,d:1300}),stamp('VIRAL',P(c.b.x,c.b.y+28),{d:1200,delay:200}));
+  },
 });
 
 // La marca de cada político que ya ha tenido su momento (ver renderField)

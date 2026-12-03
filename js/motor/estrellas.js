@@ -25,7 +25,7 @@ const ESTRELLAS={
   iglesias:  {n:'Asaltar los cielos',e:'✊',marca:'✊',c:'#a56bff',frase:'«El cielo se toma por asalto.»',
     d:'El plató sube a los cielos durante <b>4 turnos</b>: los ataques ✊ Asamblea de su equipo <b>siempre son súper eficaces</b> (contra cualquiera) y <b>nunca fallan</b>.'},
   yolanda:   {n:'Sumar',e:'💞',marca:'💞',c:'#ff6fae',frase:'«Sumamos, no restamos.»',
-    d:'Junta la vida de <b>todo su equipo</b>, le <b>suma un 35% por cabeza</b> y la reparte a partes iguales. <b>Los que habían caído vuelven</b> al debate.'},
+    d:'Suma a <b>todo su equipo</b>, también a los que ya han caído: <b>cada uno suelta uno de sus ataques al azar</b> contra el rival, todo en el mismo turno.'},
   puigdemont:{n:'Operación Jaula',e:'🚗',marca:'🥸',c:'#ffcf3d',frase:'«Visca… ¿y ahora dónde estoy?»',
     d:'Aparece por sorpresa, ataca con un <b>crítico seguro</b> (Épico, potencia 90) y se esfuma: entra un compañero y <b>este turno nadie le encuentra</b> (el rival registra el coche equivocado).'},
   rufian:    {n:'Hilo viral',e:'🧵',marca:'📱',c:'#3fc1ff',frase:'Hilo 🧵 1/3',
@@ -113,15 +113,11 @@ async function momentoEstrella(s){
       await say('Durante 4 turnos, el debate es en los cielos.','Los ataques ✊ Asamblea de su equipo siempre son súper eficaces y nunca fallan.');
       break;
     case 'yolanda':{
-      const todos=B.teams[s];
-      const antes=todos.map(m=>m.hp/m.max);
-      const bote=antes.reduce((a,b)=>a+b,0)+.35*todos.length,cada=Math.min(1,bote/todos.length);
-      await escena(s,'yolanda',{antes,cada});
-      const vueltos=[];
-      for(const m of todos){if(m.hp<=0){vueltos.push(m.name);m.fainted=false;m.fled=false;m.status=null;m.slp=0;m.vol={};}
-        m.hp=Math.max(1,Math.round(cada*m.max));}
-      marcar(u);renderPlates();numFlot(s,Math.round(cada*100)+'%','cura');
-      await say(`¡Sumar! Todo su equipo queda al ${Math.round(cada*100)}% de la vida.`,vueltos.length?`${vueltos.join(' y ')} ${vueltos.length>1?'vuelven':'vuelve'} al debate.`:'Nadie se queda atrás.');
+      // cada uno del equipo (también los caídos) elige uno de sus ataques al azar; Yolanda la primera
+      const orden=[u,...B.teams[s].filter(m=>m!==u)];
+      const golpes=orden.map(m=>{const ok=m.moves.map(x=>x.id).filter(sumable);return{m,id:ok.length?ok[rndE(ok.length)]:'pataleta'};});
+      await escena(s,'yolanda',{golpes});marcar(u);
+      await sumar(s,golpes);
       break;}
     case 'puigdemont':
       await escena(s,'puigdemont');marcar(u);
@@ -154,6 +150,34 @@ async function momentoEstrella(s){
       break;
   }
   renderPlates();
+}
+
+// Sumar: ataques que se pueden sumar (golpes normales, sin mecánicas raras)
+const sumable=id=>{const mv=MOVES[id];return mv&&mv.cat!=='X'&&!mv.legend&&!mv.multi&&!mv.coin&&!mv.bulo&&!mv.veto&&!mv.adm&&!mv.intercept&&!mv.eruption&&!mv.racha&&!mv.vayase&&!mv.pacto&&mv.power>0;};
+const SUMAR_PARTE=.6;   // cada golpe pega un 60% de lo normal
+async function sumar(s,golpes){
+  const u=active(s);let t=active(1-s),total=0;const hechos=[];
+  if(t.hp<=0){await say('¡Pero no hay nadie enfrente!');return;}
+  if(t.vol.protect){await say(`¡${label(t)} se ha protegido de todos!`);return;}
+  if(isAway(t)){await say(`¡${label(t)} está de gira! No hay nadie a quien sumar golpes.`);return;}
+  if(await noLeEncuentra(t))return;
+  if(t.vol.vase>0){SND.sfx('lock');await say('El jarrón chino aguanta todos los golpes.');return;}
+  for(const {m,id} of golpes){
+    if(t.hp<=0||B.over)break;
+    const mv=MOVES[id],crit=azar()<1/24,roll=.85+azar()*.15;
+    let d=Math.max(1,Math.floor(calcDamage(m,t,mv,crit,roll)*SUMAR_PARTE));
+    await fxRun(c=>fxSumarGolpe(c,m,mv,id),s);
+    if(t.vol.sub>0&&!mv.sound){const a=Math.min(d,t.vol.sub);t.vol.sub-=a;if(t.vol.sub<=0){delete t.vol.sub;}renderPlates();hechos.push(`${m.name}: ${mv.name}`);continue;}
+    if(!t.actuo&&d>=t.hp&&t.hp>1){d=t.hp-1;t.aguanteNuevo=true;}
+    d=Math.min(d,t.hp);hurt(t,d);total+=d;if(t.hp<=0)B.lastKO={by:u,victim:t,move:'Sumar'};
+    SND.hit(mv.cat==='P',eff(mv.type,t.types),crit);flash(1-s);renderPlates();numFlot(1-s,'-'+d,eff(mv.type,t.types)>1?'super':crit?'crit':'dano');
+    hechos.push(`${m.name}: ${mv.name}`);
+    await pause(250);
+  }
+  await say(`¡Sumar! ${golpes.length} ataques en un turno.`,hechos.join(' · ')+(total?` (${total} PS)`:''));
+  if(t.stopPending){delete t.stopPending;await say(`¡${label(t)} no se va de su casa!`,'Stop desahucios: aguanta con 1 PS.');}
+  if(t.aguanteNuevo&&t.hp===1){delete t.aguanteNuevo;await say(`¡${label(t)} aguanta con 1 PS!`,'Aún no ha abierto la boca: no cae sin decir nada.');}else delete t.aguanteNuevo;
+  await resistCheck();
 }
 
 // Feijóo con rodillo: tras un ataque (de daño) que sí ha salido, lo vuelve a aprobar
