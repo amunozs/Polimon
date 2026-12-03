@@ -8,7 +8,22 @@
 
 const TUTO_RIVAL='iglesias';
 
-function quitarFoco(){document.querySelectorAll('.tuto-foco').forEach(e=>e.classList.remove('tuto-foco'));}
+function quitarFoco(){document.querySelectorAll('.tuto-foco').forEach(e=>e.classList.remove('tuto-foco'));quitarCirculos();}
+// Círculo rojo, como hecho a mano, alrededor de lo que se está explicando (el icono del tipo, el ×2…)
+function quitarCirculos(){document.querySelectorAll('.tuto-circ').forEach(e=>e.remove());}
+function circulos(sels){
+  quitarCirculos();if(!sels)return;
+  (Array.isArray(sels)?sels:[sels]).forEach((sel,i)=>{
+    const els=typeof sel==='string'?[...document.querySelectorAll(sel)]:[sel];
+    els.forEach(el=>{
+      // Se mete dentro del elemento que lo contiene (la ficha o el botón): así va pegado a él aunque se mueva
+      const host=el&&el.offsetParent;if(!host)return;
+      const w=el.offsetWidth,h=el.offsetHeight,ancho=w>h*2.5,px=ancho?7:Math.max(9,w*.2),py=ancho?7:Math.max(8,h*.3);
+      const c=document.createElement('div');c.className='tuto-circ'+(ancho?' ancho':'');
+      c.style.cssText=`left:${el.offsetLeft-px}px;top:${el.offsetTop-py}px;width:${w+px*2}px;height:${h+py*2}px;animation-delay:${i*.25}s,${.5+i*.25}s`;
+      host.appendChild(c);});
+  });
+}
 function focoEn(sel){quitarFoco();const el=typeof sel==='string'?$(sel):sel;if(el)el.classList.add('tuto-foco');}
 
 // Abajo, mientras el tutor habla: aviso de tocar el texto y botón para saltarse el tutorial
@@ -18,21 +33,24 @@ function controlesTutor(){
   $('#tutoSkip').onclick=()=>{ABORT=true;if(skipFn)skipFn();quitarFoco();elegirIniciales();};
 }
 // Mensaje del tutor: usa el cuadro de texto y espera siempre a que lo toques (aunque el ritmo esté en automático)
-async function tutor(txt,sub,sel){
-  controlesTutor();focoEn(sel);
+// circ: lo que se rodea con un círculo rojo; conBotones: deja ver los ataques (sin poder tocarlos) para señalarlos
+async function tutor(txt,sub,sel,circ,conBotones){
+  if(conBotones){showMoves();$('#controls').querySelectorAll('button').forEach(b=>b.disabled=true);}else controlesTutor();
+  focoEn(sel);requestAnimationFrame(()=>circulos(circ));
   const prev=MODE;MODE='tap';
   try{await say(txt,sub);}finally{MODE=prev;quitarFoco();}
 }
 // Turno guiado: pinta los ataques, deja tocar solo los permitidos y resalta el recomendado
-function accionTutor(permitidos,recomendado,txt,sub){
+function accionTutor(permitidos,recomendado,txt,sub,circ){
   return new Promise(res=>{
-    B.resolve=res;showMoves();
+    B.resolve=a=>{quitarFoco();res(a);};showMoves();
     $('#msgText').textContent=txt;if(sub){$('#msgSub').textContent=sub;$('#msgSub').hidden=false;}
     const m=active(0);
     $('#controls').querySelectorAll('.move').forEach(b=>{const id=m.moves[+b.dataset.i].id;
       if(permitidos&&!permitidos.includes(id))b.disabled=true;
       if(id===recomendado)b.classList.add('tuto-foco');});
     const sw=$('#cSw');if(sw)sw.disabled=true;
+    if(circ)requestAnimationFrame(()=>circulos(circ));
   });
 }
 // El rival del tutorial siempre contesta con «La casta»
@@ -55,23 +73,23 @@ async function startTutorial(){
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
     await tutor('¡Bienvenido a Polimón! 👋','Esto es un debate entre políticos, por turnos. Toca este cuadro de texto para seguir.','#msg');
-    await tutor('Este es tu político: Perro Sanxe.','Abajo tienes su ficha: nombre, tipo (el icono 🛡️) y su vida, la barra verde.','#plate0');
+    await tutor('Este es tu político: Perro Sanxe.','Abajo tienes su ficha: nombre, tipo (el icono 🛡️) y su vida, la barra verde.',null,['#plate0 .chips .chip','#plate0 .hp']);
     SND.cry(el.p.id);await say(`Enfrente tienes a ${el.name}.`,null,{bub:{s:1,m:el,line:el.p.entry}});
-    await tutor('Gana quien deje al rival sin vida.','Aquí lo llamamos dejarle «sin argumentos».','#plate1');
+    await tutor('Gana quien deje al rival sin vida.','Aquí lo llamamos dejarle «sin argumentos».',null,'#plate1 .hp');
 
     // Turno 1: un ataque normal
-    let a=await accionTutor(['tezanazo'],'tezanazo','👉 Toca «Tezanazo».','Cada botón es un argumento (un ataque). «Tezanazo» es 🛡️ Resistencia, el mismo tipo que Sanxe, y eso le da un 50% más de fuerza.');
+    let a=await accionTutor(['tezanazo'],'tezanazo','👉 Toca «Tezanazo».','Cada botón es un argumento (un ataque). «Tezanazo» es 🛡️ Resistencia, el mismo tipo que Sanxe, y eso le da un 50% más de fuerza.','#plate0 .chips .chip');
     await runTurn([a,iaTutor()]);if(B!==myB)return;
     if(!B.over)await tutor('¡Bien! Le has quitado vida.','Él también te ha contestado. Así va cada turno: el más rápido ataca primero y luego el otro.','#plate1');
 
     // Los tipos
     if(!B.over){
-      await tutor('Ahora, el truco del juego: los TIPOS.','Cada político y cada ataque tienen uno. Mira el icono de su ficha: es ✊ Asamblea.','#plate1');
+      await tutor('Ahora, el truco del juego: los TIPOS.','Cada político y cada ataque tienen uno. Mira el icono de su ficha: es ✊ Asamblea.',null,'#plate1 .chips .chip');
       await tutor('Los tipos se ganan unos a otros.','Como piedra, papel o tijera. Te enseño la tabla: mírala y ciérrala cuando quieras.');
       openTypeChart();await esperarHoja();
-      a=await accionTutor(['falcon'],'falcon','👉 Toca «Vuelo en Falcon».','Es 🐎 Épico, y Épico gana a ✊ Asamblea: le hace el doble. Mira el «×2» del botón.');
+      a=await accionTutor(['falcon'],'falcon','👉 Toca «Vuelo en Falcon».','Es 🐎 Épico, y Épico gana a ✊ Asamblea: le hace el doble. Mira el «×2» del botón.','.move.tuto-foco .ef');
       await runTurn([a,iaTutor()]);if(B!==myB)return;
-      if(!B.over)await tutor('¡Súper eficaz! Eso es un ×2.','El botón te avisa con ×2 si un ataque le hace el doble, y con ×½ si le hace la mitad. El Falcon también te quita un poco de vida a ti: es su precio.','#plate1');
+      if(!B.over)await tutor('¡Súper eficaz! Eso es un ×2.','Los botones te avisan con ×2 si un ataque le hace el doble, y con ×½ si le hace la mitad. El Falcon también te quita un poco de vida a ti: es su precio.',null,'#controls .move .ef',true);
     }
     // Y ahora, libre hasta ganar (con un consejo)
     while(B===myB&&!B.over){

@@ -516,3 +516,12 @@
 .field.situando .row{opacity:0;transition:opacity .4s}
 .field .row{transition:opacity .4s}
 
+
+/* Tutorial: círculo rojo alrededor de lo que se explica */
+.tuto-circ{position:absolute;z-index:40;pointer-events:none;border:3.5px solid #ff2a2a;border-radius:50%;box-shadow:0 0 0 2px #fff8,0 0 14px #ff2a2a99;transform:rotate(-4deg);
+  animation:circIn .45s cubic-bezier(.2,1.5,.4,1) both,circLat 1s ease-in-out infinite alternate}
+@keyframes circIn{from{opacity:0;transform:rotate(-30deg) scale(1.8)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+@keyframes circLat{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(-2deg) scale(1.08)}}
+.tuto-circ.ancho{border-radius:14px;animation:circInR .45s cubic-bezier(.2,1.5,.4,1) both,circLatR 1s ease-in-out infinite alternate}
+@keyframes circInR{from{opacity:0;transform:scale(1.4)}to{opacity:1;transform:none}}
+@keyframes circLatR{from{transform:none}to{transform:scale(1.04)}}
