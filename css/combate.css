@@ -502,8 +502,16 @@
 .esc-bar .barra{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(#7a4a24,#4a2a12);border-top:6px solid #a0683a}
 
 /* Fondos de la gira */
-.stage .fondo{position:absolute;inset:-12px;background:center 34%/cover no-repeat;opacity:0;transition:opacity .6s;filter:blur(3px) saturate(.55) brightness(.42)}
+.stage .fondo{position:absolute;inset:-8px;background:center 34%/cover no-repeat;opacity:0;transition:opacity .6s,filter 1.2s ease}
+.stage.confondo.suave .fondo{filter:blur(1.5px) saturate(.7) brightness(.6)}
 .stage.confondo .fondo{opacity:1}
 .stage.confondo .wall,.stage.confondo .floor,.stage.confondo .beam,.stage.confondo .crowd{opacity:0}
-.stage.confondo .fondo::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0a102300 30%,#0a1023cc 100%)}
+.stage.confondo .fondo::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0a102300 35%,#0a102399 100%);opacity:0;transition:opacity 1.2s}
+.stage.confondo.suave .fondo::after{opacity:1}
+/* Plano de situación: rótulo de tele con el sitio al empezar */
+.rotsitio{position:absolute;left:12px;bottom:16px;z-index:9;display:flex;align-items:stretch;border-radius:6px;overflow:hidden;box-shadow:0 6px 0 #0007;pointer-events:none}
+.rotsitio b{background:#e5333d;color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:1px;padding:9px 9px;display:flex;align-items:center;white-space:nowrap}
+.rotsitio span{background:#fffdf3;color:#1c1a24;font:800 17px/1.2 system-ui,sans-serif;padding:7px 12px;white-space:nowrap;display:flex;align-items:center}
+.field.situando .row{opacity:0;transition:opacity .4s}
+.field .row{transition:opacity .4s}
 

@@ -9,7 +9,17 @@ function ponerFondo(n){
   const st=$('#stage');let f=st.querySelector('.fondo');
   if(!f){f=document.createElement('div');f.className='fondo';st.prepend(f);}
   if(n)f.style.backgroundImage=`url(img/fondos/${n}.webp)`;
-  st.classList.toggle('confondo',!!n);
+  st.classList.toggle('confondo',!!n);st.classList.remove('suave');
+}
+// Plano de situación: el fondo entero y nítido con un rótulo de tele; luego se suaviza para jugar
+async function planoSituacion(lugar){
+  const fl=$('#field');fl.classList.add('situando');
+  const r=document.createElement('div');r.className='rotsitio';r.innerHTML=`<b>📍 EN DIRECTO</b><span>${esc(lugar)}</span>`;fl.appendChild(r);
+  SND.sfx('news');
+  r.animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:400*FXS(),easing:'ease-out',fill:'forwards'});
+  await sleep(2300);
+  await r.animate([{opacity:1},{opacity:0}],{duration:300*FXS(),fill:'forwards'}).finished.catch(()=>{});r.remove();
+  fl.classList.remove('situando');$('#stage').classList.add('suave');await sleep(400);
 }
 let lastTeam=null;
 function renderGrid(){
@@ -132,6 +142,7 @@ async function startBattle(ids,opt={}){
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
   try{
+    if(opt.fondo&&opt.lugar)await planoSituacion(opt.lugar);
     await say('¡Empieza el debate!',`Tu rival trae a ${B.teams[1].map(m=>m.name).join(', ')}.`);
     SND.cry(active(1).p.id);await say(`El rival saca a ${active(1).name}.`,null,{bub:{s:1,m:active(1),line:active(1).p.entry}});
     SND.cry(active(0).p.id);if(active(0).p.legend)await legendIntro(0);updateMusic();await say(`¡Adelante, ${active(0).name}!`,null,{bub:{s:0,m:active(0),line:active(0).p.entry}});
@@ -174,6 +185,7 @@ async function jefeAzores(){
 }
 function finish(won){
   if(B.tuto){finTutorial(won);return;}
+  if(won)$('#stage').classList.remove('suave');
   if(tocaJefe(won)){evento('victoria');evento('jefe-azores');setTimeout(jefeAzores,700*SPEED);return;}
   const jefe=B.jefe,huye=jefe&&!won;
   if(jefe)evento(won?'jefe-azores-ganado':'jefe-azores-perdido');else evento(won?'victoria':'derrota');

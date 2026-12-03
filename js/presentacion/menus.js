@@ -101,7 +101,7 @@ function elegirEquipo(){
   show('select');renderGrid();SND.music('title');
 }
 function empezarModo(ids){
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia),fondo:p.fondo});return;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia),fondo:p.fondo,lugar:`${p.e} ${p.lugar}`});return;}
   if(MODO.tipo==='torneo'){const t=PROG.torneo;startBattle(ids,{foe:t.rivales[t.ronda].filter(id=>!ids.includes(id)).concat(shuffle(NORMALES().filter(id=>!ids.includes(id)&&!t.rivales[t.ronda].includes(id)))).slice(0,3),ia:iaDe(RONDAS[t.ronda].ia)});return;}
   startBattle(ids);
 }
@@ -132,7 +132,7 @@ function botonesFinal(won){
   if(MODO.tipo==='gira'){const sig=GIRA[MODO.paso+1];
     if(won&&sig&&MODO.paso+1<=PROG.gira){a.textContent=`Siguiente parada ${sig.e} ▶`;a.onclick=()=>{$('#end').classList.remove('on');const k=MODO.paso+1;historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();},()=>abrirGira());};}
     else if(won){a.textContent='Volver a la gira';a.onclick=()=>{$('#end').classList.remove('on');abrirGira();};}
-    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:GIRA[MODO.paso].equipo,ia:iaDe(GIRA[MODO.paso].ia),fondo:GIRA[MODO.paso].fondo});}
+    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:GIRA[MODO.paso].equipo,ia:iaDe(GIRA[MODO.paso].ia),fondo:GIRA[MODO.paso].fondo,lugar:`${GIRA[MODO.paso].e} ${GIRA[MODO.paso].lugar}`});}
     n.textContent='Volver a la gira';n.onclick=()=>{$('#end').classList.remove('on');abrirGira();};return;}
   if(MODO.tipo==='torneo'){
     if(won&&PROG.torneo){a.textContent=`Siguiente: ${RONDAS[PROG.torneo.ronda].n}`;a.onclick=()=>{$('#end').classList.remove('on');empezarModo(lastTeam);};
