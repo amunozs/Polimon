@@ -69,7 +69,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible')comprobarVersion();},60000);
 
 // Distintivo de preproducción
-if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE'+(VERSION_PAG?' · '+VERSION_PAG.slice(0,7):'');document.body.appendChild(b);}
+if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent=(RAMA_PRUEBA?'ÁGIL':'PRE')+(VERSION_PAG?' · '+VERSION_PAG.slice(0,7):'');document.body.appendChild(b);}
 
 // Solo en preproducción: un botón por legendario para desbloquearlo o bloquearlo por separado
 // (así se puede probar el desbloqueo de uno sin tener que conseguir antes el otro)

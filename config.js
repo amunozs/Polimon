@@ -37,11 +37,12 @@ const CONFIG = {
   plataforma: 'web'
 };
 
-// Entorno: se detecta solo. 'pre' si la dirección contiene /pre/; 'prod' en el resto.
-const ENTORNO = /\/pre(\/|$)/.test(location.pathname) ? 'pre' : 'prod';
+// Entorno: se detecta solo. 'pre' si la dirección contiene /pre/ o /agil/ (rama de prueba); 'prod' en el resto.
+const RAMA_PRUEBA = /\/agil(\/|$)/.test(location.pathname) ? 'agil' : null;
+const ENTORNO = RAMA_PRUEBA || /\/pre(\/|$)/.test(location.pathname) ? 'pre' : 'prod';
 
-// Clave de guardado: en preproducción las partidas (desbloqueos, sonido, ritmo) van aparte.
-const KEY = k => (ENTORNO === 'pre' ? 'polimon-pre-' : 'polimon-') + k;
+// Clave de guardado: en preproducción (y en la rama de prueba) las partidas van aparte.
+const KEY = k => (RAMA_PRUEBA ? 'polimon-' + RAMA_PRUEBA + '-' : ENTORNO === 'pre' ? 'polimon-pre-' : 'polimon-') + k;
 
 // ¿Se mandan estadísticas desde aquí? Solo en producción y en el dominio público.
 const ANALITICA_ON = CONFIG.analitica.activo && !!CONFIG.analitica.codigo && ENTORNO === 'prod' && location.hostname === CONFIG.analitica.dominio;
