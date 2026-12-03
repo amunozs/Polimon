@@ -15,8 +15,8 @@ function quizaEstrella(a){
   if(!B||!a||a.type!=='move'||a.away||a.vase||a.forced||!estrellaDisponible(1))return a;
   const me=active(1),foe=active(0),id=me.p.id,vida=me.hp/me.max,suya=foe.hp/foe.max;
   const eq=B.teams[1],caidos=eq.filter(m=>m.hp<=0).length,media=eq.reduce((a,m)=>a+m.hp/m.max,0)/eq.length;
-  const vale={sanchez:vida<.4,feijoo:vida>.5,ayuso:vida>.4,almeida:suya>.4&&!foe.status,abascal:suya>.3,iglesias:vida>.45,
-    yolanda:suya>.3,puigdemont:suya>.35,rufian:suya>.4,rajoy:vida>.5&&!(me.vol.sub>0),colau:vida<.6,felipe:vida<.9,azores:vida<.9}[id];
+  const vale={sanchez:me.resisted||vida<.5,feijoo:vida>.5,ayuso:vida>.4,almeida:suya>.4&&!foe.status,abascal:suya>.3,iglesias:vida>.45,
+    yolanda:suya>.3,puigdemont:suya>.35,rufian:suya>.4,rajoy:vida>.4,colau:vida<.6,felipe:vida<.9,azores:vida<.9}[id];
   if(vale&&(iaActual()==='listo'||Math.random()<.5))return{type:'move',estrella:true};
   return a;
 }

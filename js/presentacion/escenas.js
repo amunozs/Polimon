@@ -263,10 +263,14 @@ const ESC={
     const comida=(async()=>{const g=['🍽️','🥃','🍷','🥩','🥃','☕'];for(let i=0;i<6;i++){SND.sfx(i%2?'glug':'ding');pop(g[i],P(W*(.62+(i%2)*.22),H*(.25+i*.11)),{size:30,d:800});await sleep(380);}})();
     await all(cuenta(hora,14,22,2400,n=>(n<10?'0':'')+n+':00','blip'),comida);
     await sale(reloj,250);
-    const foco=hijo(cp,'esc-foco','<span>👜</span>');SND.sfx('door');
-    await entra(foco,300);SND.sfx('thud');
-    await anim(foco.querySelector('span'),[{transform:'scale(0)'},{transform:'scale(1.3)',offset:.6},{transform:'scale(1)'}],400);
-    await word('EL BOLSO AGUANTA',P(W/2,H*.18),{color:'#ffd36b',size:24,d:1300,rot:-4});
+    // en el bar: la moción en la tele y él, de espaldas, con su copa
+    const bar=hijo(cp,'esc-bar',`<div class="tele"><small>🔴 EN DIRECTO</small><b>MOCIÓN DE CENSURA</b><i>Votación en curso…</i></div><div class="barra"></div>`);SND.sfx('door');
+    await entra(bar,300);
+    const r=hijo(cp,'esc-retrato',retrato('rajoy'),`left:34%;top:66%;height:${Math.round(H*.48)}px`);
+    await anim(r,[{transform:'translate(-50%,-50%) translateX(-60px)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],350);
+    SND.sfx('glug');pop('🥃',P(W*.52,H*.68),{size:44,d:2000});
+    await sleep(500);SND.sfx('cricket');
+    await all(word('¡NI CASO!',P(W/2,H*.2),{color:'#ffd36b',size:32,d:1500,rot:-5}),rise(['💤','🍽️','🥃'],P(W*.34,H*.5),{n:5,size:22,spread:90}));
     await sale(cp,300);
   },
   /* ---------- Colau: Stop desahucios ---------- */
@@ -323,13 +327,13 @@ function decoEstrellas(s){
   if(!B||!B.efe)return '';const E=efe(s);let h='';
   if(E.nieve>0)h+='<div class="nieva">'+[...Array(9)].map((_,i)=>`<i style="left:${(i*11+4)%100}%;animation-delay:${-(i*.37)%2}s;animation-duration:${1.6+(i%3)*.4}s">❄</i>`).join('')+'</div>';
   if(E.desahucio>0)h+='<div class="tiendas">⛺🪧⛺</div>';
-  if(E.libertad>0)h+='<div class="farolillos">'+'💡'.repeat(5)+'</div>';
+  if(E.libertad>0)h+='<div class="farolillos">'+'🍺'.repeat(5)+'</div>';
   return h;
 }
 function chipsEstrellas(s){
   if(!B)return '';const E=efe(s),m=active(s);let h='';
   if(m.vol.rodillo>0)h+=`<span class="st" style="background:#2f6fd1">🏆 RODILLO ${m.vol.rodillo}</span>`;
-  if(m.vol.sobremesa&&m.vol.sub>0)h+='<span class="st" style="background:#8a5a1c">🥃 SOBREMESA</span>';
+  if(m.vol.nicaso>0)h+=`<span class="st" style="background:#8a5a1c">🥃 NI CASO ${m.vol.nicaso}</span>`;
   if(E.libertad>0)h+=`<span class="st" style="background:#ffc93d;color:#1c1a24">🍻 LIBERTAD ${E.libertad}</span>`;
   if(E.cielo>0)h+=`<span class="st" style="background:#8a4fe0">✊ ASALTO ${E.cielo}</span>`;
   if(E.desahucio>0)h+=`<span class="st" style="background:#3f9a4f">🪧 STOP ${E.desahucio}</span>`;

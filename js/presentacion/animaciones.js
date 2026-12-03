@@ -259,9 +259,9 @@ const FX={
     SND.sfx('jet');
     const st=P(c.a.x-dir*30,c.a.y+20),alto=P(c.a.x+dir*60,-80);
     const estela=Array.from({length:7},(_,i)=>rise('💨',P(c.a.x+dir*(i*14),c.a.y-i*22),{n:1,size:22,spread:10,delay:i*60}));
-    await fly(objImg('falcon',96,dir<0),st,alto,{d:650,size:52,arc:0,ease:'ease-in',s0:.7,s1:1});
+    await fly(objImg('falcon',170,dir<0),st,alto,{d:650,size:52,arc:0,ease:'ease-in',s0:.7,s1:1});
     const ent=P(c.b.x-dir*(W*.7),c.b.y-150),sal=P(c.b.x+dir*(W*.7),c.b.y-40);
-    await all(fly(objImg('falcon',150,dir<0),ent,sal,{d:700,size:70,arc:-60,ease:'linear'}),cam(c,{z:1.06,d:700}),
+    await all(fly(objImg('falcon',260,dir<0),ent,sal,{d:700,size:70,arc:-60,ease:'linear'}),cam(c,{z:1.06,d:700}),
       sleep(330).then(()=>{shake(600,14);flashScr('#ffd27a',300);return all(burst(['💥','🔥','💨'],c.b,{n:10,size:30,r:80}),ring(c.b,{color:'#ffd27a',size:70}));}),...estela);},
   derogar:async c=>{
     await all(zigzag(c.a,c.b,{w:5,d:450}),beam(c.a,c.b,{color:'#ffe066',w:10,d:450}));

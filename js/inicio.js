@@ -11,7 +11,10 @@ $('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===3)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
 $('#btnGo').onclick=()=>{if(picked.length===3)empezarModo(picked.slice());};
 $('#btnTypes').onclick=openTypeChart;
-$('#btnMenu').onclick=()=>{SND.sfx('blip');if(PROG.tuto)abrirHub();else show('title');};
+$('#btnMenu').onclick=()=>{SND.sfx('blip');
+  if(document.body.classList.contains('retado')&&typeof salirSala==='function'){salirSala();return;}
+  if(!PROG.tuto){show('title');return;}
+  if(MODO&&MODO.tipo==='gira')abrirGira();else abrirHub();};
 $('#hubVolver').onclick=()=>{SND.sfx('blip');show('title');};
 $('#giraVolver').onclick=$('#dexVolver').onclick=()=>{SND.sfx('blip');abrirHub();};
 

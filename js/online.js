@@ -283,9 +283,7 @@ function modoReto(on){
   $('#btnGo').onclick=on?pulsarListo:irAlDebate;
   $('#retoBanner').hidden=!on;
   const tag=$('.sel-head .tag');if(tag){if(!tag.dataset.orig)tag.dataset.orig=tag.textContent;tag.textContent=on?'Reto entre amigos. Elige a 3 políticos y pulsa «¡Listo!».':tag.dataset.orig;}
-  let sal=$('#olSalir');
-  if(on&&!sal){sal=document.createElement('button');sal.className='btn ghost';sal.type='button';sal.id='olSalir';sal.textContent='← Salir del reto';sal.onclick=salirSala;$('.sel-tools').prepend(sal);}
-  if(!on&&sal)sal.remove();
+  $('#btnMenu').textContent=on?'← Salir del reto':'← Atrás';
   pintarSala();
 }
 // La llama renderGrid: pone el botón y el aviso según el estado de la sala

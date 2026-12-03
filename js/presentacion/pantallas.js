@@ -18,7 +18,7 @@ function renderGrid(){
       ${p.legend?'<div><span class="lgtag">⭐ LEGENDARIO</span></div>':''}
       <div class="chips">${p.types.map(chipHTML).join('')}</div>
       <div class="meta">${ABIL[p.ability].n} · Total ${tot}</div>
-      <button class="fx" type="button" data-ficha="${p.id}">Ver ficha</button>
+      <button class="fx" type="button" data-ficha="${p.id}" aria-label="Ver ficha de ${esc(p.name)}">i</button>
     </div>`;}).join('');
   $('#slots').innerHTML=[0,1,2].map(i=>{const p=POLBY[picked[i]];return p?`<div class="slot full" style="--c1:${c1(p)}"><img src="${IMG(p.id)}" alt="${esc(p.name)}"></div>`:'<div class="slot"></div>';}).join('');
   picked=picked.filter(id=>POLBY[id].legend||!isLocked(POLBY[id])); // fuera de la sala online, quita a los que no tienes

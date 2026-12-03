@@ -13,7 +13,7 @@
 
 const ESTRELLAS={
   sanchez:   {n:'Cinco días de reflexión',e:'✉️',marca:'🕶️',c:'#ff4a3d',frase:'«He decidido seguir. Con más fuerza si cabe.»',
-    d:'Escribe una carta a la ciudadanía y desaparece: este turno nadie le puede tocar. Al acabar el turno vuelve <b>con al menos el 70% de la vida</b> y las gafas de sol puestas.'},
+    d:'Escribe una carta a la ciudadanía y deja al país en vilo: <b>el rival se pasa este turno esperando</b> a ver qué decide. Vuelve con las gafas de sol y <b>se le recarga el Manual de Resistencia</b> (vuelve a aguantar con 1 PS un golpe que le iba a tumbar).'},
   feijoo:    {n:'Mayoría absoluta',e:'🗳️',marca:'🏆',c:'#4aa3ff',frase:'«Hemos ganado las elecciones.»',
     d:'Se imagina con mayoría absoluta y aplica el rodillo: los <b>3 turnos siguientes cada ataque suyo se aprueba dos veces</b> (ataca dos veces por turno).'},
   ayuso:     {n:'Libertad',e:'🍻',marca:'🍻',c:'#ffc93d',frase:'«Comunismo o libertad.»',
@@ -30,8 +30,8 @@ const ESTRELLAS={
     d:'Aparece por sorpresa, ataca con un <b>crítico seguro</b> (Épico, potencia 90) y se esfuma: entra un compañero y <b>este turno nadie le encuentra</b> (el rival registra el coche equivocado).'},
   rufian:    {n:'Hilo viral',e:'🧵',marca:'📱',c:'#3fc1ff',frase:'Hilo 🧵 1/3',
     d:'Un hilo que se hace viral: primer tuit súper eficaz y crítico (Asamblea, potencia 60), y <b>los 2 turnos siguientes publica solo el 2/3 y el 3/3</b>, que quitan vida al rival sin gastar turno.'},
-  rajoy:     {n:'Sobremesa en el Arahy',e:'👜',marca:'🥃',c:'#e0a040',frase:'«Es el bolso el que elige al escaño.»',
-    d:'Deja el bolso en el escaño y se va de sobremesa: el bolso aguanta por él golpes <b>por más de la mitad de su vida</b>, y mientras siga ahí, él <b>recupera vida cada turno</b>.'},
+  rajoy:     {n:'Sobremesa en el Arahy',e:'🥃',marca:'🥃',c:'#e0a040',frase:'«Y ahora, vamos a lo importante.»',
+    d:'En plena moción de censura se va al bar y no hace ni caso: durante <b>3 turnos</b>, al final de cada turno <b>recupera todo lo que le hayan quitado en ese turno</b>. Solo cae si le tumban de golpe.'},
   colau:     {n:'Stop desahucios',e:'🪧',marca:'🪧',c:'#57c46b',frase:'«¡Sí se puede!»',
     d:'Acampada en el plató: su equipo se cura un 20% de la vida y durante <b>2 turnos nadie de su equipo puede caer</b> (se quedan con 1 PS).'},
   felipe:    {n:'Chaqueta de pana',e:'🧥',d:'Se pone la pana y vuelve a 1982.',frase:'«Por el cambio.»',mov:'pana'},
@@ -79,8 +79,11 @@ async function momentoEstrella(s){
   switch(u.p.id){
     case 'sanchez':
       await escena(s,'sanchez');
-      u.vol.reflexion=true;$('#sp'+s).style.opacity='.15';marcar(u);
-      await say(`${label(u)} se retira cinco días a reflexionar.`,'Este turno no hay nadie a quien atacar.');
+      B.enVilo=1-s;
+      await say(`${label(u)} se toma cinco días para reflexionar.`,`Todo el país en vilo: ${label(t)} se queda esperando a ver qué decide.`);
+      await escena(s,'sanchezVuelve');$('#sp'+s).style.opacity='';
+      u.resisted=false;marcar(u);
+      await say(`¡${label(u)} sigue!`,'«Con más fuerza si cabe.» Se le recarga el Manual de Resistencia.');
       break;
     case 'feijoo':
       await escena(s,'feijoo');
@@ -139,8 +142,8 @@ async function momentoEstrella(s){
       break;
     case 'rajoy':
       await escena(s,'rajoy');
-      u.vol.sub=Math.floor(u.max*.6);u.vol.subN='bolso';u.vol.sobremesa=true;marcar(u);renderPlates();
-      await say(`${label(u)} deja el bolso en el escaño y se va de sobremesa.`,'El bolso aguanta los golpes por él, y él recupera vida cada turno.');
+      u.vol.nicaso=3;u.vol.dt=0;marcar(u);renderPlates();
+      await say(`${label(u)} se va al bar en plena moción de censura.`,'3 turnos sin hacer ni caso: al final de cada turno recupera lo que le hayan quitado.');
       break;
     case 'colau':
       await escena(s,'colau');
@@ -200,16 +203,22 @@ async function noLeEncuentra(t){
 
 // Al acabar el turno: Sánchez vuelve, los hilos se publican solos, Rajoy sigue de sobremesa y se descuentan los efectos
 async function finTurnoEstrellas(){
-  if(!B||B.over)return;
+  if(!B)return;delete B.enVilo;
+  if(B.over)return;
   for(const s of [0,1]){const u=active(s);if(!u)continue;
     if(u.vol.reflexion){delete u.vol.reflexion;
       await escena(s,'sanchezVuelve');
       $('#sp'+s).style.opacity='';u.hp=Math.max(u.hp,Math.round(u.max*.7));u.status=null;u.slp=0;delete u.vol.confuse;renderPlates();numFlot(s,Math.round(u.hp/u.max*100)+'%','cura');
       await say(`¡${label(u)} vuelve tras cinco días de reflexión!`,'«He decidido seguir.» Con más fuerza si cabe.');}
     if(u.vol.escondido){delete u.vol.escondido;$('#sp'+s).style.opacity='';}
-    if(u.hp>0&&u.vol.sobremesa&&u.vol.sub>0&&u.hp<u.max){const h=Math.max(1,Math.floor(u.max/10));heal(u,h);renderPlates();numFlot(s,'+'+h,'cura');
-      await fxRun(c=>all(pop('🥃',up(c.a,60),{size:34,d:900}),rise(['🍽️','🍷'],c.a,{n:3,size:20})),s);
-      await say(`${label(u)} sigue de sobremesa.`,'Recupera algo de vida mientras el bolso aguanta.');}
+    // Rajoy de sobremesa: lo que le hayan quitado este turno, ni se ha enterado
+    if(u.vol.nicaso>0){
+      if(u.hp>0&&u.vol.dt>0){const h=Math.min(u.vol.dt,u.max-u.hp);heal(u,h);renderPlates();numFlot(s,'+'+h,'cura');
+        await fxRun(c=>all(pop('🥃',up(c.a,60),{size:36,d:1000}),word('¡NI CASO!',up(c.a,96),{color:'#ffd36b',size:22,d:1000}),rise(['🍽️','🥃','💤'],c.a,{n:4,size:20})),s);
+        await say(`${label(u)} ni se ha enterado.`,`Sigue de sobremesa y recupera los ${h} PS que le han quitado este turno.`);}
+      u.vol.dt=0;
+      if(!EFE_HOY.has(s+'nicaso')){u.vol.nicaso--;if(!u.vol.nicaso){delete u.vol.nicaso;renderPlates();await say(`${label(u)} vuelve del bar.`,'Se acaba la sobremesa.');}}
+    }
     if(u.vol.rodillo>0&&!EFE_HOY.has(s+'rodillo')){u.vol.rodillo--;if(!u.vol.rodillo){delete u.vol.rodillo;renderPlates();await say('Se acaba la mayoría absoluta.','Vuelta a la realidad: 137 escaños.');}}
   }
   for(const s of [0,1]){const E=efe(s);

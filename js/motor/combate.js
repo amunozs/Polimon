@@ -21,7 +21,7 @@ function mult(s){return s>=0?(2+s)/2:2/(2-s);}
 function stat(m,k,critMode){let s=m.stages[k];if(critMode==='atk'&&s<0)s=0;if(critMode==='def'&&s>0)s=0;let v=m.st[k]*mult(s);if(k==='spe'&&m.status==='par')v*=.5;if(m.playa)v*=PLAYAMULT[k]||1;return v;}
 // Forma Rompecorazones de Azores: sin camiseta pega más y corre más, pero encaja peor
 const PLAYAMULT={atk:1.5,spa:1.5,spe:1.5,def:.7,spd:.7};
-function hurt(m,d){if(d>0&&m.hp>0&&m.hp-d<=0&&noCae(m)){m.hp=1;m.stopPending=true;return;}if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resisted){m.hp=1;m.resisted=true;m.resistPending=true;return;}m.hp=Math.max(0,m.hp-d);}
+function hurt(m,d){if(d>0&&m.hp>0&&m.vol&&m.vol.nicaso>0)m.vol.dt=(m.vol.dt||0)+Math.min(d,m.hp);if(d>0&&m.hp>0&&m.hp-d<=0&&noCae(m)){m.hp=1;m.stopPending=true;return;}if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resisted){m.hp=1;m.resisted=true;m.resistPending=true;return;}m.hp=Math.max(0,m.hp-d);}
 function heal(m,d){m.hp=Math.min(m.max,m.hp+d);}
 function cancelCharge(u){if(u.vol.charging)u.vol.charging=null;}
 const TOPE_LEYENDAS=.4;
@@ -109,6 +109,7 @@ async function runTurn(acts){
     if(dead())return;const u=active(s);if(u.hp<=0||u!==start[s])continue;
     await encuentro();if(dead())return;
     if(acts[s].estrella){active(s).actuo=true;await momentoEstrella(s);B.acted.add(s);await faintCheck();if(dead())return;continue;}
+    if(B.enVilo===s){await fxRun(c=>all(pop('⏳',up(c.a,60),{size:40,d:1200}),word('EN VILO',up(c.a,96),{color:'#ff6b5a',size:20,d:1200})),s);await say(`${label(u)} sigue esperando a ver qué decide Perro Sanxe…`,'Pierde el turno.');B.acted.add(s);continue;}
     if(s===habla&&u.vol.recien&&!(MOVES[u.moves[acts[s].idx]?.id]?.prio>0))numFlot(s,'🎙️ ¡Tiene la palabra!','palabra');
     delete u.vol.hizo;await useMove(s,acts[s]);B.acted.add(s);
     await faintCheck();if(dead())return;
