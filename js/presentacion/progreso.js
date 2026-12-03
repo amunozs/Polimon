@@ -28,14 +28,16 @@ const RETOS={
 };
 const NORMALES=()=>POL.filter(p=>!p.legend).map(p=>p.id);
 
-function progresoNuevo(){return{v:1,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[]};}
+function progresoNuevo(){return{v:1,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[],vistos:['sanchez'],gira:0,trofeos:0,torneo:null,usos:{}};}
+// Rellena lo que falte en un guardado de una versión anterior
+function completarProgreso(g){const n=progresoNuevo();for(const k in n)if(g[k]===undefined)g[k]=n[k];return g;}
 let PROG=(()=>{
-  try{const g=JSON.parse(localStorage.getItem(KEY('progreso'))||'null');if(g&&g.v===1){g.c=g.c||{};return g;}}catch(_){}
+  try{const g=JSON.parse(localStorage.getItem(KEY('progreso'))||'null');if(g&&g.v===1)return completarProgreso(g);}catch(_){}
   // Primera vez con esta versión: quien ya había jugado (desbloqueó un legendario o tocó el ritmo o el sonido) empieza con todo
   let veterano=false;
   try{veterano=['legend-felipe','legend-azores','ritmo','sonido'].some(k=>localStorage.getItem(KEY(k))!==null);}catch(_){}
   const p=progresoNuevo();
-  if(veterano){p.tuto=true;p.tengo=NORMALES();p.veterano=true;}
+  if(veterano){p.tuto=true;p.tengo=NORMALES();p.vistos=POL.map(x=>x.id);p.veterano=true;}
   try{localStorage.setItem(KEY('progreso'),JSON.stringify(p));}catch(_){}
   return p;
 })();
@@ -82,7 +84,7 @@ function votosDeCombate(c){
 function cerrarCombate(won){
   const eq=B.teams[ME].map(m=>m.p.id),vivos=B.teams[ME].filter(m=>m.hp>0);
   const c={won,eq,sup:(B.st&&B.st.sup)||0,camb:(B.st&&B.st.camb)||0,perdidos:B.teams[ME].length-vivos.length,vivos:vivos.length,hpUlt:vivos.length===1?vivos[0].hp/vivos[0].max:1};
-  if(won){PROG.ganadas++;PROG.racha++;}else PROG.racha=0;
+  if(won){PROG.ganadas++;PROG.racha++;for(const id of eq)PROG.usos[id]=(PROG.usos[id]||0)+1;}else PROG.racha=0;
   // Contadores de los retos (cada uno cuenta aunque ya tengas al personaje: así sirve para la pista)
   for(const r of Object.values(RETOS))if(r.tipo==='cuenta')PROG.c[r.clave]=(PROG.c[r.clave]||0)+(r.suma(c)||0);
   const lineas=votosDeCombate(c),total=lineas.reduce((a,x)=>a+x[1],0);
@@ -108,29 +110,31 @@ function pistaSiguiente(){
 }
 
 // Ficha de un personaje que aún no tienes: su reto, su precio y el botón de fichar
-function hojaBloqueado(id){
+function hojaBloqueado(id,alFichar){
   const p=POLBY[id],r=RETOS[id];
   if(!r){openSheet(`<h2>🔒 ${esc(p.name)}</h2><p style="line-height:1.5;margin:10px 0 0">Aún no lo tienes.</p>`);return;}
   const prog=progresoReto(id),puede=PROG.votos>=r.precio;
   openSheet(`<div class="lockhd">${avs(p)}<div><h2 style="margin:0">${esc(p.name)}</h2><div class="chips">${p.types.map(chipHTML).join('')}</div></div></div>
     <div class="lockop"><b>🎯 Reto</b><p>${r.txt}</p>${prog?`<div class="lkprog">Llevas: ${prog}</div>`:''}</div>
+    ${(()=>{const k=GIRA.findIndex(x=>x.jefe===id);return k<0?'':`<div class="lockop"><b>🗺️ O gánale en la gira</b><p>Parada ${k+1}: ${GIRA[k].e} ${esc(GIRA[k].lugar)}.${k>PROG.gira?' Aún no has llegado.':''}</p></div>`;})()}
     <div class="lockop"><b>🗳️ O fíchalo con votos</b><p>Cuesta <b>${fmtVotos(r.precio)}</b> votos. Tienes ${fmtVotos(PROG.votos)}.</p>
       <button class="btn" type="button" id="btnFichar" ${puede?'':'disabled'} style="width:100%;margin-top:8px">${puede?`Fichar por ${fmtVotos(r.precio)} votos`:`Te faltan ${fmtVotos(r.precio-PROG.votos)} votos`}</button></div>
     <button class="btn ghost" type="button" id="btnVerFichaB" style="width:100%;margin-top:10px">Ver su ficha</button>`);
   $('#btnVerFichaB').onclick=()=>openFicha(p);
-  const b=$('#btnFichar');if(b)b.onclick=()=>{if(PROG.votos<r.precio)return;PROG.votos-=r.precio;desbloquear(id);closeSheet();renderGrid();pintarVotos();showUnlockNormal(id,'fichado');};
+  const b=$('#btnFichar');if(b)b.onclick=()=>{if(PROG.votos<r.precio)return;PROG.votos-=r.precio;desbloquear(id);closeSheet();renderGrid();pintarVotos();showUnlockNormal(id,'fichado',alFichar);};
 }
 
 // Celebración al conseguir un político normal (por reto o con votos)
 function showUnlockNormal(id,como,alSalir){
   const p=POLBY[id],u=$('#unlock');
-  $('#ulBox').innerHTML=`<div class="ttl">${como==='fichado'?'¡FICHAJE!':'¡RETO CONSEGUIDO!'}</div><div class="pic" id="ulPic"><img src="${IMG(id)}" alt="${esc(p.name)}"></div><div class="nm">${esc(p.name)}</div><div class="chips" style="justify-content:center">${p.types.map(chipHTML).join('')}</div><p>${como==='fichado'?'Se une a tu equipo.':RETOS[id]?RETOS[id].txt:''}</p><button class="btn" type="button" id="ulPlay">¡Genial!</button>`;
+  $('#ulBox').innerHTML=`<div class="ttl">${como==='fichado'?'¡FICHAJE!':como==='gira'?'¡SE UNE A TU EQUIPO!':'¡RETO CONSEGUIDO!'}</div><div class="pic" id="ulPic"><img src="${IMG(id)}" alt="${esc(p.name)}"></div><div class="nm">${esc(p.name)}</div><div class="chips" style="justify-content:center">${p.types.map(chipHTML).join('')}</div><p>${como==='fichado'?'Se une a tu equipo.':como==='gira'?'Le has ganado en su parada de la gira.':RETOS[id]?RETOS[id].txt:''}</p><button class="btn" type="button" id="ulPlay">¡Genial!</button>`;
   u.classList.add('on');SND.sfx('legend');
   setTimeout(()=>{$('#ulPic').classList.add('rev');SND.sfx('fanfare');SND.cry(id);},700);
   $('#ulPlay').onclick=()=>{u.classList.remove('on');if(alSalir)alSalir();};
 }
 // Varios seguidos (cuando un combate cumple más de un reto)
-function celebrarNuevos(ids,alFinal){if(!ids.length){if(alFinal)alFinal();return;}const[id,...resto]=ids;showUnlockNormal(id,'reto',()=>celebrarNuevos(resto,alFinal));}
+// ids: lista de ids (por reto) o de [id,como]
+function celebrarNuevos(ids,alFinal){if(!ids.length){if(alFinal)alFinal();return;}const[x,...resto]=ids;const[id,como]=Array.isArray(x)?x:[x,'reto'];showUnlockNormal(id,como,()=>celebrarNuevos(resto,alFinal));}
 
 // Contador de votos y de políticos en la pantalla de elegir equipo
 function pintarVotos(){

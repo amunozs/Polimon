@@ -49,7 +49,7 @@ async function startTutorial(){
   el.max=el.hp=Math.round(el.max*.8);el.st.atk=Math.round(el.st.atk*.4);el.st.spa=Math.round(el.st.spa*.4);
   B={teams:[[yo],[el]],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,tuto:true,ia:'facil',st:{sup:0,camb:0},
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
-  const myB=B;
+  const myB=B;marcarVistos(['sanchez',TUTO_RIVAL]);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
@@ -104,9 +104,9 @@ function elegirIniciales(){
       if(!PROG.tuto){PROG.tuto=true;PROG.votos+=100;}
       guardarProgreso();evento('tutorial-completado');sel.forEach(id=>evento('inicial/'+id));
       u.classList.remove('on');u.classList.remove('inisel');ABORT=true;if(skipFn)skipFn();if(B)B.over=true;
-      picked=['sanchez',...sel];show('select');renderGrid();SND.music('title');SND.sfx('fanfare');
-      setTimeout(()=>{focoEn('#btnGo');const q=()=>{quitarFoco();$('#btnGo').removeEventListener('click',q);};$('#btnGo').addEventListener('click',q);},400);
-      openSheet(`<h2>¡Ya tienes equipo! 🎉</h2><p style="line-height:1.5;margin:10px 0 0">Te he regalado <b>100 votos</b> para empezar. Pulsa <b>«¡Al debate!»</b> para tu primer combate de verdad, 3 contra 3.</p><p style="line-height:1.5;margin:8px 0 0">Los políticos en gris aún no los tienes: tócalos para ver su reto y su precio.</p>`);};
+      picked=['sanchez',...sel];marcarVistos(INICIALES);abrirHub();SND.sfx('fanfare');
+      setTimeout(()=>{focoEn('#mGira');const q=()=>{quitarFoco();$('#mGira').removeEventListener('click',q);};$('#mGira').addEventListener('click',q);},400);
+      openSheet(`<h2>¡Ya tienes equipo! 🎉</h2><p style="line-height:1.5;margin:10px 0 0">Te he regalado <b>100 votos</b> para empezar.</p><p style="line-height:1.5;margin:8px 0 0">Empieza la <b>🗺️ Gira electoral</b>: debate a debate por España. Cada parada que ganes, su protagonista se une a tu equipo.</p><p style="line-height:1.5;margin:8px 0 0">En la <b>📖 Polidex</b> verás a todos los que vas descubriendo, con su reto y su precio en votos.</p>`);};
   };
   u.classList.add('on','inisel');pinta();SND.sfx('legend');
 }

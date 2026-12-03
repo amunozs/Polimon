@@ -9,15 +9,17 @@ $('#grid').addEventListener('click',e=>{
 });
 $('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();togglePick(e.target.dataset.id);}});
 $('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===3)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
-$('#btnGo').onclick=()=>{if(picked.length===3)startBattle(picked.slice());};
+$('#btnGo').onclick=()=>{if(picked.length===3)empezarModo(picked.slice());};
 $('#btnTypes').onclick=openTypeChart;
-$('#btnMenu').onclick=()=>{SND.sfx('blip');show('title');};
+$('#btnMenu').onclick=()=>{SND.sfx('blip');if(PROG.tuto)abrirHub();else show('title');};
+$('#hubVolver').onclick=()=>{SND.sfx('blip');show('title');};
+$('#giraVolver').onclick=$('#dexVolver').onclick=()=>{SND.sfx('blip');abrirHub();};
 
 $('#btnStart').onclick=async()=>{SND.init();SND.sfx('start');const b=$('#btnStart');b.style.animation='none';b.style.background='#fff';b.style.color='var(--accent)';
   await new Promise(r=>setTimeout(r,350));b.style.cssText='';
   // Primera vez: el primer debate es el tutorial (con Perro Sanxe)
   if(!PROG.tuto||tengoNormales()<3){startTutorial();return;}
-  show('select');renderGrid();SND.music('title');};
+  abrirHub();};
 $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-height:1.55;padding-left:20px;margin:10px 0 0">
   <li>Elige a 3 políticos para tu equipo.</li>
   <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
