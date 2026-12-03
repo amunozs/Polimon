@@ -2,7 +2,7 @@
 /* =====================================================================
    PROGRESO (1 jugador): empiezas solo con Perro Sanxe, el primer combate es
    un tutorial y al ganarlo eliges a 2 más. Los demás se consiguen de dos formas,
-   como en Head Soccer: cumpliendo su reto o pagando con los votos que da cada combate.
+   ganando su parada en la gira (es la única forma; los votos son la puntuación).
    - Los legendarios siguen con su desbloqueo especial (LEGENDS en personajes.js).
    - En el modo 2 jugadores están todos los normales (para que cualquiera pueda jugar con un amigo).
    - Quien ya jugaba antes de que existiera esto empieza con todo abierto.
@@ -89,8 +89,7 @@ function cerrarCombate(won){
   for(const r of Object.values(RETOS))if(r.tipo==='cuenta')PROG.c[r.clave]=(PROG.c[r.clave]||0)+(r.suma(c)||0);
   const lineas=votosDeCombate(c),total=lineas.reduce((a,x)=>a+x[1],0);
   PROG.votos+=total;
-  const nuevos=Object.keys(RETOS).filter(id=>!PROG.tengo.includes(id)&&retoCumplido(id));
-  for(const id of nuevos){PROG.tengo.push(id);PROG.hechos.push(id);evento('personaje-conseguido/'+id);}
+  const nuevos=[];   // los políticos solo se unen en la gira (ni retos ni fichajes con votos)
   guardarProgreso();
   return{lineas,total,nuevos};
 }
@@ -99,29 +98,22 @@ function cerrarCombate(won){
 function resumenVotos(r){
   return `<div class="votres"><div class="vt">🗳️ +${fmtVotos(r.total)} votos</div>${r.lineas.map(([t,v])=>`<div class="vl"><span>${t}</span><b>+${v}</b></div>`).join('')}<div class="vtot">Tienes ${fmtVotos(PROG.votos)} votos</div>${pistaSiguiente()}</div>`;
 }
-// Lo que tienes más cerca: el personaje que puedes comprar ya o el más barato
+// Lo siguiente: la próxima parada de la gira y quién se une si la ganas
+const paradaDe=id=>GIRA.findIndex(x=>x.jefe===id);
 function pistaSiguiente(){
-  const faltan=Object.keys(RETOS).filter(id=>!PROG.tengo.includes(id));
-  if(!faltan.length)return '';
-  const compra=faltan.filter(id=>RETOS[id].precio<=PROG.votos).sort((a,b)=>RETOS[b].precio-RETOS[a].precio)[0];
-  if(compra)return `<div class="vnext">🔓 ¡Ya puedes fichar a <b>${esc(POLBY[compra].name)}</b>!</div>`;
-  const bar=faltan.sort((a,b)=>RETOS[a].precio-RETOS[b].precio)[0];
-  return `<div class="vnext">Te faltan <b>${fmtVotos(RETOS[bar].precio-PROG.votos)}</b> votos para fichar a ${esc(POLBY[bar].name)}.</div>`;
+  const k=PROG.gira;if(k>=GIRA.length)return '';
+  const p=GIRA[k],nuevo=!PROG.tengo.includes(p.jefe);
+  return `<div class="vnext">🗺️ Próxima parada: <b>${p.e} ${esc(p.lugar)}</b>${nuevo&&visto(p.jefe)?` · se une ${esc(POLBY[p.jefe].name)}`:''}</div>`;
 }
 
 // Ficha de un personaje que aún no tienes: su reto, su precio y el botón de fichar
-function hojaBloqueado(id,alFichar){
-  const p=POLBY[id],r=RETOS[id];
-  if(!r){openSheet(`<h2>🔒 ${esc(p.name)}</h2><p style="line-height:1.5;margin:10px 0 0">Aún no lo tienes.</p>`);return;}
-  const prog=progresoReto(id),puede=PROG.votos>=r.precio;
+function hojaBloqueado(id){
+  const p=POLBY[id],k=paradaDe(id);
+  const donde=k<0?'Aún no lo tienes.':`Se une a tu partido si ganas la <b>parada ${k+1} de la gira</b>: ${GIRA[k].e} ${esc(GIRA[k].lugar)}.${k>PROG.gira?' Aún no has llegado.':' ¡Ya puedes ir!'}`;
   openSheet(`<div class="lockhd">${avs(p)}<div><h2 style="margin:0">${esc(p.name)}</h2><div class="chips">${p.types.map(chipHTML).join('')}</div></div></div>
-    <div class="lockop"><b>🎯 Reto</b><p>${r.txt}</p>${prog?`<div class="lkprog">Llevas: ${prog}</div>`:''}</div>
-    ${(()=>{const k=GIRA.findIndex(x=>x.jefe===id);return k<0?'':`<div class="lockop"><b>🗺️ O gánale en la gira</b><p>Parada ${k+1}: ${GIRA[k].e} ${esc(GIRA[k].lugar)}.${k>PROG.gira?' Aún no has llegado.':''}</p></div>`;})()}
-    <div class="lockop"><b>🗳️ O fíchalo con votos</b><p>Cuesta <b>${fmtVotos(r.precio)}</b> votos. Tienes ${fmtVotos(PROG.votos)}.</p>
-      <button class="btn" type="button" id="btnFichar" ${puede?'':'disabled'} style="width:100%;margin-top:8px">${puede?`Fichar por ${fmtVotos(r.precio)} votos`:`Te faltan ${fmtVotos(r.precio-PROG.votos)} votos`}</button></div>
+    <div class="lockop"><b>🗺️ Gira electoral</b><p>${donde}</p></div>
     <button class="btn ghost" type="button" id="btnVerFichaB" style="width:100%;margin-top:10px">Ver su ficha</button>`);
   $('#btnVerFichaB').onclick=()=>openFicha(p);
-  const b=$('#btnFichar');if(b)b.onclick=()=>{if(PROG.votos<r.precio)return;PROG.votos-=r.precio;desbloquear(id);closeSheet();renderGrid();pintarVotos();showUnlockNormal(id,'fichado',alFichar);};
 }
 
 // Celebración al conseguir un político normal (por reto o con votos)
@@ -145,9 +137,9 @@ function pintarVotos(){
 
 // Tarjeta de un político bloqueado en la cuadrícula
 function cartaBloqueada(p){
-  const r=RETOS[p.id];const puede=r&&PROG.votos>=r.precio;
-  return `<div class="card locked normal${puede?' comprable':''}" role="button" tabindex="0" data-id="${p.id}">
+  const k=paradaDe(p.id);
+  return `<div class="card locked normal" role="button" tabindex="0" data-id="${p.id}">
       <div class="hd">${avs(p)}<div class="nm">${esc(p.name)}</div></div>
       <div class="chips">${p.types.map(chipHTML).join('')}</div>
-      <div class="meta">${puede?'🔓 ¡Ya puedes ficharlo!':r?`🔒 ${fmtVotos(r.precio)} votos o reto`:'🔒'}</div></div>`;
+      <div class="meta">🔒 ${k<0?'':`Gira · parada ${k+1}`}</div></div>`;
 }

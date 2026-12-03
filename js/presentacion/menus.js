@@ -51,13 +51,13 @@ function abrirHub(){
     <button class="modo rapido" type="button" id="mRapido">
       <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>Contra un equipo al azar.</small></span></button>
     <button class="modo dex" type="button" id="mDex">
-      <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos · retos y fichajes</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>`;
+      <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>`;
   $('#mGira').onclick=()=>{SND.sfx('blip');abrirGira();};
   $('#mRapido').onclick=()=>{SND.sfx('blip');MODO={tipo:'rapido'};elegirEquipo();};
   $('#mDex').onclick=()=>{SND.sfx('blip');abrirDex();};
   show('hub');SND.music('title');
 }
-const hayFichable=()=>Object.keys(RETOS).some(id=>!PROG.tengo.includes(id)&&visto(id)&&PROG.votos>=RETOS[id].precio);
+const hayFichable=()=>false;   // ya no se ficha con votos: solo se unen en la gira
 
 // ---------- Gira ----------
 function abrirGira(){
@@ -120,10 +120,10 @@ function botonesFinal(won){
 function abrirDex(){
   const ids=DEX();
   $('#dexBody').innerHTML=`<div class="dex-top"><b>${enDex()} de ${ids.length}</b> conseguidos · ${ids.filter(visto).length} vistos ${barra(enDex(),ids.length)}</div>
-    <div class="dex">${ids.map((id,i)=>{const p=POLBY[id],tengo=PROG.tengo.includes(id)||(p.legend&&UNL[id]),v=visto(id),r=RETOS[id],fich=!tengo&&v&&r&&PROG.votos>=r.precio;
+    <div class="dex">${ids.map((id,i)=>{const p=POLBY[id],tengo=PROG.tengo.includes(id)||(p.legend&&UNL[id]),v=visto(id),k=GIRA.findIndex(x=>x.jefe===id),fich=false;
       const num='#'+String(i+1).padStart(3,'0');
       if(!v)return `<button class="dx oculto${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>???</b><small>${p.legend?'Legendario':'Sin descubrir'}</small></button>`;
-      return `<button class="dx${tengo?' tuyo':' visto'}${fich?' fich':''}${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>${esc(p.name)}</b><small>${tengo?`🏅 ${(PROG.usos&&PROG.usos[id])||0} victorias`:fich?'¡Puedes ficharlo!':r?`🔒 ${fmtVotos(r.precio)} votos o reto`:'🔒 Legendario'}</small></button>`;}).join('')}</div>`;
+      return `<button class="dx${tengo?' tuyo':' visto'}${fich?' fich':''}${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>${esc(p.name)}</b><small>${tengo?`🏅 ${(PROG.usos&&PROG.usos[id])||0} victorias`:k>=0?`🔒 Gira · parada ${k+1}`:'🔒 Legendario'}</small></button>`;}).join('')}</div>`;
   $('#dexBody').querySelectorAll('.dx').forEach(b=>b.onclick=()=>{const id=b.dataset.id,p=POLBY[id];SND.sfx('blip');
     if(PROG.tengo.includes(id)||(p.legend&&UNL[id])){openFicha(p);return;}
     if(!visto(id)){const L=LEGENDS.find(x=>x.id===id);

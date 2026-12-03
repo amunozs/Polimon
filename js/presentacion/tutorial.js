@@ -100,7 +100,7 @@ async function startTutorial(){
     if(!B.ganadoTuto){await tutor('Vaya, esta vez no ha salido.','Vamos a intentarlo otra vez.');startTutorial();return;}
     SND.jingle(true);
     await tutor('¡Has ganado tu primer debate! 🎉','En los debates de verdad llevarás a 3 políticos y podrás cambiar de uno a otro cuando quieras con «🔁 Cambiar».');
-    await tutor('Cada debate te da 🗳️ votos.','Con los votos fichas a más políticos. Y cada uno tiene un reto: si lo cumples, se une gratis.');
+    await tutor('Cada debate te da 🗳️ votos.','Y para tener más políticos, a la 🗺️ Gira: en cada parada que ganes, alguien nuevo se une a tu partido.');
     elegirIniciales();
   }catch(e){if(e!==ABORTERR)console.error(e);}
 }
@@ -125,7 +125,7 @@ function elegirIniciales(){
       u.classList.remove('on');u.classList.remove('inisel');ABORT=true;if(skipFn)skipFn();if(B)B.over=true;
       picked=['sanchez',...sel];marcarVistos(INICIALES);abrirHub();SND.sfx('fanfare');
       setTimeout(()=>{focoEn('#mGira');const q=()=>{quitarFoco();$('#mGira').removeEventListener('click',q);};$('#mGira').addEventListener('click',q);},400);
-      openSheet(`<h2>¡Ya tienes equipo! 🎉</h2><p style="line-height:1.5;margin:10px 0 0">Te he regalado <b>100 votos</b> para empezar.</p><p style="line-height:1.5;margin:8px 0 0">Empieza la <b>🗺️ Gira electoral</b>: debate a debate por España. Cada parada que ganes, su protagonista se une a tu equipo.</p><p style="line-height:1.5;margin:8px 0 0">En la <b>📖 Polidex</b> verás a todos los que vas descubriendo, con su reto y su precio en votos.</p>`);};
+      openSheet(`<h2>¡Ya tienes equipo! 🎉</h2><p style="line-height:1.5;margin:10px 0 0">Te he regalado <b>100 votos</b> para empezar.</p><p style="line-height:1.5;margin:8px 0 0">Empieza la <b>🗺️ Gira electoral</b>: debate a debate por España. Cada parada que ganes, su protagonista se une a tu equipo.</p><p style="line-height:1.5;margin:8px 0 0">En la <b>📖 Polidex</b> verás a todos los que vas descubriendo y en qué parada se unen.</p>`);};
   };
   u.classList.add('on','inisel');pinta();SND.sfx('legend');
 }
