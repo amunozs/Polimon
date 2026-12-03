@@ -166,8 +166,8 @@ const ESC={
     await entra(mapa,400);
     const verde=mapa.querySelector('.verde');
     verde.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:2600*FXS(),fill:'forwards',easing:'ease-in-out'});
-    const galope=(async()=>{for(let i=0;i<3;i++){SND.sfx('hooves');await fly('🐎',P(W+40,H*(.35+i*.2)),P(-40,H*(.42+i*.2)),{size:40+i*6,d:850});}})();
-    await all(cuenta(ano,722,1492,2600,n=>n,null),galope);
+    const carga=(async()=>{for(let i=0;i<3;i++){SND.sfx('hooves');const w=80+i*16;await run(galope(w,true),[{transform:T(P(W+w,H*(.35+i*.2))),opacity:1},{transform:T(P(-w,H*(.42+i*.2))),opacity:1}],850,{ease:'linear'});}})();
+    await all(cuenta(ano,722,1492,2600,n=>n,null),carga);
     SND.sfx('thud');SND.sfx('chant');
     await all(shake(500,8),word('¡SANTIAGO Y CIERRA ESPAÑA!',P(W/2,H*.5),{color:'#fff3c4',size:19,d:1500,rot:-5}),ring(P(W/2,H*.5),{color:'#3fa34d',size:90,d:900}));
     await sale(cp,350);
@@ -292,7 +292,7 @@ const ESC={
 
 // Ataques de los momentos: el remate después de la escena
 Object.assign(FX,{
-  est_reconquista:async c=>{SND.sfx('hooves');await all(fly('🐎',side(c,-30),c.b,{size:62,d:520,s0:.8,s1:1.3}),lunge(c,{dist:60}));await all(shake(500,10),burst(['💥','🛡️','🐎'],c.b,{n:8,r:70,size:26}),word('¡RECONQUISTA!',up(c.b,90),{color:'#3fa34d',size:24,d:1000}));},
+  est_reconquista:async c=>{SND.sfx('hooves');const dir=c.b.x>c.a.x?1:-1;await all(run(galope(140,dir<0),[{transform:T(side(c,-30),.8),opacity:1},{transform:T(c.b,1.25),opacity:1}],620,{ease:'ease-in'}),lunge(c,{dist:60}));await all(shake(500,10),burst(['💥','🛡️','🐎'],c.b,{n:8,r:70,size:26}),word('¡RECONQUISTA!',up(c.b,90),{color:'#3fa34d',size:24,d:1000}));},
   est_waterloo:async c=>{SND.sfx('pow');await all(fly('🥸',up(c.a,40),c.b,{size:54,d:420,spin:360,arc:80}),lunge(c,{dist:50}));await all(burst(['💥','🚗'],c.b,{n:6,r:60,size:26}),shake(400,8));},
   est_viral:async c=>{
     SND.sfx('tweet');

@@ -489,3 +489,7 @@
 .fxi img.fxobj{display:block;height:auto;filter:drop-shadow(0 4px 0 #0007)}
 .sprite .chalet img.chimg,.pod.me .sprite .chalet img.chimg{position:absolute;left:50%;bottom:-4px;width:150%;max-width:none;height:auto;transform:translateX(-50%);filter:drop-shadow(0 4px 0 #0008)}
 .sprite.subbed .chalet img.chimg{opacity:1}
+
+.fxi .galope{position:relative;aspect-ratio:320/200;filter:drop-shadow(0 4px 0 #0007)}
+.fxi .galope img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.fxi .galope img.on{opacity:1}

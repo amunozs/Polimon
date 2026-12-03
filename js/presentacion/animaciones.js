@@ -33,6 +33,14 @@ function tint(s,filter,d=700,delay=0){return sprA(s,[{filter:'none'},{filter,off
 function glow(s,color,d=900){return sprA(s,[{filter:'drop-shadow(0 0 0 transparent)'},{filter:`drop-shadow(0 0 14px ${color}) brightness(1.15)`,offset:.5},{filter:'drop-shadow(0 0 0 transparent)'}],d);}
 const all=(...p)=>Promise.all(p);
 // Dibujo de un objeto (img/obj/<nombre>.webp) para usarlo con fly(), pop()…; flip lo da la vuelta
+// Caballo de Santi al galope: tres dibujos que se alternan (mirando a la derecha; flip para la izquierda)
+['caballo1','caballo2','caballo3','chalet','falcon'].forEach(n=>{const i=new Image();i.src=`img/obj/${n}.webp`;});
+function galope(w,flip){
+  const e=mk(`<div class="galope" style="width:${w}px${flip?';transform:scaleX(-1)':''}">${[1,2,3].map(i=>`<img src="img/obj/caballo${i}.webp" alt=""${i===1?' class="on"':''}>`).join('')}</div>`,16);
+  const im=e.querySelectorAll('img');let k=0;
+  const iv=setInterval(()=>{if(!e.isConnected){clearInterval(iv);return;}im[k].classList.remove('on');k=(k+1)%3;im[k].classList.add('on');},110*FXS());
+  return e;
+}
 const objImg=(n,w,flip)=>`<img class="fxobj" src="img/obj/${n}.webp" alt="" style="width:${w}px${flip?';transform:scaleX(-1)':''}">`;
 // Pone a un personaje por delante del fundido negro sin que los efectos queden debajo de él
 function subirFila(s,on){const row=$('#sp'+s).closest('.row');row.style.zIndex=on?'7':'';$('#fx').classList.toggle('alto',!!on);}
@@ -331,7 +339,7 @@ const FX={
     letterbox(2300);
     await all(cam(c,{z:1.12,d:900}),word('¡SANTIAGOOO!',up(c.a,70),{color:'#f3c34d',size:24,d:1100,rot:-4}));
     const dir=c.b.x>c.a.x?1:-1,y=c.b.y+16;
-    const hz=mk('<span style="display:inline-block;transform:scaleX('+(dir>0?-1:1)+')">🐎</span>',72);
+    const hz=galope(150,dir<0);
     await all(run(hz,[{transform:T(P(c.a.x-dir*60,c.a.y),.7,0),opacity:1},{transform:T(P((c.a.x+c.b.x)/2,(c.a.y+c.b.y)/2-30),1,-dir*8),opacity:1,offset:.55},{transform:T(P(c.b.x+dir*W*.6,y),1.2,dir*6),opacity:1}],1100,{ease:'ease-in'}),
       lunge(c,{dist:90,d:700}),rain('💨',P((c.a.x+c.b.x)/2,(c.a.y+c.b.y)/2+30),{n:8,size:22,spread:160,h:10,stagger:70,d:700}));
     shake(500,12);SND.sfx('thud');await all(burst(['💥','💨','🐾'],c.b,{n:9,size:24,r:70}),flashScr('#f3c34d',260));
