@@ -209,8 +209,7 @@ body.retado #btnMenu{display:none}
 .modo .mr.aviso{font-size:11px;font-weight:800;background:var(--gold);color:var(--ink);padding:4px 8px;border-radius:999px;animation:comprable 1.6s ease-in-out infinite}
 .modo.gira{background:linear-gradient(135deg,#c8452c,#8e2a1c);border-color:#ffb199;padding:18px 14px}
 .modo.gira .mt b{font-size:21px;white-space:nowrap}
-.modo.torneo{background:linear-gradient(135deg,#9a7414,#5e4508);border-color:#f3c34d88}
-.modo.dex{background:linear-gradient(135deg,#2f6b4f,#1a3d2d);border-color:#7dbb6288}
+.modo.dex{display:flex;background:linear-gradient(135deg,#2f6b4f,#1a3d2d);border-color:#7dbb6288}
 .modo.cerrado{filter:grayscale(.75) brightness(.8)}
 .mini{position:relative;display:inline-block;width:34px;height:34px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff44;overflow:hidden;margin-left:-6px;vertical-align:middle}
 .mini:first-child{margin-left:0}

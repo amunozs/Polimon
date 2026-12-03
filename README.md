@@ -43,7 +43,7 @@ js/
     pantallas.js        inicio, selección, fichas, flujo del combate y final
     progreso.js         votos, retos y fichajes para conseguir personajes (1 jugador)
     tutorial.js         el primer combate guiado con Perro Sanxe
-    menus.js            menú de 1 jugador: gira, torneo, debate rápido y Polidex
+    menus.js            menú de 1 jugador: gira, debate rápido y Polidex
   inicio.js             conecta los botones y arranca (en pre, botón para desbloquear legendarios)
   qr.js                 dibuja el QR del enlace de reto
 img/                    personajes (<id>.webp, 320×320 con fondo transparente)
@@ -80,7 +80,7 @@ Los ficheros se cargan en ese orden desde `index.html`. Todos comparten las mism
 
 ## Progreso: conseguir personajes (1 jugador)
 
-- En 1 jugador hay un menú propio (`js/presentacion/menus.js`): **🗺️ Gira electoral** (10 paradas en orden con el rival a la vista; al ganar una por primera vez, su protagonista se une a tu equipo), **🏆 Torneo** (3 rondas seguidas, se abre con 6 políticos; copa y 300 votos), **⚡ Debate rápido** y **📖 Polidex** (los que no has visto salen como «???», como en la Pokédex). En la selección de equipo solo salen los tuyos.
+- En 1 jugador hay un menú propio (`js/presentacion/menus.js`): **🗺️ Gira electoral** (10 paradas en orden con el rival a la vista; al ganar una por primera vez, su protagonista se une a tu equipo), **⚡ Debate rápido** y **📖 Polidex** (los que no has visto salen como «???», como en la Pokédex). En la selección de equipo solo salen los tuyos.
 - Se empieza solo con Perro Sanxe. El primer combate es un **tutorial** guiado contra Pablo Ex-Coletas (flojito, no se puede perder) que explica la pantalla, los ataques y los tipos. Al ganarlo se eligen 2 de 3 iniciales (Isabel Libertad, Yoli Sonrisas y Puchi Esteladas) y desde ahí los combates son siempre 3 contra 3.
 - Cada combate da **votos** (100 por ganar, +50 sin perder a nadie, +20 por súper eficaz hasta 3, +50 con racha de 3 o más; 30 si pierdes).
 - Cada político se consigue **con su reto** o **pagando votos** (300 a 1.000). Los retos van sumando de combate en combate («7 de 12 súper eficaces»). Todo está en `js/presentacion/progreso.js` → `RETOS`.

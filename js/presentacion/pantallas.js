@@ -165,7 +165,7 @@ function headline(){
 }
 // Azores aparece por sorpresa al ganar con Felipe en el equipo: para desbloquearlo hay que ganarle
 // con lo que te quede (sin curarse). Si pierdes, el combate anterior sigue contando como ganado.
-const tocaJefe=won=>won&&!ONLINE&&!B.jefe&&MODO.tipo!=='torneo'&&!UNL.azores&&B.teams[0].some(m=>m.p.id==='felipe')&&B.teams[0].some(m=>m.hp>0);
+const tocaJefe=won=>won&&!ONLINE&&!B.jefe&&!UNL.azores&&B.teams[0].some(m=>m.p.id==='felipe')&&B.teams[0].some(m=>m.hp>0);
 async function jefeAzores(){
   const prev=B;
   B={...prev,teams:[prev.teams[0],[makeMon('azores',1)]],act:[prev.act[0],0],over:false,acted:new Set(),resolve:null,lastKO:null,jefe:true,
