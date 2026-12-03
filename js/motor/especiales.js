@@ -416,7 +416,7 @@ async function fxEuro(c){
   const cae=run(mon,[{transform:T(P(c.b.x,-90),1.8)+' rotateY(0deg)',opacity:1},{transform:T(c.b,1.1)+' rotateY(1080deg)',opacity:1,offset:.85},{transform:T(c.b,1.25)+' rotateY(1080deg)',opacity:0}],1100,{delay:500,ease:'ease-in'});
   await all(cont,...est,(async()=>{await sleep(1430);SND.sfx('pow');await all(flashScr('#ffd700',320),shake(650,18),ring(c.b,{color:'#ffd700',size:70,d:750}),ring(c.b,{color:'#1c3f9e',size:60,d:750,delay:120}),burst(['🪙','💶','★'],c.b,{n:12,r:90,size:24,d:850}));})(),cae);
 }
-Object.assign(FX,{espana:fxEspana,euro:fxEuro});
+Object.assign(FX,{espana:fxEspana,euro:fxEuro,mesa:c=>fxMesa(c),gato:c=>fxGato(c)});
 
 // Váyase: el rival se tiene que ir del plató y entra otro de su equipo al azar
 async function echarDelPlato(s){
@@ -581,20 +581,33 @@ async function pactar(s){
 const CHAPA_DANO=8,CHAPA_SUENO=.25; // 1/8 de la vida y 25% de dormir
 const CHAPAS=['«Mire usted…»','«Como ya dije en 1996…»','«España va bien.»','«Bla, bla, bla…»','«Créanme.»','«Yo ya lo advertí.»','«Le voy a explicar…»','«En la FAES decimos…»'];
 async function fxChapa(c,larga){
-  const el=$('#sp'+c.s),img=el.querySelector('img'),antes=img?img.src:'';
-  await sprA(c.s,[{transform:'none'},{transform:'scale(0,1)'}],180);
-  if(img)img.src=IMG('azores-mesa');el.classList.add('mesa');
   SND.sfx('thud');
-  await sprA(c.s,[{transform:'scale(0,1)'},{transform:'scale(1.15,.9)'},{transform:'none'}],260,{ease:'ease-out'});
+  await sprA(c.s,[{transform:'none'},{transform:'scale(1.12,.92)'},{transform:'none'}],260,{ease:'ease-out'});
   const n=larga?5:3,tic=setInterval(()=>SND.sfx('blipbeep'),260);
   const frases=shuffle(CHAPAS).slice(0,n);
   await all(...frases.map((t,i)=>fly(`<span class="chapa">${t}</span>`,up(c.a,30),P(c.b.x+(i%2?24:-24),c.b.y-20),{d:900,size:13,arc:40+i*12,delay:i*(larga?380:300),ease:'ease-in-out'})),
     rise(['💬','🗯️'],up(c.a,40),{n:n,size:20,spread:60,stagger:240}),
     (async()=>{await sleep(larga?900:600);SND.sfx('yawn');await all(pop('🥱',P(c.b.x+36,c.b.y-46),{size:34,d:1000}),sprA(c.t,[{transform:'none'},{transform:'rotate(-6deg) translateY(4px)'},{transform:'none'}],900));})());
   clearInterval(tic);
+}
+// Pies encima de la mesa: el muñeco del rancho, solo durante este ataque
+async function fxMesa(c){
+  const el=$('#sp'+c.s),img=el.querySelector('img'),antes=img?img.src:'';
+  await sprA(c.s,[{transform:'none'},{transform:'scale(0,1)'}],180);
+  if(img)img.src=IMG('azores-mesa');el.classList.add('mesa');
+  SND.sfx('thud');
+  await sprA(c.s,[{transform:'scale(0,1)'},{transform:'scale(1.15,.9)'},{transform:'none'}],260,{ease:'ease-out'});
+  await all(pop('🤠',P(c.a.x+(c.b.x>c.a.x?70:-70),c.a.y-40),{size:40,d:1300}),word('TEXAS',up(c.a,95),{color:'#ffd36b',size:22,d:1300,delay:200}),
+    rise(['🌵','⭐','💨'],c.a,{n:5,size:20,spread:110}),(async()=>{await sleep(500);SND.sfx('up');await glow(c.s,'#ffd36b',800);})());
   await sprA(c.s,[{transform:'none'},{transform:'scale(0,1)'}],160);
   el.classList.remove('mesa');if(img)img.src=antes||monImg(active(c.s));
   await sprA(c.s,[{transform:'scale(0,1)'},{transform:'none'}],200);
+}
+async function fxGato(c){
+  SND.sfx('whoosh');
+  await all(fly('🐁',up(c.a,10),P(c.b.x,c.b.y+10),{size:26,d:600,arc:30}),fly('🐈',side(c,-20),c.b,{size:46,d:700,delay:150,arc:60}),lunge(c,{dist:40,delay:300}));
+  SND.sfx('slap');
+  await all(burst(['💥','🐾','🐾'],c.b,{n:7,r:55,size:22}),word('¡ZAS!',up(c.b,70),{color:'#ffd36b',size:26,d:800}),shake(300,6));
 }
 async function darChapa(s){
   const u=active(s),t=active(1-s);

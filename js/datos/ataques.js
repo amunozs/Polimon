@@ -629,6 +629,30 @@ const MOVES = {
     quip: 'Gabardina, gafas de sol… y a la clandestinidad.'
   },
 
+  gato: {
+    name: 'Gato que caza ratones',
+    type: 'epi',
+    cat: 'P',
+    power: 80,
+    acc: 100,
+    pp: 10,
+    contact: 1,
+    neutro: 1,
+    desc: 'Da igual que el gato sea blanco o negro: nunca es poco eficaz contra nadie (se salta la tabla de tipos cuando le perjudica).',
+    quip: '«Gato blanco o gato negro, lo importante es que cace ratones.»'
+  },
+
+  mesa: {
+    name: 'Pies encima de la mesa',
+    type: 'cas',
+    cat: 'X',
+    pp: 5,
+    target: 'self',
+    eff: {kind:'mesa'},
+    desc: 'En el rancho de Texas, con los pies encima de la mesa: le sube mucho la Velocidad y le sube el Ataque y el Ataque Esp.',
+    quip: '«Estamos trabajando en ello.»'
+  },
+
   pana: {
     name: 'Chaqueta de pana',
     type: 'asa',

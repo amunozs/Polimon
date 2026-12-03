@@ -133,7 +133,7 @@ function showMoves(){
   $('#msgText').textContent=`¿Qué argumento usa ${dispName(m)}?`;$('#msgSub').hidden=true;$('#msg').classList.remove('ready','tweet','tilt');
   const any=m.moves.some(x=>x.pp>0);
   const perm=dz?shuffle([0,1,2,3]):[0,1,2,3];
-  const btns=any?m.moves.map((x,i)=>{const shown=m.moves[perm[i]];const mv=MOVES[shown.id];const e=mv.cat==='X'?1:eff(mv.type,foe.types);const et=mv.cat==='X'?'':effTxt(e);
+  const btns=any?m.moves.map((x,i)=>{const shown=m.moves[perm[i]];const mv=MOVES[shown.id];const e=mv.cat==='X'?1:mv.neutro?Math.max(1,eff(mv.type,foe.types)):eff(mv.type,foe.types);const et=mv.cat==='X'?'':effTxt(e);
     const pw=mv.cat==='X'?'Estado':mv.multi?`Pot ${mv.power}×${mv.multi===2?'3-6':'2-5'}`:'Pot '+(mv.eruption?Math.max(1,Math.floor(mv.power*m.hp/m.max)):mv.power);
     return `<button class="move${m.pana?' f82':''}" type="button" data-i="${i}" style="--tc:${TYPES[mv.type].c}" ${x.pp<=0?'disabled':''}>
       ${et?`<span class="ef${e<1?' bad':''}">${et}</span>`:''}<b>${esc(dk?slur(mv.name,true):mv.name)}</b>

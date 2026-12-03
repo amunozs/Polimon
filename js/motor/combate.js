@@ -41,7 +41,7 @@ function calcDamage(u,t,mv,crit,rand){
   if(crit)d=Math.floor(d*1.5);
   d=Math.floor(d*rand);
   if(mv.type&&u.types.includes(mv.type))d=Math.floor(d*1.5);
-  d=Math.floor(d*(mv.siempreSuper||(u!==t&&enCielo(u,mv))?2:eff(mv.type,t.types)));   // ⭐ Asaltar los cielos: Asamblea siempre súper eficaz
+  d=Math.floor(d*(mv.siempreSuper||(u!==t&&enCielo(u,mv))?2:mv.neutro?Math.max(1,eff(mv.type,t.types)):eff(mv.type,t.types)));   // ⭐ Asaltar los cielos: Asamblea siempre súper eficaz
   if(phys&&u.status==='brn')d=Math.floor(d*.5);
   if(u!==t&&RIV[rivKey(u.p.id,t.p.id)])d=Math.floor(d*1.2);
   if(mv.vsPP&&PP_IDS.has(t.p.id))d=d*2;
@@ -182,7 +182,7 @@ async function attack(s,mv,id){
   if(await noLeEncuentra(t))return;
   if(t.vol.vase>0){SND.sfx('lock');await say('El jarrón chino aguanta el golpe.','Tiene mucho valor, pero nadie sabe dónde ponerlo.');return;}
   if(!accuracyOK(s,mv)){await fxRun(fxMiss,s);await say('¡El argumento no ha llegado!');return;}
-  let e=mv.siempreSuper||enCielo(u,mv)?2:eff(mv.type,t.types);
+  let e=mv.siempreSuper||enCielo(u,mv)?2:mv.neutro?Math.max(1,eff(mv.type,t.types)):eff(mv.type,t.types);
   if(e===0){await say(`No le afecta a ${label(t)}. Ni se inmuta.`);return;}
   if(mv.coin){
     const heads=azar()<.5;await fxRun(c=>fxCoin(c,heads),s);
@@ -292,6 +292,9 @@ async function statusMove(s,mv,id){
   if(mv.target==='self'){
     if(k==='heal'){if(u.hp>=u.max&&!mv.eff.charm){await say('¡Pero ya tiene todos los PS!');return;}await playFX(id,s);SND.sfx('heal');heal(u,Math.floor(u.max*mv.eff.frac));await say(`${label(u)} recupera PS.`);if(mv.eff.charm&&t.hp>0&&!isAway(t)&&!(t.vol.sub>0))await boost(t,{atk:-1},u);return;}
     if(k==='boost'){await playFX(id,s);await boost(u,mv.eff.boosts,u);return;}
+    if(k==='mesa'){if(u.stages.spe>=6&&u.stages.atk>=6&&u.stages.spa>=6){await say('¡Ya no se puede poner más cómodo!');return;}
+      await playFX(id,s);u.stages.spe=Math.min(6,u.stages.spe+2);u.stages.atk=Math.min(6,u.stages.atk+1);u.stages.spa=Math.min(6,u.stages.spa+1);SND.sfx('up');renderPlates();
+      await say(`${label(u)} se pone cómodo en el rancho.`,'¡Sube mucho su Velocidad y le suben el Ataque y el Ataque Esp.!');return;}
     if(k==='protect'){const ch=Math.pow(1/3,u.vol.protectCount||0);if(azar()<ch){u.vol.protect=true;u.vol.protectCount=(u.vol.protectCount||0)+1;await playFX(id,s);await say(`${label(u)} se esconde en el maletero. Nadie le encuentra.`);}else{u.vol.protectCount=0;await say('¡Pero esta vez le han pillado! Ha fallado.');}return;}
     if(k==='sub'){const c=Math.floor(u.max/4);if(u.vol.sub>0){await say('¡Ya está atrincherado en el chalet!');return;}if(u.hp<=c){await say('¡No le quedan fuerzas ni para el chalet!');return;}await playFX(id,s);hurt(u,c);u.vol.sub=c;renderPlates();await say(`${label(u)} se encierra en su chalet.`,'El chalet recibirá los golpes hasta derrumbarse.');return;}
     if(k==='peugeot'){B.animating=true;await playFX('peugeot',s);B.animating=false;u.vol.away=1;$('#sp'+s).classList.add('gone');renderPlates();await say(`${label(u)} se va de gira por España en su Peugeot.`,'Volverá en dos turnos.');return;}

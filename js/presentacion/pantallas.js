@@ -54,8 +54,8 @@ function moveMeta(m,pp){
 }
 // Segunda forma de los legendarios (para la ficha)
 const FORMA2={
-  felipe:{img:'felipe82',alt:'Forma del 82',nota:'Con «Chaqueta de pana» se transforma en el Felipe del 82. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumentos de la forma del 82',moves:F82},
-  azores:{img:'azores-playa',alt:'Forma Rompecorazones',nota:'Con «Afeitar el bigote» pasa a la forma Rompecorazones. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumento de la forma Rompecorazones',moves:Object.values(PLAYA)}
+  felipe:{img:'felipe82',alt:'Forma del 82',nota:'Con su momento estrella, «Chaqueta de pana», se transforma en el Felipe del 82. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumentos de la forma del 82',moves:F82},
+  azores:{img:'azores-playa',alt:'Forma Rompecorazones',nota:'Con su momento estrella, «Afeitar el bigote», pasa a la forma Rompecorazones. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumento de la forma Rompecorazones',moves:Object.values(PLAYA)}
 };
 function openFicha(p,mon){
   const tot=p.base.reduce((a,b)=>a+b,0);

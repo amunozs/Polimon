@@ -184,7 +184,7 @@ const POL = [
     types: ['epi'],
     base: [100,105,100,105,100,105],
     ability: 'chapa',
-    moves: ['afeitar','catalan','adm','vayase'],
+    moves: ['mesa','catalan','adm','vayase'],
     entry: '«España va bien.»',
     ko: '«Me voy a escribir mis memorias. En tres tomos.»'
   },
@@ -197,7 +197,7 @@ const POL = [
     types: ['epi'],
     base: [100,100,100,100,100,100],
     ability: 'jarron',
-    moves: ['cambio','otan','giratoria','pana'],
+    moves: ['cambio','otan','giratoria','gato'],
     entry: '«Por el cambio.»',
     ko: '«Me voy a Gas Natural.»'
   },
@@ -222,7 +222,7 @@ const LV=50;
 const F82=['rosa','ave','votos','hijo'];
 
 // Forma Rompecorazones de Azores: «Afeitar el bigote» pasa a ser «500 abdominales»
-const PLAYA={afeitar:'abdominales',catalan:'espana',adm:'euro'}; // ataques que cambian en la forma Rompecorazones (Váyase se queda)
+const PLAYA={mesa:'abdominales',catalan:'espana',adm:'euro'}; // ataques que cambian en la forma Rompecorazones (Váyase se queda)
 
 // Legendarios: cómo se desbloquea cada uno (en este orden)
 //   pista: lo que se ve en la carta bloqueada · gana(equipo): ¿esta victoria lo desbloquea?

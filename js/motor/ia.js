@@ -14,10 +14,9 @@ function aiChoose(){const a=iaActual()==='listo'?aiChooseListo():aiChooseFacil()
 function quizaEstrella(a){
   if(!B||!a||a.type!=='move'||a.away||a.vase||a.forced||!estrellaDisponible(1))return a;
   const me=active(1),foe=active(0),id=me.p.id,vida=me.hp/me.max,suya=foe.hp/foe.max;
-  if(ESTRELLAS[id].mov)return a;                       // los legendarios ya eligen su transformación como un ataque más
   const eq=B.teams[1],caidos=eq.filter(m=>m.hp<=0).length,media=eq.reduce((a,m)=>a+m.hp/m.max,0)/eq.length;
   const vale={sanchez:vida<.4,feijoo:vida>.5,ayuso:vida>.4,almeida:suya>.4&&!foe.status,abascal:suya>.3,iglesias:vida>.45,
-    yolanda:caidos>0||media<.55,puigdemont:suya>.35,rufian:suya>.4,rajoy:vida>.5&&!(me.vol.sub>0),colau:vida<.6}[id];
+    yolanda:caidos>0||media<.55,puigdemont:suya>.35,rufian:suya>.4,rajoy:vida>.5&&!(me.vol.sub>0),colau:vida<.6,felipe:vida<.9,azores:vida<.9}[id];
   if(vale&&(iaActual()==='listo'||Math.random()<.5))return{type:'move',estrella:true};
   return a;
 }
@@ -99,7 +98,7 @@ function aiChooseListo(){
       else if(k==='peugeot')sc=hpF<.45?58:0;
       else if(k==='retype'){const lt=me.vol.lastHitType||foe.types[0];sc=eff(lt,me.types)>=1?26:3;}
       else if(k==='otan')sc=(!me.vol.otanCount&&threat>.25)?24:0;
-      else if(k==='afeitar')sc=me.playa?0:200;
+      else if(k==='mesa')sc=(hpF>.5&&me.stages.spe<2&&threat<.45)?34:2;
       else if(k==='isidoro')sc=me.vol.isidoro>0?0:30;
       else if(k==='swaphp')sc=foeAway?0:Math.max(0,(foe.hp/foe.max-hpF)*130);
       else if(k==='cap')sc=(!me.vol.cap&&threat>.3)?30:2;
