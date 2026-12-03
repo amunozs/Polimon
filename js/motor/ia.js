@@ -9,14 +9,15 @@
 
 // En 1 jugador cada combate decide su rival (B.ia, ver iaDelRival en progreso.js); si no, manda config.js
 const iaActual=()=>(B&&B.ia)||CONFIG.rival;
-function aiChoose(){const a=iaActual()==='listo'?aiChooseListo():aiChooseFacil();return quizaInterrumpe(a);}
-// La máquina también tiene su «Interrumpir»: lo usa si es más lenta y así tumba al rival o se salva de caer
-function quizaInterrumpe(a){
-  if(!B||!a||a.type!=='move'||a.away||a.vase||a.forced||a.struggle)return a;
-  B.interrumpido=B.interrumpido||[false,false];if(B.interrumpido[1])return a;
-  const me=active(1),foe=active(0);if(stat(me,'spe')>=stat(foe,'spe'))return a;
-  const tumba=estDmg(me,foe,me.moves[a.idx].id)>=foe.hp,apurado=me.hp<me.max*.35;
-  if((tumba||apurado)&&(iaActual()==='listo'||Math.random()<.5))return{...a,interrumpe:true};
+function aiChoose(){const a=iaActual()==='listo'?aiChooseListo():aiChooseFacil();return quizaEstrella(a);}
+// La máquina también tiene su momento estrella: lo usa cuando le sale a cuenta (el fácil, la mitad de esas veces)
+function quizaEstrella(a){
+  if(!B||!a||a.type!=='move'||a.away||a.vase||a.forced||!estrellaDisponible(1))return a;
+  const me=active(1),foe=active(0),id=me.p.id,vida=me.hp/me.max,suya=foe.hp/foe.max;
+  if(ESTRELLAS[id].mov)return a;                       // los legendarios ya eligen su transformación como un ataque más
+  const vale={sanchez:vida<.4,ayuso:vida<.5,colau:vida<.5,feijoo:vida>.6,iglesias:vida>.5,rajoy:vida>.5&&!(me.vol.sub>0),
+    almeida:suya>.5&&!foe.status,abascal:suya>.35,rufian:suya>.35,yolanda:suya>.35&&B.teams[1].filter(m=>m.hp>0).length>=2,puigdemont:suya>.35}[id];
+  if(vale&&(iaActual()==='listo'||Math.random()<.5))return{type:'move',estrella:true};
   return a;
 }
 function aiReplace(){return iaActual()==='listo'?aiReplaceListo():aiReplaceFacil();}

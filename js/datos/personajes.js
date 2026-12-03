@@ -133,7 +133,7 @@ const POL = [
     name: 'Yoli Sonrisas',
     short: 'Yoli Sonrisas',
     types: ['asa'],
-    base: [80,82,100,83,100,80],
+    base: [80,82,100,95,100,80],
     ability: 'regeneracion',
     moves: ['escucha','sonrisa','jornada','huelga'],
     entry: 'Viene a escuchar.',

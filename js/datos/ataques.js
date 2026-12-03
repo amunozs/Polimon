@@ -19,7 +19,7 @@ const MOVES = {
     pp: 2,
     target: 'self',
     eff: {kind:'peugeot'},
-    desc: 'Se va de gira dos turnos: nadie le puede atacar y vuelve con el 60% de los PS recuperado.',
+    desc: 'Se va de gira dos turnos: nadie le puede atacar y vuelve con el 40% de los PS recuperado.',
     quip: 'Arranca el Peugeot y se va a recorrer España.'
   },
 
@@ -275,7 +275,7 @@ const MOVES = {
     type: 'asa',
     cat: 'S',
     power: 130,
-    acc: 90,
+    acc: 100,
     pp: 5,
     selfBoost: {spa:-2},
     desc: 'Muy potente, pero luego −2 Ataque Esp.',
@@ -347,7 +347,7 @@ const MOVES = {
     acc: 100,
     pp: 10,
     charge: 'law',
-    veto: .25,
+    veto: .1,
     chargeMsg: 'registra la ley. Se vota en el próximo turno…',
     desc: 'Un turno para registrarla y al siguiente, golpe muy fuerte. 25% de que la tumbe el Congreso. Con terrazas, sale sin esperar.',
     quip: '¡Votación en el Congreso!'

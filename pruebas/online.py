@@ -39,7 +39,7 @@ def servir():
 # Jugador automático: pulsa al azar ataques, relevos y carpetas de Gestión
 AUTO="""(()=>{window.__res=undefined;
   const of=finish;finish=function(w){window.__res=w;window.__hp=JSON.stringify(B.teams.map(t=>t.map(m=>m.hp)));return of.apply(this,arguments);};
-  setInterval(()=>{const b=[...document.querySelectorAll('#controls .move:not([disabled]), #controls .swi:not([disabled]), #controls .gbtn, #controls #cInt:not([disabled]):not(.on)')];if(b.length)b[Math.floor(Math.random()*b.length)].click();},60);})()"""
+  setInterval(()=>{const b=[...document.querySelectorAll('#controls .move:not([disabled]), #controls .swi:not([disabled]), #controls .gbtn, #controls #cEst:not([disabled]), #estOk')];if(b.length)b[Math.floor(Math.random()*b.length)].click();},60);})()"""
 EQUIPO_A="picked=shuffle(POL.filter(p=>!p.legend).map(p=>p.id)).slice(0,3);if(Math.random()<.3)picked[0]='felipe';if(!picked.includes('feijoo'))picked[1]='feijoo';renderGrid();"
 EQUIPO_B="picked=shuffle(POL.filter(p=>!p.legend&&p.id!=='feijoo').map(p=>p.id)).slice(0,3);if(!picked.includes('puigdemont'))picked[2]='puigdemont';if(Math.random()<.5)picked[0]='azores';renderGrid();"
 

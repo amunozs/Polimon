@@ -25,13 +25,12 @@ function hurt(m,d){if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resis
 function heal(m,d){m.hp=Math.min(m.max,m.hp+d);}
 function cancelCharge(u){if(u.vol.charging)u.vol.charging=null;}
 const TOPE_LEYENDAS=.4;
-// Ningún ataque quita más de la mitad de la vida de una vez (sumando todos sus golpes): nadie cae sin poder hacer nada
-const TOPE_GOLPE=.5;
 // Vida un 40% menor que en Pokémon, para que los debates duren menos turnos
 const VIDA=.6;
 function calcDamage(u,t,mv,crit,rand){
   let power=mv.power;
   if(mv.racha)power+=mv.racha*((u.vol&&u.vol.rachaN)||0);
+  if(mv.sumar&&B)power=50*B.teams[u.side].filter(m=>m.hp>0).length;   // ⭐ Sumar: 50 por cada uno en pie
   if(mv.eruption)power=Math.max(1,Math.floor(mv.power*u.hp/u.max));
   const pin=PINCH[u.p.ability];if(pin&&pin===mv.type&&u.hp<=u.max/3)power*=1.5;
   if(u.vol&&u.vol.drunk)power*=1.3;
@@ -43,7 +42,8 @@ function calcDamage(u,t,mv,crit,rand){
   if(crit)d=Math.floor(d*1.5);
   d=Math.floor(d*rand);
   if(mv.type&&u.types.includes(mv.type))d=Math.floor(d*1.5);
-  d=Math.floor(d*eff(mv.type,t.types));
+  d=Math.floor(d*(mv.siempreSuper?2:eff(mv.type,t.types)));
+  if(B&&B.asamblea&&B.asamblea[u.side]>0&&mv.type==='asa'&&u!==t)d=d*2;   // ⭐ Asamblea permanente
   if(phys&&u.status==='brn')d=Math.floor(d*.5);
   if(u!==t&&RIV[rivKey(u.p.id,t.p.id)])d=Math.floor(d*1.2);
   if(mv.vsPP&&PP_IDS.has(t.p.id))d=d*2;
@@ -88,7 +88,7 @@ async function stepAside(m){
 }
 
 function actionPrio(s,a){const m=active(s);if(a.type!=='move')return 99;
-  if(a.interrumpe&&!a.away&&!a.vase)return 50;                 // 🗣️ Interrumpir: siempre primero
+  if(a.estrella)return 40;                                      // ⭐ Momento estrella: antes que los ataques
   if(a.forced||a.struggle||a.away||a.vase)return m.vol.recien?.5:0;
   return (MOVES[m.moves[a.idx].id]?.prio||0)+(m.vol.recien?.5:0);} // recién llegado tras un K.O.: habla antes (salvo ataques con prioridad del rival)
 // Modo online: punto de encuentro (los dos móviles esperan a estar en el mismo momento del combate)
@@ -99,8 +99,8 @@ async function runTurn(acts){
   await encuentro();if(dead())return;
   for(const s of [0,1])if(acts[s].type==='switch'){if(s===ME&&B.st)B.st.camb++;await encuentro();if(dead())return;await doSwitch(s,acts[s].idx,false);active(s).vol.recienProx=true;B.acted.add(s);await faintCheck();if(dead())return;}
   const movers=[0,1].filter(s=>acts[s].type==='move');
-  B.interrumpido=B.interrumpido||[false,false];
-  for(const s of movers)if(acts[s].interrumpe){if(B.interrumpido[s])acts[s].interrumpe=false;else B.interrumpido[s]=true;}
+  B.estrella=B.estrella||[false,false];
+  for(const s of movers)if(acts[s].estrella&&B.estrella[s])acts[s]={type:'move',struggle:true}; // ya gastado (no debería pasar)
   const pr={};movers.forEach(s=>pr[s]=actionPrio(s,acts[s]));
   const habla=movers.length===2&&pr[0]!==pr[1]?(pr[0]>pr[1]?0:1):null;
   movers.sort((a,b)=>{if(pr[a]!==pr[b])return pr[b]-pr[a];const sa=stat(active(a),'spe'),sb=stat(active(b),'spe');if(sa!==sb)return sb-sa;return azar()-.5;});
@@ -108,8 +108,8 @@ async function runTurn(acts){
   for(const s of movers){
     if(dead())return;const u=active(s);if(u.hp<=0||u!==start[s])continue;
     await encuentro();if(dead())return;
-    if(acts[s].interrumpe)await interrumpir(s);
-    else if(s===habla&&u.vol.recien&&!(MOVES[u.moves[acts[s].idx]?.id]?.prio>0))numFlot(s,'🎙️ ¡Tiene la palabra!','palabra');
+    if(acts[s].estrella){active(s).actuo=true;await momentoEstrella(s);B.acted.add(s);await faintCheck();if(dead())return;continue;}
+    if(s===habla&&u.vol.recien&&!(MOVES[u.moves[acts[s].idx]?.id]?.prio>0))numFlot(s,'🎙️ ¡Tiene la palabra!','palabra');
     await useMove(s,acts[s]);B.acted.add(s);
     await faintCheck();if(dead())return;
   }
@@ -119,10 +119,11 @@ async function runTurn(acts){
   await encuentro();if(dead())return;
   await endTurn();
   await faintCheck();if(dead())return;
+  await finTurnoEstrellas();
   await replaceFainted();
 }
 async function useMove(s,a){
-  const u=active(s),t=active(1-s);let id;
+  const u=active(s),t=active(1-s);let id;u.actuo=true;
   if(a.away){await say(`${label(u)} sigue de gira por España.`,'🚗 Ni rastro de él en el plató.');return;}
   if(a.vase||u.vol.vase>0){await say(`${label(u)} sigue siendo un jarrón chino.`,'Nadie sabe dónde ponerlo.');return;}
   if(u.vol.parlem){delete u.vol.parlem;cancelCharge(u);await say(`${label(u)} se sienta a dialogar y no ataca.`,'Parlem. 🏳️');return;}
@@ -142,6 +143,7 @@ async function useMove(s,a){
 }
 async function execMove(s,id,forced){
   const u=active(s);let mv=MOVES[id];
+  if(id==='pana'||id==='afeitar'){B.estrella=B.estrella||[false,false];B.estrella[s]=true;}
   // Ataques en racha (España va bien): cada uso seguido pega más; cambiar de ataque la corta
   if(mv.racha)u.vol.rachaN=u.vol.ultimo===id?Math.min((u.vol.rachaN||0)+1,3):0;
   u.vol.ultimo=id;
@@ -174,9 +176,10 @@ async function attack(s,mv,id){
   if(mv.breaks){const br=[];if(t.vol.protect){delete t.vol.protect;br.push('la protección');}if(t.vol.sub>0){delete t.vol.sub;br.push('el chalet');}if(t.vol.otan){t.vol.otan=false;delete t.vol.otanHit;br.push('el escudo de la OTAN');}if(br.length){renderPlates();SND.sfx('slap');await say(`¡La falç siega ${br.join(' y ')} de ${label(t)}!`);}}
   if(t.vol.protect){await say(`¡${label(t)} se ha protegido!`);return;}
   if(isAway(t)){await say(`¡${label(t)} está de gira! No hay nadie a quien atacar.`);return;}
+  if(t.vol.reflexion){await say(`${label(t)} está reflexionando. No hay nadie a quien atacar.`,'✉️ Cinco días sin agenda.');return;}
   if(t.vol.vase>0){SND.sfx('lock');await say('El jarrón chino aguanta el golpe.','Tiene mucho valor, pero nadie sabe dónde ponerlo.');return;}
   if(!accuracyOK(s,mv)){await fxRun(fxMiss,s);await say('¡El argumento no ha llegado!');return;}
-  let e=eff(mv.type,t.types);
+  let e=mv.siempreSuper?2:eff(mv.type,t.types);
   if(e===0){await say(`No le afecta a ${label(t)}. Ni se inmuta.`);return;}
   if(mv.coin){
     const heads=azar()<.5;await fxRun(c=>fxCoin(c,heads),s);
@@ -214,15 +217,15 @@ async function attack(s,mv,id){
   let total=0,hitSub=false,anyCrit=false,landed=0,capped=false,vaseNow=false,escaped=false;
   for(let i=0;i<n;i++){
     if(t.hp<=0)break;
-    const crit=i===0&&pre?pre.crit:(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||azar()<1/24||(mv.highCrit&&azar()<1/4);
+    const crit=mv.siempreCrit||(i===0&&pre?pre.crit:(id==='fruta'&&t.p.id==='sanchez')||u.vol.isidoro>0||azar()<1/24||(mv.highCrit&&azar()<1/4));
     let dmg=calcDamage(u,t,mv,crit,i===0&&pre?pre.roll:.85+azar()*.15);
     if(mv.multi&&PERHIT[id])fxRun(PERHIT[id],s);
     if(t.vol.sub>0&&!mv.sound){
       hitSub=true;SND.sfx('build');const d=Math.min(dmg,t.vol.sub);t.vol.sub-=d;total+=d;flash(1-s);
-      if(t.vol.sub<=0){delete t.vol.sub;renderPlates();await say(`¡Se derrumba el chalet de ${label(t)}!`);}
+      if(t.vol.sub<=0){delete t.vol.sub;renderPlates();await say(t.vol.subN==='bolso'?`¡Se rompe el bolso de ${label(t)}!`:`¡Se derrumba el chalet de ${label(t)}!`);}
     }else{
-      {const queda=Math.ceil(t.max*TOPE_GOLPE)-total;if(dmg>queda)dmg=Math.max(0,queda);}
-      if(dmg<=0)break;
+      // Quien aún no ha podido actuar desde que entró no cae de un golpe: aguanta con 1 PS
+      if(!t.actuo&&dmg>=t.hp&&t.hp>1){dmg=t.hp-1;t.aguanteNuevo=true;}
       if(t.vol.cap>0&&dmg>Math.floor(t.max/4)){dmg=Math.floor(t.max/4);capped=true;}
       if(t.p.ability==='jarron'&&!t.vased&&dmg>=t.hp){dmg=t.hp-1;vaseNow=true;}
       if(t.p.ability==='maletero'&&!t.trunkUsed&&dmg>=t.hp&&t.hp>0){t.trunkUsed=true;if(B.teams[1-s].some(m=>m!==t&&m.hp>0)){escaped=true;break;}await abilityBanner(1-s,'MALETERO',`${t.name} intenta huir…`);await fxRun(c=>fxTrunk(c,false),1-s);await say('¡La policía para el coche antes de que arranque!',`Ya no le queda nadie que dé la cara por él: a ${t.name} le toca aguantar el golpe.`);}
@@ -237,7 +240,7 @@ async function attack(s,mv,id){
   }
   if(escaped){await trunkEscape(1-s);if(B.over)return;return attack(s,mv,id);}
   if(!mv.multi)await pause(650);
-  if(hitSub&&!mv.multi&&t.vol.sub>0)await say('¡El chalet recibe el golpe!');
+  if(hitSub&&!mv.multi&&t.vol.sub>0)await say(t.vol.subN==='bolso'?'¡El bolso recibe el golpe!':'¡El chalet recibe el golpe!');
   if(mv.multi)await say(id==='votos'?`¡${landed} lluvias de papeletas! ¡${(landed*1700000).toLocaleString('es-ES')} votos!`:`¡${landed} ${id==='impresora'?'folios':'urnas'} seguidos!`);
   if(REFC){const b=REFC.querySelector('b');b.textContent='92%';SND.sfx('applause');const r=REFC;REFC=null;setTimeout(()=>r.remove(),1600);}
   if(anyCrit&&!hitSub){SND.sfx('ooh');const ch=chyron();await fxRun(c=>word('¡CRÍTICO!',up(c.b,95),{color:'#ff5a3d',size:24,d:1200}),s);unchyron(ch);}
@@ -246,6 +249,8 @@ async function attack(s,mv,id){
   if(vaseNow){await verHab(t,'Se convierte en jarrón chino',true);t.vased=true;t.vol={vase:2};t.stages={atk:0,def:0,spa:0,spd:0,spe:0};SND.sfx('gong');await fxRun(c=>all(pop('🏺',c.b,{size:90,d:1100}),word('JARRÓN CHINO',up(c.b,70),{size:24,d:1200})),s);renderPlates();await say(`¡${label(t)} se convierte en un jarrón chino!`,'Tiene mucho valor, pero nadie sabe dónde ponerlo. Aguantará los golpes un par de turnos.');return;}
   if(total>0&&!hitSub)numFlot(1-s,'-'+total,e>1?'super':anyCrit?'crit':'dano');
   if(u.p.legend&&t.p.legend&&!B.avisoLeyendas&&total>=Math.floor(t.max*TOPE_LEYENDAS)){B.avisoLeyendas=true;await fxRun(c=>stamp('¡LEYENDA!',c.b),s);await say('¡Duelo de leyendas!','Entre dos legendarios, ningún golpe quita más del 40% de la vida.');}
+  if(t.aguanteNuevo&&t.hp===1){delete t.aguanteNuevo;await fxRun(c=>word('¡AGUANTA!',up(c.b,80),{color:'#ffd23f',size:26,d:1000}),s);await say(`¡${label(t)} aguanta con 1 PS!`,'Aún no ha abierto la boca: no cae sin decir nada.');}
+  else delete t.aguanteNuevo;
   if(capped){await fxRun(c=>stamp('¡TOPE!',c.b),s);await say('¡TOPE! No se le puede cobrar más.',`Limitar alquileres protege a ${label(t)}.`);}
   await resistCheck();
   if(!hitSub)await stepAside(t);
@@ -266,7 +271,7 @@ async function attack(s,mv,id){
   if(mv.recoil&&total>0){const r=Math.max(1,Math.floor(total*mv.recoil));hurt(u,r);flash(s);renderPlates();numFlot(s,'-'+r,'dano');}
   if(mv.recoilMax){hurt(u,Math.max(1,Math.floor(u.max*mv.recoilMax)));flash(s);await say(`${label(u)} se hace daño pataleando.`);}
   if(mv.purge){const bench=B.teams[s].filter((m,i)=>i!==B.act[s]&&m.hp>1);if(bench.length){const v=bench[rndE(bench.length)];const d=Math.min(v.hp-1,Math.max(1,Math.floor(v.max/5)));hurt(v,d);await say(`La purga alcanza a ${v.name}, de su propio banquillo.`,`Pierde ${d} PS.`);}}
-  if(mv.splash){const bench=B.teams[1-s].filter((m,i)=>i!==B.act[1-s]&&m.hp>1);if(bench.length){bench.forEach(m=>hurt(m,Math.min(m.hp-1,Math.max(1,Math.floor(m.max/8)))));renderPlates();await say('¡El AVE también arrolla al banquillo rival!',bench.map(m=>m.name).join(' y ')+' pierden PS.');}}
+  if(mv.splash){const bench=B.teams[1-s].filter((m,i)=>i!==B.act[1-s]&&m.hp>1);if(bench.length){bench.forEach(m=>hurt(m,Math.min(m.hp-1,Math.max(1,Math.floor(m.max/8)))));renderPlates();await say(id==='est_reconquista'?'¡El caballo también arrolla al banquillo rival!':'¡El AVE también arrolla al banquillo rival!',bench.map(m=>m.name).join(' y ')+' pierden PS.');}}
   if(mv.selfBoost&&u.hp>0)await boost(u,mv.selfBoost,u);
   if(!hitSub&&t.hp>0&&t===active(1-s)){
     if(mv.pacto&&u.hp>0)await pactar(s);
@@ -320,7 +325,7 @@ async function statusMove(s,mv,id){
   if(isAway(t)){await say(`¡${label(t)} está de gira! No se entera de nada.`);return;}
   if(t.vol.vase>0){await say('Es un jarrón chino: ni se inmuta.');return;}
   if(!accuracyOK(s,mv)){await say('¡El argumento no ha llegado!');return;}
-  if(t.vol.sub>0){await say(`¡El chalet de ${label(t)} lo bloquea!`);return;}
+  if(t.vol.sub>0){await say(t.vol.subN==='bolso'?`¡El bolso de ${label(t)} lo bloquea!`:`¡El chalet de ${label(t)} lo bloquea!`);return;}
   if(k==='swaphp')SND.sfx('whoosh');
   if(k==='gestion')return gestion(s);
   await playFX(id,s);
@@ -341,7 +346,7 @@ async function endTurn(){
     if(m.vol.vase>0){m.vol.vase--;if(!m.vol.vase){delete m.vol.vase;m.hp=Math.max(m.hp,Math.floor(m.max*.3));SND.sfx('heal');await fxRun(c=>all(burst(['🏺','✨'],c.a,{n:8,size:26}),word('¡HA VUELTO!',up(c.a,62),{size:24})),s);renderPlates();await say(`¡El jarrón chino se rompe y vuelve ${label(m)}!`,'Con un 30% de vida y las ideas intactas.');}continue;}
     if(isAway(m)){
       if(m.vol.away>0)m.vol.away--;
-      else{delete m.vol.away;B.animating=true;await fxRun(FX.peugeotBack,s);B.animating=false;$('#sp'+s).classList.remove('gone');heal(m,Math.floor(m.max*.6));SND.sfx('heal');await say(`¡${label(m)} vuelve de la gira por España!`,'Recupera el 60% de los PS.');}
+      else{delete m.vol.away;B.animating=true;await fxRun(FX.peugeotBack,s);B.animating=false;$('#sp'+s).classList.remove('gone');heal(m,Math.floor(m.max*.4));SND.sfx('heal');await say(`¡${label(m)} vuelve de la gira por España!`,'Recupera el 40% de los PS.');}
       continue;
     }
     if(m.status==='brn'){hurt(m,Math.max(1,Math.floor(m.max/16)));flash(s);await say(`${label(m)} se resiente de la quemadura.`);await stepAside(m);}
@@ -382,7 +387,7 @@ async function pedirRelevo(s){
   if(ONLINE)return s===ME?ONLINE.decide('relevo',()=>askSwitch(true)):ONLINE.espera('relevo');
   return s===0?askSwitch(true):aiReplace();
 }
-function resetVol(m){m.vol={};m.stages={atk:0,def:0,spa:0,spd:0,spe:0};m.types=m.p.types.slice();}
+function resetVol(m){m.actuo=false;m.vol={};m.stages={atk:0,def:0,spa:0,spd:0,spe:0};m.types=m.p.types.slice();}
 async function doSwitch(s,idx,afterFaint){
   const old=active(s);
   if(!afterFaint&&old.hp>0){
@@ -410,12 +415,4 @@ async function checkRivalry(){
 async function onEntry(s){
   const n=active(s),o=active(1-s);
   if(n.p.ability==='intimidacion'&&o.hp>0&&!isAway(o)){await verHab(n,'Baja el Ataque del rival al llegar',true);await say(`Llegada triunfal de ${label(n)}.`);await boost(o,{atk:-1},n);}
-}
-
-
-// 🗣️ Interrumpir: una vez por combate, ese turno ataca primero sí o sí
-async function interrumpir(s){
-  const u=active(s);SND.sfx('whistle');
-  await fxRun(c=>all(word('¡INTERRUMPE!',up(c.a,80),{color:'#ffd23f',size:26,d:1000}),pop('🗣️',P(c.a.x+40,c.a.y-50),{size:46,d:900})),s);
-  await say(`🗣️ ¡${label(u)} interrumpe!`,'Le quita la palabra al rival.');
 }

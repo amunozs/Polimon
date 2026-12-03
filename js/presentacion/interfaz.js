@@ -85,6 +85,7 @@ function renderField(){
     $('#deco'+s).innerHTML=h;
     const el=$('#sp'+s);
     el.classList.toggle('subbed',m.vol.sub>0&&m.hp>0);
+    {const ch=el.querySelector('.chalet');if(ch){const q=m.vol.subN==='bolso'?'👜':'🏡';if(ch.textContent!==q)ch.textContent=q;}}
     el.classList.toggle('vased',m.vol.vase>0&&m.hp>0);el.classList.toggle('clan',m.vol.isidoro>0&&m.hp>0);el.classList.toggle('legend',!!m.p.legend&&m.hp>0);el.classList.toggle('f82',!!m.pana);el.classList.toggle('playa',!!m.playa&&m.hp>0);
     if(isAway(m)&&!el.classList.contains('gone')&&!B.animating)el.classList.add('gone');
     if(!isAway(m))el.classList.remove('gone');
@@ -112,9 +113,17 @@ function getPlayerAction(){
   return new Promise(res=>{B.resolve=res;showMoves();});
 }
 function choose(a){SND.sfx('blip');const r=B.resolve;B.resolve=null;waitControls();if(r)r(a);}
-// Botón «Interrumpir»: una vez por combate, el ataque que elijas va primero sí o sí
-function intBtn(){const usado=B.interrumpido&&B.interrumpido[ME];if(B.tuto)return '';
-  return `<button class="btn ghost int${B.quiereInt?' on':''}" type="button" id="cInt" ${usado?'disabled':''}>🗣️ ${usado?'Usado':'Interrumpir'}</button>`;}
+// Botón «⭐ Momento estrella»: una vez por combate y por equipo (ver estrellas.js)
+function estBtn(){if(B.tuto)return '';const m=active(ME),E=ESTRELLAS[m.p.id];if(!E)return '';
+  const ok=estrellaDisponible(ME),gastado=B.estrella&&B.estrella[ME];
+  return `<button class="btn ghost est${ok?' brilla':''}" type="button" id="cEst" ${ok?'':'disabled'}>⭐ ${gastado?'Gastado':'Estrella'}</button>`;}
+function hojaEstrella(){
+  const m=active(ME),E=ESTRELLAS[m.p.id];
+  openSheet(`<div class="esthoja"><img src="${IMG(m.p.id)}" alt=""><div><small>⭐ MOMENTO ESTRELLA · uno por combate</small><h2>${E.e} ${esc(E.n)}</h2></div></div>
+    <p style="line-height:1.5;margin:8px 0 0">${E.d}</p><p style="line-height:1.45;margin:6px 0 0;color:#6c6577;font-size:13px">Va antes que los ataques normales y gasta el turno. Solo se puede usar una vez en todo el combate, con quien tú elijas.</p>
+    <button class="btn" type="button" id="estOk" style="width:100%;margin-top:12px">⭐ ¡Usarlo ahora!</button>`);
+  $('#estOk').onclick=()=>{closeSheet();if(B.resolve&&estrellaDisponible(ME))choose({type:'move',estrella:true});};
+}
 function showMoves(){
   const m=active(ME),foe=active(1-ME);
   const dk=!!m.vol.drunk,dz=!!m.vol.confuse||dk;
@@ -131,11 +140,9 @@ function showMoves(){
   const canSwitch=!trapped&&B.teams[ME].some((x,i)=>i!==B.act[ME]&&x.hp>0);
   $('#controls').className='controls'+(dk&&!RM?' drunkc p'+dkPhase(m):dz&&!RM?' dizzy':'');
   $('#controls').innerHTML=`${dk?`<div class="dzhint drunkh">${DKCHIP[dkPhase(m)]}: los botones bailan y a saber qué hace.</div>`:dz?'<div class="dzhint">💫 Estás liado: los botones no dicen la verdad.</div>':''}<div class="moves">${btns}</div>
-    <div class="cbar"><button class="btn ghost" type="button" id="cSw" ${canSwitch?'':'disabled'}>${trapped?'🚧 Calle cortada':'🔁 Cambiar'}</button>${intBtn()}<button class="btn ghost" type="button" id="cInfo">ⓘ Ficha</button></div>`;
-  const ip=()=>{const v=!!B.quiereInt;B.quiereInt=false;return v;};
-  $('#controls').querySelectorAll('.move').forEach(b=>b.onclick=()=>{if(b.dataset.struggle)choose({type:'move',struggle:true,interrumpe:ip()});else choose({type:'move',idx:+b.dataset.i,interrumpe:ip()});});
-  const ci=$('#cInt');if(ci)ci.onclick=()=>{B.quiereInt=!B.quiereInt;SND.sfx('blip');ci.classList.toggle('on',B.quiereInt);
-    $('#msgText').textContent=B.quiereInt?'🗣️ Interrumpir: elige el argumento con el que cortas al rival.':`¿Qué argumento usa ${dispName(m)}?`;};
+    <div class="cbar"><button class="btn ghost" type="button" id="cSw" ${canSwitch?'':'disabled'}>${trapped?'🚧 Calle cortada':'🔁 Cambiar'}</button>${estBtn()}<button class="btn ghost" type="button" id="cInfo">ⓘ Ficha</button></div>`;
+  $('#controls').querySelectorAll('.move').forEach(b=>b.onclick=()=>{if(b.dataset.struggle)choose({type:'move',struggle:true});else choose({type:'move',idx:+b.dataset.i});});
+  const ce=$('#cEst');if(ce)ce.onclick=()=>{SND.sfx('blip');hojaEstrella();};
   $('#cSw').onclick=async()=>{const idx=await askSwitch(false);if(idx===null)showMoves();else choose({type:'switch',idx});};
   $('#cInfo').onclick=()=>openFicha(m.p,m);
 }
