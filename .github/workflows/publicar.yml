@@ -1,6 +1,7 @@
 # Publica las dos versiones del juego en GitHub Pages:
 #   - rama main → https://amunozs.github.io/Polimon/      (producción)
 #   - rama pre  → https://amunozs.github.io/Polimon/pre/  (preproducción)
+#   - rama agil → https://amunozs.github.io/Polimon/agil/ (prueba del combate ágil, si la rama existe)
 # Requisito (una sola vez): Settings → Pages → Source → "GitHub Actions".
 name: Publicar web
 
@@ -37,11 +38,18 @@ jobs:
         with:
           ref: pre
           path: pre
+      - name: Descargar la prueba del combate ágil (agil), si existe
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: agil
+          path: agil
       - name: Montar la web
         run: |
           mkdir -p _site/pre
           rsync -a --exclude '.git' --exclude '.github' --exclude 'pruebas' prod/ _site/
           rsync -a --exclude '.git' --exclude '.github' --exclude 'pruebas' pre/ _site/pre/
+          if [ -f agil/index.html ]; then mkdir -p _site/agil; rsync -a --exclude '.git' --exclude '.github' --exclude 'pruebas' agil/ _site/agil/; fi
           touch _site/.nojekyll
       - name: Poner la versión en los archivos (para que el móvil no use copias viejas)
         run: |
@@ -50,6 +58,7 @@ jobs:
           version() { sed -E -i "s#(src|href)=\"((js/|css/|config\.js)[^\"?]*)\"#\1=\"\2?v=$2\"#g" "$1"; }
           version _site/index.html "$(git -C prod rev-parse --short HEAD)"
           version _site/pre/index.html "$(git -C pre rev-parse --short HEAD)"
+          if [ -f _site/agil/index.html ]; then version _site/agil/index.html "$(git -C agil rev-parse --short HEAD)"; fi
           grep -c '?v=' _site/index.html _site/pre/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
