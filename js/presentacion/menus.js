@@ -15,7 +15,7 @@ let MODO={tipo:'rapido'};
 const GIRA=[
   {lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias','yolanda','colau'],    ia:'facil'},
   {lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso','feijoo'],      ia:'facil'},
-  {lugar:'Twitter a las 3 a.m.', e:'📱', jefe:'rufian',    equipo:['rufian','puigdemont','iglesias'],ia:.15},
+  {lugar:'Hemiciclo del Congreso', e:'🎙️', jefe:'rufian',    equipo:['rufian','puigdemont','iglesias'],ia:.15},
   {lugar:'Covadonga',            e:'🐎', jefe:'abascal',   equipo:['abascal','puigdemont','ayuso'],  ia:.25},
   {lugar:'Barrio de Gràcia',     e:'🏘️', jefe:'colau',     equipo:['colau','rufian','yolanda'],      ia:.35},
   {lugar:'Galicia',              e:'🌧️', jefe:'feijoo',    equipo:['feijoo','rajoy','almeida'],      ia:.45},
