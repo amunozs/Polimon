@@ -67,8 +67,8 @@ function hpCls(m){const f=m.hp/m.max;return f>.5?'':f>.2?' mid':' low';}
 function plateHTML(s){
   const m=active(s);const st=m.status?STLBL[m.status]:null;
   const pips=B.teams[s].map(x=>`<span class="pip${x.hp<=0?' dead':''}"></span>`).join('');
-  const extra=(m.vol.drunk?`<span class="st" style="background:#f0a530;color:#1c1a24">${DKCHIP[dkPhase(m)]}</span>`:'')+(m.vol.canas?`<span class="st" style="background:#5a3d12">${'🍺'.repeat(m.vol.canas)}</span>`:'')+(m.vol.confuse?'<span class="st" style="background:#8a5bd1">LIADO</span>':'')+(isAway(m)?'<span class="st" style="background:#4a6fd1">DE GIRA</span>':'')+(m.vol.charging?(m.vol.charging==='flotilla'?'<span class="st" style="background:#2a7fc4">⛵ NAVEGANDO</span>':'<span class="st" style="background:#2f8f49">EN TRÁMITE</span>'):'')+(m.vol.cap>0?`<span class="st" style="background:#7dbb62;color:#1c1a24">TOPE ${m.vol.cap}</span>`:'')+(m.vol.parlem?'<span class="st" style="background:#fff;color:#1c1a24">🏳️ PARLEM</span>':'')+(m.vol.pacto>0?`<span class="st" style="background:#c43d3d">🤝 PACTO ${m.vol.pacto}</span>`:'')+(m.vol.isidoro>0?`<span class="st" style="background:#333">🕶️ ISIDORO ${m.vol.isidoro}</span>`:'')+(m.vol.vase>0?'<span class="st" style="background:#3e7fb3">🏺 JARRÓN</span>':'')+(m.vol.otan?'<span class="st" style="background:#e5533d">EN GUARDIA</span>':'');
-  return `<div class="top"><span class="nm">${m.p.legend?`<span class="lgt${m.playa?' pl':''}">${m.pana?'FORMA 82':m.playa?'ROMPECORAZONES':'LEGENDARIO'}</span>`:''}${esc(dispName(m))}</span><span class="lv">Nv${LV}</span></div>
+  const extra=(m.vol.drunk?`<span class="st" style="background:#f0a530;color:#1c1a24">${DKCHIP[dkPhase(m)]}</span>`:'')+(m.vol.canas?`<span class="st" style="background:#5a3d12">${'🍺'.repeat(m.vol.canas)}</span>`:'')+(m.vol.confuse?'<span class="st" style="background:#8a5bd1">LIADO</span>':'')+(isAway(m)?'<span class="st" style="background:#4a6fd1">DE GIRA</span>':'')+(m.vol.charging?(m.vol.charging==='flotilla'?'<span class="st" style="background:#2a7fc4">⛵ NAVEGANDO</span>':'<span class="st" style="background:#2f8f49">EN TRÁMITE</span>'):'')+(m.vol.cap>0?`<span class="st" style="background:#7dbb62;color:#1c1a24">TOPE ${m.vol.cap}</span>`:'')+(m.vol.parlem?'<span class="st" style="background:#fff;color:#1c1a24">🏳️ PARLEM</span>':'')+(m.vol.pacto>0?`<span class="st" style="background:#c43d3d">🤝 PACTO ${m.vol.pacto}</span>`:'')+(m.vol.isidoro>0?`<span class="st" style="background:#333">🕶️ ISIDORO ${m.vol.isidoro}</span>`:'')+(m.vol.vase>0?'<span class="st" style="background:#3e7fb3">🏺 JARRÓN</span>':'')+(m.vol.otan?'<span class="st" style="background:#e5533d">EN GUARDIA</span>':'')+chipsEstrellas(s);
+  return `<div class="top"><span class="nm">${m.marca?'<span class="estnm">⭐</span>':''}${m.p.legend?`<span class="lgt${m.playa?' pl':''}">${m.pana?'FORMA 82':m.playa?'ROMPECORAZONES':'LEGENDARIO'}</span>`:''}${esc(dispName(m))}</span><span class="lv">Nv${LV}</span></div>
   <div class="mid"><span class="chips">${m.types.map(t=>`<span class="chip" style="--tc:${TYPES[t].c}">${TYPES[t].e}</span>`).join('')}${st?`<span class="st" style="background:${st[1]}">${st[0]}</span>`:''}${extra}</span><span class="pips">${pips}</span></div>
   <div class="hp${hpCls(m)}"><i style="width:${(m.hp/m.max*100).toFixed(1)}%"></i></div>
   ${s===ME?`<div class="hpnum">${m.hp}/${m.max}</div>`:`<div class="hpnum">${Math.ceil(m.hp/m.max*100)}%</div>`}`;
@@ -82,14 +82,17 @@ function renderField(){
     if(sd.obras>0)h+=`<div class="cones">🚧🚧🚧🚧</div>`;
     if(sd.caganer)h+=`<div class="cag" title="Caganer">💩</div>`;
     if(sd.publico>0)h+=[[-14,20],[118,30],[-6,70],[120,80],[50,-6]].map(([x,y],i)=>`<span class="clap" style="left:${x}px;top:${y}px;animation-delay:${-i*.13}s">👏</span>`).join('');
-    $('#deco'+s).innerHTML=h;
+    h+=decoEstrellas(s);
+    {const dc=$('#deco'+s);if(dc.dataset.h!==h){dc.innerHTML=h;dc.dataset.h=h;}}
     const el=$('#sp'+s);
     el.classList.toggle('subbed',m.vol.sub>0&&m.hp>0);
     {const ch=el.querySelector('.chalet');if(ch){const q=m.vol.subN==='bolso'?'👜':'🏡';if(ch.textContent!==q)ch.textContent=q;}}
     el.classList.toggle('vased',m.vol.vase>0&&m.hp>0);el.classList.toggle('clan',m.vol.isidoro>0&&m.hp>0);el.classList.toggle('legend',!!m.p.legend&&m.hp>0);el.classList.toggle('f82',!!m.pana);el.classList.toggle('playa',!!m.playa&&m.hp>0);
     if(isAway(m)&&!el.classList.contains('gone')&&!B.animating)el.classList.add('gone');
     if(!isAway(m))el.classList.remove('gone');
+    pintaMarca(s);
   }
+  stageEstrellas();
   const dz=!!(active(ME).vol.confuse&&active(ME).hp>0);
   $('#field').classList.toggle('dizzy',dz&&!RM);
 }
@@ -100,9 +103,9 @@ function orientar(){
   abajo.querySelector('.sprite').id='sp'+ME;abajo.querySelector('.deco').id='deco'+ME;abajo.querySelector('.plate').id='plate'+ME;
   arriba.querySelector('.sprite').id='sp'+(1-ME);arriba.querySelector('.deco').id='deco'+(1-ME);arriba.querySelector('.plate').id='plate'+(1-ME);
 }
-function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet">🏡</span><span class="vase">🏺</span><span class="shades">🕶️</span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';}
+function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet">🏡</span><span class="vase">🏺</span><span class="shades">🕶️</span><span class="marca"></span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';pintaMarca(s);}
 function flash(s){const el=$('#sp'+s);el.classList.remove('hit','in');void el.offsetWidth;el.classList.add('hit');}
-function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82','playa');el.classList.add('out');}
+function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82','playa','estrellado');el.classList.add('out');}
 
 function waitControls(){$('#controls').className='controls';$('#controls').innerHTML='<p class="wait">Toca el cuadro de texto para avanzar.</p>';}
 function getPlayerAction(){

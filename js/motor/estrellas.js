@@ -1,35 +1,59 @@
 'use strict';
 /* =====================================================================
    MOMENTOS ESTRELLA: una vez por combate y por equipo, el político que esté en el plató
-   suelta su momento: una escena cómica con un efecto potente. Va antes que los ataques normales.
+   suelta su momento. Cada uno es:
+     · una escena propia (ver presentacion/escenas.js), más larga que un ataque;
+     · un efecto que se salta las reglas normales del combate (no es «un ataque más»);
+     · una marca que se queda en el político el resto del combate (m.marca).
+   Va antes que los ataques normales y gasta el turno.
    - Los legendarios ya tenían el suyo: Felipe (chaqueta de pana) y Azores (afeitar el bigote).
    - B.estrella[s] = true cuando el equipo s ya lo ha gastado.
+   - B.efe[s] guarda los efectos que duran varios turnos en el lado s.
    ===================================================================== */
 
 const ESTRELLAS={
-  sanchez:   {n:'Cinco días de reflexión', e:'✉️', d:'Escribe una carta a la ciudadanía y desaparece del plató: este turno no le pueden tocar, y al acabar vuelve recuperando la mitad de su vida.', frase:'«He decidido seguir. Con más fuerza si cabe.»'},
-  feijoo:    {n:'Ganar las elecciones', e:'🎉', d:'Balcón, confeti y «¡Hemos ganado!»: le suben todas sus estadísticas.', frase:'«¡Hemos ganado!»… pero no gobierna.'},
-  ayuso:     {n:'Barra libre', e:'🍻', d:'Abre todas las terrazas de Madrid: su equipo se cura un cuarto de la vida y el rival acaba con una borrachera.', frase:'«Libertad es tomarte una caña con quien quieras.»'},
-  almeida:   {n:'Filomena', e:'❄️', d:'Nieva en el plató y sale con la pala: el rival se queda de piedra (si es Épico, solo se queda helado y muy lento).', frase:'«Que nadie coja el coche.»'},
-  abascal:   {n:'Reconquista', e:'🐎', d:'Cruza el plató a caballo: arrolla al rival (Épico, potencia 110) y también a su banquillo.', frase:'«¡Santiago y cierra España!»'},
-  iglesias:  {n:'Asamblea permanente', e:'✊', d:'Durante 3 turnos, los ataques ✊ Asamblea de todo su equipo pegan el doble.', frase:'«Esto se decide en los círculos.»'},
-  yolanda:   {n:'Sumar', e:'➕', d:'Cada compañero que le queda en pie se suma al golpe: 50 de potencia por cada uno (Asamblea).', frase:'«Sumamos, no restamos.»'},
-  puigdemont:{n:'Ahora me ves, ahora no', e:'🚗', d:'Aparece por sorpresa, ataca (Épico, potencia 90) y vuelve a desaparecer: entra otro de su equipo sin perder el turno.', frase:'«Visca… ¿y ahora dónde estoy?»'},
-  rufian:    {n:'Hilo viral', e:'🧵', d:'Un tuit que se hace viral: golpe Asamblea de potencia 90 que siempre es súper eficaz y crítico.', frase:'Hilo 🧵 1/47'},
-  rajoy:     {n:'El bolso en el escaño', e:'👜', d:'Deja el bolso en su sitio y se va a comer: el bolso aguanta por él los golpes hasta romperse (la mitad de su vida).', frase:'«Es el bolso el que elige al escaño.»'},
-  colau:     {n:'Acampada', e:'⛺', d:'Tiendas de campaña en el plató: todo su equipo se cura un tercio de la vida.', frase:'«¡Sí se puede!»'},
-  felipe:    {n:'Chaqueta de pana', e:'🧥', d:'Se pone la pana y vuelve a 1982.', frase:'«Por el cambio.»', mov:'pana'},
-  azores:    {n:'Afeitar el bigote', e:'🪒', d:'Se afeita el bigote y se convierte en Rompecorazones.', frase:'«España va bien.»', mov:'afeitar'}
+  sanchez:   {n:'Cinco días de reflexión',e:'✉️',marca:'🕶️',c:'#ff4a3d',frase:'«He decidido seguir. Con más fuerza si cabe.»',
+    d:'Escribe una carta a la ciudadanía y desaparece: este turno nadie le puede tocar. Al acabar el turno vuelve <b>con al menos el 70% de la vida</b> y las gafas de sol puestas.'},
+  feijoo:    {n:'Mayoría absoluta',e:'🗳️',marca:'🏆',c:'#4aa3ff',frase:'«Hemos ganado las elecciones.»',
+    d:'Se imagina con mayoría absoluta y aplica el rodillo: los <b>3 turnos siguientes cada ataque suyo se aprueba dos veces</b> (ataca dos veces por turno).'},
+  ayuso:     {n:'Libertad',e:'🍻',marca:'🍻',c:'#ffc93d',frase:'«Comunismo o libertad.»',
+    d:'Madrid se va de cañas: durante <b>4 turnos</b> su equipo <b>habla siempre primero</b>, <b>no falla</b> y <b>nada le afecta</b> (ni bloqueos, ni quemaduras, ni líos). Además se les quitan los estados que tengan.'},
+  almeida:   {n:'Filomena',e:'❄️',marca:'🧣',c:'#9fd8ff',frase:'«Que nadie coja el coche.»',
+    d:'Cae la gran nevada en el lado rival durante <b>3 turnos</b>: el rival se queda <b>de piedra</b> (aunque sea Épico) y <b>todo el que salga</b> llega congelado. Cuando para de nevar, deshielo.'},
+  abascal:   {n:'Reconquista',e:'🐎',marca:'🛡️',c:'#3fa34d',frase:'«¡Santiago y cierra España!»',
+    d:'Cruza el plató a caballo: arrolla al rival (Épico, potencia 90) y a <b>todo su banquillo</b>, que pierde un 15% de la vida.'},
+  iglesias:  {n:'Asaltar los cielos',e:'✊',marca:'✊',c:'#a56bff',frase:'«El cielo se toma por asalto.»',
+    d:'El plató sube a los cielos durante <b>4 turnos</b>: los ataques ✊ Asamblea de su equipo <b>siempre son súper eficaces</b> (contra cualquiera) y <b>nunca fallan</b>.'},
+  yolanda:   {n:'Sumar',e:'💞',marca:'💞',c:'#ff6fae',frase:'«Sumamos, no restamos.»',
+    d:'Junta la vida de <b>todo su equipo</b>, le <b>suma un 35% por cabeza</b> y la reparte a partes iguales. <b>Los que habían caído vuelven</b> al debate.'},
+  puigdemont:{n:'Operación Jaula',e:'🚗',marca:'🥸',c:'#ffcf3d',frase:'«Visca… ¿y ahora dónde estoy?»',
+    d:'Aparece por sorpresa, ataca con un <b>crítico seguro</b> (Épico, potencia 90) y se esfuma: entra un compañero y <b>este turno nadie le encuentra</b> (el rival registra el coche equivocado).'},
+  rufian:    {n:'Hilo viral',e:'🧵',marca:'📱',c:'#3fc1ff',frase:'Hilo 🧵 1/3',
+    d:'Un hilo que se hace viral: primer tuit súper eficaz y crítico (Asamblea, potencia 60), y <b>los 2 turnos siguientes publica solo el 2/3 y el 3/3</b>, que quitan vida al rival sin gastar turno.'},
+  rajoy:     {n:'Sobremesa en el Arahy',e:'👜',marca:'🥃',c:'#e0a040',frase:'«Es el bolso el que elige al escaño.»',
+    d:'Deja el bolso en el escaño y se va de sobremesa: el bolso aguanta por él golpes <b>por más de la mitad de su vida</b>, y mientras siga ahí, él <b>recupera vida cada turno</b>.'},
+  colau:     {n:'Stop desahucios',e:'🪧',marca:'🪧',c:'#57c46b',frase:'«¡Sí se puede!»',
+    d:'Acampada en el plató: su equipo se cura un 20% de la vida y durante <b>2 turnos nadie de su equipo puede caer</b> (se quedan con 1 PS).'},
+  felipe:    {n:'Chaqueta de pana',e:'🧥',d:'Se pone la pana y vuelve a 1982.',frase:'«Por el cambio.»',mov:'pana'},
+  azores:    {n:'Afeitar el bigote',e:'🪒',d:'Se afeita el bigote y se convierte en Rompecorazones.',frase:'«España va bien.»',mov:'afeitar'}
 };
 
 // Ataques de algunos momentos (se usan con attack(), como cualquier otro)
 Object.assign(MOVES,{
-  est_reconquista:{name:'Reconquista',type:'epi',cat:'P',power:110,acc:100,pp:1,splash:true,desc:'',quip:''},
-  est_sumar:{name:'Sumar',type:'asa',cat:'S',power:50,acc:100,pp:1,sumar:true,desc:'',quip:''},
-  est_waterloo:{name:'Ahora me ves',type:'epi',cat:'S',power:90,acc:100,pp:1,desc:'',quip:''},
-  est_viral:{name:'Hilo viral',type:'asa',cat:'S',power:90,acc:100,pp:1,siempreSuper:true,siempreCrit:true,desc:'',quip:''}
+  est_reconquista:{name:'Reconquista',type:'epi',cat:'P',power:90,acc:100,pp:1,splash:.15,desc:'',quip:''},
+  est_waterloo:{name:'Operación Jaula',type:'epi',cat:'S',power:90,acc:100,pp:1,siempreCrit:true,desc:'',quip:''},
+  est_viral:{name:'Hilo viral',type:'asa',cat:'S',power:60,acc:100,pp:1,siempreSuper:true,siempreCrit:true,desc:'',quip:''}
 });
-['est_reconquista','est_sumar','est_waterloo','est_viral'].forEach(id=>NOCOPY.add(id));
+['est_reconquista','est_waterloo','est_viral'].forEach(id=>NOCOPY.add(id));
+
+// Efectos de varios turnos de cada lado
+function efe(s){if(!B)return{};if(!B.efe){B.efe=[{},{}];EFE_HOY.clear();}return B.efe[s];}
+const EFE_HOY=new Set();       // efectos activados este turno (no se descuentan hasta el siguiente)
+function ponEfe(s,k,n){efe(s)[k]=n;EFE_HOY.add(s+k);renderPlates();}
+// Reglas que cambian los momentos (las usa el motor)
+const libre=s=>!!(B&&efe(s).libertad>0);
+const enCielo=(u,mv)=>!!(B&&u&&mv&&mv.type==='asa'&&efe(u.side).cielo>0);
+const noCae=m=>!!(B&&m&&efe(m.side).desahucio>0);
 
 // ¿Puede el equipo s usar ahora su momento estrella?
 function estrellaDisponible(s){
@@ -41,95 +65,156 @@ function estrellaDisponible(s){
   return true;
 }
 
-// Cartel de presentación: se oscurece el plató, brilla la estrella y entra el político con el nombre del momento
-async function cartelEstrella(s){
-  const u=active(s),E=ESTRELLAS[u.p.id];
-  SND.sfx('rise');
-  await fxRun(async c=>{
-    const bk=capaNegra();bk.animate([{opacity:0},{opacity:.82,offset:.15},{opacity:.82,offset:.85},{opacity:0}],{duration:2300*FXS(),fill:'forwards'});
-    const caja=$('#fx').getBoundingClientRect(),centro=P(caja.width/2,caja.height*.42);
-    const tarjeta=mk(`<div class="estcard"><div class="estrayo"></div><img src="${IMG(u.p.id)}" alt=""><div class="esttxt"><small>⭐ MOMENTO ESTRELLA</small><b>${E.e} ${esc(E.n)}</b><i>${esc(E.frase)}</i></div></div>`,16);
-    setTimeout(()=>SND.sfx('bigfanfare'),250*FXS());
-    await all(run(tarjeta,[{transform:T(P(centro.x-260,centro.y),.9,-8),opacity:0},{transform:T(centro,1.05,0),opacity:1,offset:.14},{transform:T(centro,1,0),opacity:1,offset:.82},{transform:T(P(centro.x+260,centro.y),.9,8),opacity:0}],2300,{ease:'ease-out'}),
-      burst(['⭐','✨','⭐'],centro,{n:12,r:150,size:26,d:1100,delay:200}));
-  },s);
-}
+// La marca que se queda el resto del combate
+function marcar(u){const E=ESTRELLAS[u.p.id];if(!E||!E.marca)return;u.marca={e:E.marca,c:E.c};pintaMarca(u.side);renderPlates();}
 
 // El momento estrella del equipo s (va como su acción del turno)
 async function momentoEstrella(s){
   const u=active(s),t=active(1-s),E=ESTRELLAS[u.p.id];
   B.estrella=B.estrella||[false,false];B.estrella[s]=true;evento('estrella/'+u.p.id);
   if(E.mov){await execMove(s,E.mov,false);return;}           // legendarios: su transformación de siempre
+  clearBubbles();
   await cartelEstrella(s);
-  await say(`⭐ ${label(u)}: ${E.n}`,E.frase);
   const equipo=B.teams[s].filter(m=>m.hp>0);
   switch(u.p.id){
     case 'sanchez':
-      u.vol.reflexion=true;SND.sfx('whoosh');
-      await fxRun(c=>all(fly('✉️',c.a,P(c.a.x,c.a.y-260),{size:40,d:900,spin:20}),sprA(c.s,[{opacity:1},{opacity:.15}],700)),s);
-      $('#sp'+s).style.opacity='.25';
-      await say(`${label(u)} se retira cinco días a reflexionar.`,'No hay nadie a quien atacar.');
+      await escena(s,'sanchez');
+      u.vol.reflexion=true;$('#sp'+s).style.opacity='.15';marcar(u);
+      await say(`${label(u)} se retira cinco días a reflexionar.`,'Este turno no hay nadie a quien atacar.');
       break;
     case 'feijoo':
-      await fxRun(c=>all(rain(['🎉','🎊','🎉','🎈'],c.a,{n:16,spread:260,h:240,size:26,stagger:45,d:1000}),word('¡HEMOS GANADO!',up(c.a,95),{color:'#4aa3ff',size:26,d:1300})),s);
-      await boost(u,{atk:1,def:1,spa:1,spd:1,spe:1},u);
-      await say('…pero no gobierna.','Eso sí, le suben todas las estadísticas.');
+      await escena(s,'feijoo');
+      u.vol.rodillo=3;EFE_HOY.add(s+'rodillo');marcar(u);
+      await say('…en su cabeza, tiene mayoría absoluta.','Los 3 turnos siguientes, cada ataque suyo se aprueba dos veces.');
       break;
     case 'ayuso':
-      await fxRun(c=>all(rain(['🍺','🍻','🍺','🍷'],c.a,{n:14,spread:240,h:220,size:28,stagger:50,d:900}),word('¡BARRA LIBRE!',up(c.a,90),{color:'#ffd36b',size:26,d:1200})),s);
-      for(const m of equipo)heal(m,Math.floor(m.max/4));renderPlates();numFlot(s,'+'+Math.floor(u.max/4),'cura');
-      await say('Su equipo se cura en las terrazas.');
-      if(t.hp>0&&!t.vol.drunk)await getDrunk(t,1-s);
+      await escena(s,'ayuso');
+      ponEfe(s,'libertad',4);marcar(u);
+      for(const m of B.teams[s])if(m.hp>0){m.status=null;m.slp=0;delete m.vol.confuse;}
+      renderPlates();
+      await say('¡LIBERTAD! Durante 4 turnos…','…su equipo habla primero, no falla y nada le afecta.');
       break;
     case 'almeida':
-      SND.sfx('ice');
-      await fxRun(c=>all(rain(['❄️','❄️','🌨️','❄️'],P((c.a.x+c.b.x)/2,c.b.y),{n:22,spread:360,h:260,size:24,stagger:40,d:1200}),pop('⛏️',P(c.a.x+40,c.a.y-40),{size:44,d:1100}),word('FILOMENA',up(c.b,90),{color:'#bfe6ff',size:28,d:1300})),s);
-      if(t.hp>0){if(!t.status&&!immuneTo(t,'frz'))await inflict(t,'frz',`${label(t)} se queda de piedra bajo la nieve.`);
-        else{await boost(t,{spe:-2},u);}}
+      await escena(s,'almeida');
+      ponEfe(1-s,'nieve',3);marcar(u);
+      if(t.hp>0){
+        if(!t.status){t.status='frz';renderPlates();await say(`${label(t)} se queda de piedra bajo la nieve.`,'Ni siendo Épico se libra de Filomena.');}
+        else await boost(t,{spe:-2},u);
+      }
+      await say('3 turnos de nevada en el lado rival.','Todo el que salga llegará congelado.');
       break;
     case 'abascal':
+      await escena(s,'abascal');marcar(u);
       await attack(s,MOVES.est_reconquista,'est_reconquista');
       break;
     case 'iglesias':
-      B.asamblea=B.asamblea||[0,0];B.asamblea[s]=3;
-      await fxRun(c=>all(rise(['✊','✊','🟣','✊'],c.a,{n:10,spread:220,size:26,d:1100}),word('¡ASAMBLEA!',up(c.a,90),{color:'#b388ff',size:26,d:1200})),s);
-      await say('3 turnos: los ataques ✊ Asamblea de su equipo pegan el doble.');
+      await escena(s,'iglesias');
+      ponEfe(s,'cielo',4);marcar(u);stageEstrellas();
+      await say('Durante 4 turnos, el debate es en los cielos.','Los ataques ✊ Asamblea de su equipo siempre son súper eficaces y nunca fallan.');
       break;
-    case 'yolanda':
-      await fxRun(c=>all(...equipo.map((m,i)=>pop(`<img class="estmini" src="${IMG(m.p.id)}" alt="">`,P(c.a.x-60+i*60,c.a.y-90),{size:16,d:1100,delay:i*150})),word(`¡SUMAN ${equipo.length}!`,up(c.a,130),{color:'#ff7ab6',size:24,d:1200,delay:300})),s);
-      await attack(s,MOVES.est_sumar,'est_sumar');
-      break;
+    case 'yolanda':{
+      const todos=B.teams[s];
+      const antes=todos.map(m=>m.hp/m.max);
+      const bote=antes.reduce((a,b)=>a+b,0)+.35*todos.length,cada=Math.min(1,bote/todos.length);
+      await escena(s,'yolanda',{antes,cada});
+      const vueltos=[];
+      for(const m of todos){if(m.hp<=0){vueltos.push(m.name);m.fainted=false;m.fled=false;m.status=null;m.slp=0;m.vol={};}
+        m.hp=Math.max(1,Math.round(cada*m.max));}
+      marcar(u);renderPlates();numFlot(s,Math.round(cada*100)+'%','cura');
+      await say(`¡Sumar! Todo su equipo queda al ${Math.round(cada*100)}% de la vida.`,vueltos.length?`${vueltos.join(' y ')} ${vueltos.length>1?'vuelven':'vuelve'} al debate.`:'Nadie se queda atrás.');
+      break;}
     case 'puigdemont':
+      await escena(s,'puigdemont');marcar(u);
       await attack(s,MOVES.est_waterloo,'est_waterloo');
-      if(B.over||u.hp<=0)break;
+      if(B.over||u.hp<=0||active(s)!==u)break;
       if(B.teams[s].some((m,i)=>i!==B.act[s]&&m.hp>0)){
         await fxRun(c=>fxTrunk(c,true),s);spriteOut(s);$('#sp'+s).style.opacity='';
-        await say(`¡${label(u)} vuelve a desaparecer!`,'🚗 Rumbo a Waterloo.');
-        const idx=await pedirRelevo(s);await doSwitch(s,idx,false);active(s).vol.recienProx=true;
-      }
+        await say(`¡${label(u)} se vuelve a esfumar!`,'🚗 Rumbo a Waterloo, en otro coche.');
+        const idx=await pedirRelevo(s);await doSwitch(s,idx,false);
+        const n=active(s);n.vol.recienProx=true;n.vol.escondido=true;
+        await say(`Nadie sabe en qué coche va ${label(n)}.`,'Este turno el rival registrará el coche equivocado.');
+      }else{u.vol.escondido=true;$('#sp'+s).style.opacity='.35';await say(`${label(u)} se esconde en un coche.`,'Este turno el rival registrará el equivocado.');}
       break;
     case 'rufian':
+      await escena(s,'rufian');marcar(u);
+      ponEfe(s,'hilo',2);
       await attack(s,MOVES.est_viral,'est_viral');
+      if(!B.over)await say('El hilo sigue…','Los 2 turnos siguientes publica el 2/3 y el 3/3 sin gastar turno.');
       break;
     case 'rajoy':
-      u.vol.sub=Math.floor(u.max/2);u.vol.subN='bolso';renderPlates();
-      await fxRun(c=>all(pop('👜',P(c.a.x+36,c.a.y+10),{size:54,d:1300}),word('A COMER',up(c.a,90),{color:'#ffd36b',size:24,d:1100})),s);
-      await say(`${label(u)} deja el bolso en el escaño y se va a comer.`,'El bolso aguanta los golpes por él.');
+      await escena(s,'rajoy');
+      u.vol.sub=Math.floor(u.max*.6);u.vol.subN='bolso';u.vol.sobremesa=true;marcar(u);renderPlates();
+      await say(`${label(u)} deja el bolso en el escaño y se va de sobremesa.`,'El bolso aguanta los golpes por él, y él recupera vida cada turno.');
       break;
     case 'colau':
-      await fxRun(c=>all(rain(['⛺','⛺','🪧','⛺'],c.a,{n:10,spread:260,h:180,size:30,stagger:70,d:900}),word('¡SÍ SE PUEDE!',up(c.a,90),{color:'#7be08a',size:26,d:1200})),s);
-      for(const m of equipo)heal(m,Math.floor(m.max/3));renderPlates();numFlot(s,'+'+Math.floor(u.max/3),'cura');
-      await say('Todo su equipo se cura un tercio de la vida.');
+      await escena(s,'colau');
+      for(const m of equipo)heal(m,Math.floor(m.max/5));
+      ponEfe(s,'desahucio',2);marcar(u);numFlot(s,'+'+Math.floor(u.max/5),'cura');
+      await say('Su equipo se cura un 20% de la vida.','Y durante 2 turnos nadie de su equipo se va: aguantan con 1 PS.');
       break;
   }
+  renderPlates();
 }
 
-// Al acabar el turno: vuelve Sánchez de reflexionar y se gasta un turno de asamblea
+// Feijóo con rodillo: tras un ataque (de daño) que sí ha salido, lo vuelve a aprobar
+async function rodillo(s,id){
+  const u=active(s);if(!id||!u||u.hp<=0||!(u.vol.rodillo>0)||B.over)return;
+  const mv=MOVES[id];if(!mv||mv.cat==='X'||mv.charge||id==='pataleta')return;
+  if(active(1-s).hp<=0)return;
+  await fxRun(c=>all(stamp('¡APROBADO!',up(c.a,70),{d:900}),word('¡OTRA VEZ!',up(c.a,110),{color:'#4aa3ff',size:22,d:900,delay:200})),s);
+  await say('¡Por mayoría absoluta!','Lo vuelve a aprobar: segundo ataque.');
+  await execMove(s,id,false);
+}
+
+// El rival no encuentra a quien busca (Sánchez reflexionando o Puigdemont escondido)
+async function noLeEncuentra(t){
+  if(t.vol.reflexion){await say(`${label(t)} está reflexionando. No hay nadie a quien atacar.`,'✉️ Cinco días sin agenda.');return true;}
+  if(t.vol.escondido){SND.sfx('search');await fxRun(c=>all(pop('🚗',c.b,{size:56,d:900}),stamp('¡VACÍO!',up(c.b,20),{d:1000,delay:300})),1-t.side);
+    await say('¡Registran el coche equivocado!',`${label(t)} no estaba ahí.`);return true;}
+  return false;
+}
+
+// Al acabar el turno: Sánchez vuelve, los hilos se publican solos, Rajoy sigue de sobremesa y se descuentan los efectos
 async function finTurnoEstrellas(){
-  for(const s of [0,1]){const u=active(s);
-    if(u&&u.vol.reflexion){delete u.vol.reflexion;$('#sp'+s).style.opacity='';heal(u,Math.floor(u.max/2));renderPlates();SND.sfx('fanfare');numFlot(s,'+'+Math.floor(u.max/2),'cura');
-      await fxRun(c=>word('¡SIGUE!',up(c.a,80),{color:'#ff5a3d',size:30,d:1100}),s);
-      await say(`${label(u)} vuelve tras cinco días de reflexión.`,'«He decidido seguir.» Recupera la mitad de su vida.');}
-    if(B.asamblea&&B.asamblea[s]>0){B.asamblea[s]--;if(B.asamblea[s]===0)await say('Se acaba la asamblea permanente.');}
+  if(!B||B.over)return;
+  for(const s of [0,1]){const u=active(s);if(!u)continue;
+    if(u.vol.reflexion){delete u.vol.reflexion;
+      await escena(s,'sanchezVuelve');
+      $('#sp'+s).style.opacity='';u.hp=Math.max(u.hp,Math.round(u.max*.7));u.status=null;u.slp=0;delete u.vol.confuse;renderPlates();numFlot(s,Math.round(u.hp/u.max*100)+'%','cura');
+      await say(`¡${label(u)} vuelve tras cinco días de reflexión!`,'«He decidido seguir.» Con más fuerza si cabe.');}
+    if(u.vol.escondido){delete u.vol.escondido;$('#sp'+s).style.opacity='';}
+    if(u.hp>0&&u.vol.sobremesa&&u.vol.sub>0&&u.hp<u.max){const h=Math.max(1,Math.floor(u.max/10));heal(u,h);renderPlates();numFlot(s,'+'+h,'cura');
+      await fxRun(c=>all(pop('🥃',up(c.a,60),{size:34,d:900}),rise(['🍽️','🍷'],c.a,{n:3,size:20})),s);
+      await say(`${label(u)} sigue de sobremesa.`,'Recupera algo de vida mientras el bolso aguanta.');}
+    if(u.vol.rodillo>0&&!EFE_HOY.has(s+'rodillo')){u.vol.rodillo--;if(!u.vol.rodillo){delete u.vol.rodillo;renderPlates();await say('Se acaba la mayoría absoluta.','Vuelta a la realidad: 137 escaños.');}}
   }
+  for(const s of [0,1]){const E=efe(s);
+    // Hilo viral: el 2/3 y el 3/3 se publican solos
+    if(E.hilo>0&&!EFE_HOY.has(s+'hilo')){const t=active(1-s);const n=4-E.hilo;
+      if(t&&t.hp>0&&!isAway(t)&&!(t.vol.vase>0)){E.hilo--;const d=Math.max(1,Math.floor(t.max/6));
+        await fxRun(c=>escTuit(c,n),s);hurt(t,d);flash(1-s);renderPlates();numFlot(1-s,'-'+d,'dano');
+        await say(`🧵 ${n}/3: el hilo sigue creciendo.`,`${label(t)} pierde ${d} PS en las menciones.`,{tweet:true});
+        if(t.stopPending){delete t.stopPending;await say(`¡${label(t)} no se va de su casa!`,'Stop desahucios: aguanta con 1 PS.');}
+        await resistCheck();}
+    }
+    for(const k of ['libertad','cielo','desahucio','nieve']){
+      if(E[k]>0&&!EFE_HOY.has(s+k)){E[k]--;
+        if(!E[k]){delete E[k];renderPlates();stageEstrellas();
+          if(k==='libertad')await say('Se cierran las terrazas de la libertad.');
+          if(k==='cielo')await say('El plató baja de los cielos.','Se acaba el asalto.');
+          if(k==='desahucio')await say('Se levanta la acampada.');
+          if(k==='nieve'){const helados=B.teams[s].filter(m=>m.hp>0&&m.status==='frz');helados.forEach(m=>m.status=null);renderPlates();
+            await say('Para de nevar: llega el deshielo.',helados.length?`${helados.map(m=>m.name).join(' y ')} ${helados.length>1?'pueden':'puede'} moverse otra vez.`:null);}
+        }}
+    }
+  }
+  EFE_HOY.clear();renderPlates();
+}
+
+// Entrar al plató mientras nieva (Filomena)
+async function entraConNieve(s){
+  const n=active(s);if(!(efe(s).nieve>0)||n.hp<=0||n.status)return;
+  n.status='frz';renderPlates();SND.sfx('ice');
+  await fxRun(c=>all(rain('❄️',c.a,{n:8,spread:120,h:120,size:22,stagger:40}),word('¡CONGELADO!',up(c.a,80),{color:'#bfe6ff',size:22,d:1000})),s);
+  await say(`${label(n)} llega en plena Filomena y se queda de piedra.`);
 }
