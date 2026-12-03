@@ -353,6 +353,7 @@
 .numflot.super{color:#ffd23f;font-size:34px}
 .numflot.crit{color:#ff5a3d;font-size:32px}
 .numflot.cura{color:#7be08a}
+.numflot.fuerte{color:#ff4a3d;font-size:40px}
 @keyframes numflot{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}30%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
 
 .cbar .int.on{background:var(--gold);color:var(--ink);border-color:var(--gold);box-shadow:0 0 12px #f3c34d88}

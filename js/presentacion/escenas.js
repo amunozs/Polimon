@@ -332,6 +332,7 @@ function decoEstrellas(s){
 }
 function chipsEstrellas(s){
   if(!B)return '';const E=efe(s),m=active(s);let h='';
+  if(m.vol.fuerza>0)h+=`<span class="st" style="background:#d62828">💪 ×2 · ${m.vol.fuerza}</span>`;
   if(m.vol.rodillo>0)h+=`<span class="st" style="background:#2f6fd1">🏆 RODILLO ${m.vol.rodillo}</span>`;
   if(m.vol.nicaso>0)h+=`<span class="st" style="background:#8a5a1c">🥃 NI CASO ${m.vol.nicaso}</span>`;
   if(E.libertad>0)h+=`<span class="st" style="background:#ffc93d;color:#1c1a24">🍻 LIBERTAD ${E.libertad}</span>`;

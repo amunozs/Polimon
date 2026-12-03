@@ -13,7 +13,7 @@
 
 const ESTRELLAS={
   sanchez:   {n:'Cinco días de reflexión',e:'✉️',marca:'🕶️',c:'#ff4a3d',frase:'«He decidido seguir. Con más fuerza si cabe.»',
-    d:'Escribe una carta a la ciudadanía y deja al país en vilo: <b>el rival se pasa este turno esperando</b> a ver qué decide. Vuelve con las gafas de sol y <b>se le recarga el Manual de Resistencia</b> (vuelve a aguantar con 1 PS un golpe que le iba a tumbar).'},
+    d:'Cinco días de reflexión y vuelve con las gafas de sol y <b>con más fuerza si cabe</b>: recupera <b>toda la vida</b> y sus ataques <b>pegan el doble</b> durante 3 turnos.'},
   feijoo:    {n:'Mayoría absoluta',e:'🗳️',marca:'🏆',c:'#4aa3ff',frase:'«Hemos ganado las elecciones.»',
     d:'Se imagina con mayoría absoluta y aplica el rodillo: los <b>3 turnos siguientes cada ataque suyo se aprueba dos veces</b> (ataca dos veces por turno).'},
   ayuso:     {n:'Libertad',e:'🍻',marca:'🍻',c:'#ffc93d',frase:'«Comunismo o libertad.»',
@@ -79,11 +79,11 @@ async function momentoEstrella(s){
   switch(u.p.id){
     case 'sanchez':
       await escena(s,'sanchez');
-      B.enVilo=1-s;
-      await say(`${label(u)} se toma cinco días para reflexionar.`,`Todo el país en vilo: ${label(t)} se queda esperando a ver qué decide.`);
+      await say(`${label(u)} se toma cinco días para reflexionar…`);
       await escena(s,'sanchezVuelve');$('#sp'+s).style.opacity='';
-      u.resisted=false;marcar(u);
-      await say(`¡${label(u)} sigue!`,'«Con más fuerza si cabe.» Se le recarga el Manual de Resistencia.');
+      {const h=u.max-u.hp;u.hp=u.max;u.status=null;u.slp=0;delete u.vol.confuse;u.vol.fuerza=3;EFE_HOY.add(s+'fuerza');marcar(u);renderPlates();if(h>0)numFlot(s,'+'+h,'cura');}
+      await fxRun(c=>all(word('💪 ×2',up(c.a,90),{color:'#ff4a3d',size:34,d:1400,rot:-6}),glow(c.s,'#ff4a3d',1200)),s);
+      await say(`¡${label(u)} sigue, con más fuerza si cabe!`,'Recupera toda la vida y sus ataques pegan el doble durante 3 turnos.');
       break;
     case 'feijoo':
       await escena(s,'feijoo');
@@ -219,6 +219,7 @@ async function finTurnoEstrellas(){
       u.vol.dt=0;
       if(!EFE_HOY.has(s+'nicaso')){u.vol.nicaso--;if(!u.vol.nicaso){delete u.vol.nicaso;renderPlates();await say(`${label(u)} vuelve del bar.`,'Se acaba la sobremesa.');}}
     }
+    if(u.vol.fuerza>0&&!EFE_HOY.has(s+'fuerza')){u.vol.fuerza--;if(!u.vol.fuerza){delete u.vol.fuerza;renderPlates();await say(`A ${label(u)} se le acaba el subidón.`,'Sus ataques vuelven a pegar normal.');}}
     if(u.vol.rodillo>0&&!EFE_HOY.has(s+'rodillo')){u.vol.rodillo--;if(!u.vol.rodillo){delete u.vol.rodillo;renderPlates();await say('Se acaba la mayoría absoluta.','Vuelta a la realidad: 137 escaños.');}}
   }
   for(const s of [0,1]){const E=efe(s);

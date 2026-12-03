@@ -41,7 +41,8 @@ function calcDamage(u,t,mv,crit,rand){
   if(crit)d=Math.floor(d*1.5);
   d=Math.floor(d*rand);
   if(mv.type&&u.types.includes(mv.type))d=Math.floor(d*1.5);
-  d=Math.floor(d*(mv.siempreSuper||(u!==t&&enCielo(u,mv))?2:mv.neutro?Math.max(1,eff(mv.type,t.types)):eff(mv.type,t.types)));   // ⭐ Asaltar los cielos: Asamblea siempre súper eficaz
+  d=Math.floor(d*(mv.siempreSuper||(u!==t&&enCielo(u,mv))?2:mv.neutro?Math.max(1,eff(mv.type,t.types)):eff(mv.type,t.types)));
+  if(u.vol&&u.vol.fuerza>0&&u!==t)d*=2;   // ⭐ Sánchez, con más fuerza si cabe   // ⭐ Asaltar los cielos: Asamblea siempre súper eficaz
   if(phys&&u.status==='brn')d=Math.floor(d*.5);
   if(u!==t&&RIV[rivKey(u.p.id,t.p.id)])d=Math.floor(d*1.2);
   if(mv.vsPP&&PP_IDS.has(t.p.id))d=d*2;
@@ -251,7 +252,7 @@ async function attack(s,mv,id){
   if(!hitSub){if(e>1){if(s===ME&&B.st)B.st.sup++;await fxRun(fxSuper,s);}else if(e<=.5){await fxRun(fxWeak,s);}}
   if(id==='segadors'&&t.p.id==='abascal'&&t.hp>0)await say(`💬 ${label(t)}`,null,{bub:{s:1-s,m:t,line:'¡A por ellos!'}});
   if(vaseNow){await verHab(t,'Se convierte en jarrón chino',true);t.vased=true;t.vol={vase:2};t.stages={atk:0,def:0,spa:0,spd:0,spe:0};SND.sfx('gong');await fxRun(c=>all(pop('🏺',c.b,{size:90,d:1100}),word('JARRÓN CHINO',up(c.b,70),{size:24,d:1200})),s);renderPlates();await say(`¡${label(t)} se convierte en un jarrón chino!`,'Tiene mucho valor, pero nadie sabe dónde ponerlo. Aguantará los golpes un par de turnos.');return;}
-  if(total>0&&!hitSub)numFlot(1-s,'-'+total,e>1?'super':anyCrit?'crit':'dano');
+  if(total>0&&!hitSub)numFlot(1-s,(u.vol.fuerza>0?'💪 ':'')+'-'+total,u.vol.fuerza>0?'fuerte':e>1?'super':anyCrit?'crit':'dano');
   if(u.p.legend&&t.p.legend&&!B.avisoLeyendas&&total>=Math.floor(t.max*TOPE_LEYENDAS)){B.avisoLeyendas=true;await fxRun(c=>stamp('¡LEYENDA!',c.b),s);await say('¡Duelo de leyendas!','Entre dos legendarios, ningún golpe quita más del 40% de la vida.');}
   if(t.stopPending){delete t.stopPending;await fxRun(c=>all(stamp('STOP DESAHUCIOS',up(c.b,30),{d:1200}),rise(['🪧','✊'],c.b,{n:5,size:22})),s);await say(`¡${label(t)} no se va de su casa!`,'Stop desahucios: aguanta con 1 PS.');}
   if(t.aguanteNuevo&&t.hp===1){delete t.aguanteNuevo;await fxRun(c=>word('¡AGUANTA!',up(c.b,80),{color:'#ffd23f',size:26,d:1000}),s);await say(`¡${label(t)} aguanta con 1 PS!`,'Aún no ha abierto la boca: no cae sin decir nada.');}
