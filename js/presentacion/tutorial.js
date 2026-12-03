@@ -15,9 +15,13 @@ function circulos(sels){
   quitarCirculos();if(!sels)return;
   (Array.isArray(sels)?sels:[sels]).forEach((sel,i)=>{
     const els=typeof sel==='string'?[...document.querySelectorAll(sel)]:[sel];
-    els.forEach(el=>{if(!el||!el.offsetParent)return;const r=el.getBoundingClientRect(),ancho=r.width>r.height*2.5,px=ancho?8:Math.max(12,r.width*.18),py=ancho?9:Math.max(10,r.height*.35);
-      const c=document.createElement('div');c.className='tuto-circ'+(ancho?' ancho':'');c.style.cssText=`left:${r.left-px}px;top:${r.top-py}px;width:${r.width+px*2}px;height:${r.height+py*2}px;animation-delay:${i*.25}s,${.5+i*.25}s`;
-      document.body.appendChild(c);});
+    els.forEach(el=>{
+      // Se mete dentro del elemento que lo contiene (la ficha o el botón): así va pegado a él aunque se mueva
+      const host=el&&el.offsetParent;if(!host)return;
+      const w=el.offsetWidth,h=el.offsetHeight,ancho=w>h*2.5,px=ancho?7:Math.max(9,w*.2),py=ancho?7:Math.max(8,h*.3);
+      const c=document.createElement('div');c.className='tuto-circ'+(ancho?' ancho':'');
+      c.style.cssText=`left:${el.offsetLeft-px}px;top:${el.offsetTop-py}px;width:${w+px*2}px;height:${h+py*2}px;animation-delay:${i*.25}s,${.5+i*.25}s`;
+      host.appendChild(c);});
   });
 }
 function focoEn(sel){quitarFoco();const el=typeof sel==='string'?$(sel):sel;if(el)el.classList.add('tuto-foco');}
@@ -69,7 +73,7 @@ async function startTutorial(){
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
     await tutor('¡Bienvenido a Polimón! 👋','Esto es un debate entre políticos, por turnos. Toca este cuadro de texto para seguir.','#msg');
-    await tutor('Este es tu político: Perro Sanxe.','Abajo tienes su ficha: nombre, tipo (el icono 🛡️) y su vida, la barra verde.','#plate0',['#plate0 .chips .chip','#plate0 .hp']);
+    await tutor('Este es tu político: Perro Sanxe.','Abajo tienes su ficha: nombre, tipo (el icono 🛡️) y su vida, la barra verde.',null,['#plate0 .chips .chip','#plate0 .hp']);
     SND.cry(el.p.id);await say(`Enfrente tienes a ${el.name}.`,null,{bub:{s:1,m:el,line:el.p.entry}});
     await tutor('Gana quien deje al rival sin vida.','Aquí lo llamamos dejarle «sin argumentos».',null,'#plate1 .hp');
 
