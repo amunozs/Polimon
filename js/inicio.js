@@ -92,6 +92,16 @@ if(ENTORNO==='pre'){
   const mv=document.createElement('button');mv.className='btn ghost';mv.type='button';mv.textContent='🗳️ +1.000 votos (PRE)';
   mv.onclick=()=>{PROG.votos+=1000;guardarProgreso();SND.sfx('fanfare');renderGrid();};
   $('.sel-tools').append(rp,mv);
+  // Ganar el combate al momento (para recorrer el juego deprisa y ver qué pasa después de cada combate)
+  const gw=document.createElement('button');gw.className='btn ghost';gw.type='button';gw.id='btnGanar';gw.textContent='🏆';gw.title='Ganar este combate (PRE)';
+  gw.onclick=()=>{
+    if(!B||B.over||ONLINE||SALAOL)return;
+    SND.sfx('fanfare');ABORT=true;if(skipFn)skipFn();closeSheet();$('#fx').innerHTML='';document.querySelectorAll('.bub,.tuto-circ').forEach(e=>e.remove());
+    if(B.tuto){B.ganadoTuto=true;B.over=true;evento('tutorial-ganado');setTimeout(()=>{ABORT=false;elegirIniciales();},60);return;}
+    B.teams[1].forEach(m=>{m.hp=0;m.fainted=true;});renderPlates();B.over=true;
+    setTimeout(()=>{ABORT=false;finish(true);},60);
+  };
+  $('#btnQuit').before(gw);
 }
 
 // Estadísticas anónimas (solo en producción, ver config.js)
