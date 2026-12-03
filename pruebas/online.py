@@ -39,7 +39,7 @@ def servir():
 # Jugador automático: pulsa al azar ataques, relevos y carpetas de Gestión
 AUTO="""(()=>{window.__res=undefined;
   const of=finish;finish=function(w){window.__res=w;window.__hp=JSON.stringify(B.teams.map(t=>t.map(m=>m.hp)));return of.apply(this,arguments);};
-  setInterval(()=>{const b=[...document.querySelectorAll('#controls .move:not([disabled]), #controls .swi:not([disabled]), #controls .gbtn')];if(b.length)b[Math.floor(Math.random()*b.length)].click();},60);})()"""
+  setInterval(()=>{const b=[...document.querySelectorAll('#controls .move:not([disabled]), #controls .swi:not([disabled]), #controls .gbtn, #controls #cInt:not([disabled]):not(.on)')];if(b.length)b[Math.floor(Math.random()*b.length)].click();},60);})()"""
 EQUIPO_A="picked=shuffle(POL.filter(p=>!p.legend).map(p=>p.id)).slice(0,3);if(Math.random()<.3)picked[0]='felipe';if(!picked.includes('feijoo'))picked[1]='feijoo';renderGrid();"
 EQUIPO_B="picked=shuffle(POL.filter(p=>!p.legend&&p.id!=='feijoo').map(p=>p.id)).slice(0,3);if(!picked.includes('puigdemont'))picked[2]='puigdemont';if(Math.random()<.5)picked[0]='azores';renderGrid();"
 
@@ -150,7 +150,9 @@ async def salto(ctx,url,segundos=30):
         ok=ok and bien
         print(f"  a la vez · tocan {quien or 'nadie'}: {len(comunes)} mensajes · mayor diferencia {peor:.0f} ms"+('' if bien else f' · FALLA · A={len(ma)} B={len(mb)} · errores {errs[:2]}'),flush=True)
         await A.close();await Bp.close()
-    rapido=res['AB'][0]>=max(res['A'][0],res['B'][0],res[''][0])*1.5
+    # Desde que «X usa Y» se lee mientras se ve la animación, saltar el texto ahorra menos tiempo:
+    # basta con que tocando los dos no vaya más lento que sin tocar.
+    rapido=res['AB'][0]>=max(res['A'][0],res['B'][0],res[''][0])
     ok=ok and rapido
     print(f"salto: {'OK' if ok else 'FALLA'} · mensajes en {segundos} s: nadie {res[''][0]}, uno {res['A'][0]}/{res['B'][0]}, los dos {res['AB'][0]}",flush=True)
     return ok

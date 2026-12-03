@@ -281,7 +281,7 @@ async function trunkEscape(s){
   m.hp=0;m.fled=true;m.status=null;renderPlates();
   await say(`¡${m.name} huye en un maletero rumbo a Waterloo!`,'🚗 Se salva del golpe… pero ya no vuelve a este debate. Y deja a otro dando la cara.');
   const idx=await pedirRelevo(s);
-  await doSwitch(s,idx,true);
+  await doSwitch(s,idx,true);active(s).vol.recienProx=true;
   const n=active(s);
   await fxRun(c=>all(word('¡TE TOCA!',up(c.a,80),{color:'#ff7a7a',size:22,d:900}),sprA(c.s,[{transform:'none'},{transform:'translateY(-8px) rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'none'}],600)),s);
   await say(`¡${n.name} da la cara por ${m.name}… y se come el golpe!`);

@@ -35,7 +35,15 @@ function unbubble(b){if(!b||b.classList.contains('out'))return;b.classList.add('
 function clearBubbles(){document.querySelectorAll('.bub').forEach(unbubble);}
 // Número de mensaje (en el online, para saltarlo solo cuando tocan los dos)
 let SAYN=0;
+// Los mensajes van en cola: say() espera a que acabe el anterior. sayLuego() lo lanza sin esperar,
+// para que la animación del ataque se vea mientras se lee «X usa Y» (sin acortar animaciones).
+let SAYQ=Promise.resolve();
+function sayLuego(text,sub,opt){const p=say(text,sub,opt);p.catch(()=>{});return p;}
 async function say(text,sub,opt){
+  const previo=SAYQ;let acabar;SAYQ=new Promise(r=>acabar=r);
+  try{await previo;return await sayCuerpo(text,sub,opt);}finally{acabar();}
+}
+async function sayCuerpo(text,sub,opt){
   if(ABORT)throw ABORTERR;
   ++SAYN;if(ONLINE&&ONLINE.alMensaje)await ONLINE.alMensaje();
   if(ABORT)throw ABORTERR;
@@ -104,6 +112,9 @@ function getPlayerAction(){
   return new Promise(res=>{B.resolve=res;showMoves();});
 }
 function choose(a){SND.sfx('blip');const r=B.resolve;B.resolve=null;waitControls();if(r)r(a);}
+// Botón «Interrumpir»: una vez por combate, el ataque que elijas va primero sí o sí
+function intBtn(){const usado=B.interrumpido&&B.interrumpido[ME];if(B.tuto)return '';
+  return `<button class="btn ghost int${B.quiereInt?' on':''}" type="button" id="cInt" ${usado?'disabled':''}>🗣️ ${usado?'Usado':'Interrumpir'}</button>`;}
 function showMoves(){
   const m=active(ME),foe=active(1-ME);
   const dk=!!m.vol.drunk,dz=!!m.vol.confuse||dk;
@@ -120,8 +131,11 @@ function showMoves(){
   const canSwitch=!trapped&&B.teams[ME].some((x,i)=>i!==B.act[ME]&&x.hp>0);
   $('#controls').className='controls'+(dk&&!RM?' drunkc p'+dkPhase(m):dz&&!RM?' dizzy':'');
   $('#controls').innerHTML=`${dk?`<div class="dzhint drunkh">${DKCHIP[dkPhase(m)]}: los botones bailan y a saber qué hace.</div>`:dz?'<div class="dzhint">💫 Estás liado: los botones no dicen la verdad.</div>':''}<div class="moves">${btns}</div>
-    <div class="cbar"><button class="btn ghost" type="button" id="cSw" ${canSwitch?'':'disabled'}>${trapped?'🚧 Calle cortada':'🔁 Cambiar'}</button><button class="btn ghost" type="button" id="cInfo">ⓘ Ficha</button></div>`;
-  $('#controls').querySelectorAll('.move').forEach(b=>b.onclick=()=>{if(b.dataset.struggle)choose({type:'move',struggle:true});else choose({type:'move',idx:+b.dataset.i});});
+    <div class="cbar"><button class="btn ghost" type="button" id="cSw" ${canSwitch?'':'disabled'}>${trapped?'🚧 Calle cortada':'🔁 Cambiar'}</button>${intBtn()}<button class="btn ghost" type="button" id="cInfo">ⓘ Ficha</button></div>`;
+  const ip=()=>{const v=!!B.quiereInt;B.quiereInt=false;return v;};
+  $('#controls').querySelectorAll('.move').forEach(b=>b.onclick=()=>{if(b.dataset.struggle)choose({type:'move',struggle:true,interrumpe:ip()});else choose({type:'move',idx:+b.dataset.i,interrumpe:ip()});});
+  const ci=$('#cInt');if(ci)ci.onclick=()=>{B.quiereInt=!B.quiereInt;SND.sfx('blip');ci.classList.toggle('on',B.quiereInt);
+    $('#msgText').textContent=B.quiereInt?'🗣️ Interrumpir: elige el argumento con el que cortas al rival.':`¿Qué argumento usa ${dispName(m)}?`;};
   $('#cSw').onclick=async()=>{const idx=await askSwitch(false);if(idx===null)showMoves();else choose({type:'switch',idx});};
   $('#cInfo').onclick=()=>openFicha(m.p,m);
 }

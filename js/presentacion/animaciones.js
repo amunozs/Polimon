@@ -39,13 +39,13 @@ const side=(c,dx)=>P(c.a.x+(c.b.x>c.a.x?dx:-dx),c.a.y);
 
 function boomEl(t){return `<div class="boom"><svg viewBox="0 0 150 110"><polygon points="75,2 88,30 120,10 110,40 148,42 118,60 140,92 104,80 95,108 75,84 55,108 46,80 10,92 32,60 2,42 40,40 30,10 62,30" fill="#ffe14d" stroke="#14121a" stroke-width="4" stroke-linejoin="round"/></svg><span>${t}</span></div>`;}
 async function fxSuper(c){
-  SND.sfx('pow');const f=$('#field');
+  SND.sfx('pow');const f=$('#field');word('¡SÚPER EFICAZ!',up(c.b,78),{color:'#ffd23f',size:22,d:1100});
   f.animate([{filter:'none'},{filter:'contrast(1.4) saturate(1.5)',offset:.1},{filter:'contrast(1.4) saturate(1.5)',offset:.85},{filter:'none'}],{duration:850*FXS()});
   await all(run(mk(boomEl(ONOMA[rnd(ONOMA.length)]),16),[{transform:T(up(c.b,20),.2,-25),opacity:1},{transform:T(up(c.b,20),1.15,-6),opacity:1,offset:.18},{transform:T(up(c.b,20),1,-6),opacity:1,offset:.85},{transform:T(up(c.b,20),1.1,-6),opacity:0}],850,{ease:'ease-out'}),
     sprA(c.t,[{transform:'none'},{transform:'scale(1.25,.6) translateY(22px)',offset:.15},{transform:'scale(1.25,.6) translateY(22px)',offset:.6},{transform:'scale(.9,1.12)',offset:.8},{transform:'none'}],850),shake(380,9));
 }
 async function fxWeak(c){
-  SND.sfx('cricket');
+  SND.sfx('cricket');word('poco eficaz…',up(c.b,70),{color:'#cfc8de',size:16,d:1000});
   await sleep(350);SND.sfx('yawn');await pop('🥱',P(c.b.x+34,c.b.y-48),{size:34,d:1000});
 }
 async function fxMiss(c){
@@ -566,3 +566,10 @@ const applaud=s=>{SND.sfx('applause');return fxRun(async c=>{await all(rise('�
 const booed=s=>{SND.sfx('boo');return fxRun(async c=>{await all(burst('👎',c.a,{n:6,size:22,r:50}),word('¡BUUU!',up(c.a,60),{color:'#e5533d',size:26,d:700}));},s);};
 
 
+
+// Número que salta encima del político al recibir daño o curarse (no para la partida: se anima solo)
+function numFlot(side,txt,tipo){
+  if(SPEED===0||RM)return;const f=$('#field');if(!f)return;const p=ctr(side);
+  const e=document.createElement('div');e.className='numflot '+(tipo||'dano');e.textContent=txt;
+  e.style.left=p.x+'px';e.style.top=(p.y-40)+'px';f.appendChild(e);setTimeout(()=>e.remove(),1300);
+}

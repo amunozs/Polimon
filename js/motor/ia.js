@@ -9,7 +9,16 @@
 
 // En 1 jugador cada combate decide su rival (B.ia, ver iaDelRival en progreso.js); si no, manda config.js
 const iaActual=()=>(B&&B.ia)||CONFIG.rival;
-function aiChoose(){return iaActual()==='listo'?aiChooseListo():aiChooseFacil();}
+function aiChoose(){const a=iaActual()==='listo'?aiChooseListo():aiChooseFacil();return quizaInterrumpe(a);}
+// La máquina también tiene su «Interrumpir»: lo usa si es más lenta y así tumba al rival o se salva de caer
+function quizaInterrumpe(a){
+  if(!B||!a||a.type!=='move'||a.away||a.vase||a.forced||a.struggle)return a;
+  B.interrumpido=B.interrumpido||[false,false];if(B.interrumpido[1])return a;
+  const me=active(1),foe=active(0);if(stat(me,'spe')>=stat(foe,'spe'))return a;
+  const tumba=estDmg(me,foe,me.moves[a.idx].id)>=foe.hp,apurado=me.hp<me.max*.35;
+  if((tumba||apurado)&&(iaActual()==='listo'||Math.random()<.5))return{...a,interrumpe:true};
+  return a;
+}
 function aiReplace(){return iaActual()==='listo'?aiReplaceListo():aiReplaceFacil();}
 
 // ¿Este ataque sería una tontería evidente? (no afecta al rival o cura con la vida llena)
@@ -30,6 +39,8 @@ function aiChooseFacil(){
   if(!usable.length)return{type:'move',struggle:true};
   const sensatos=usable.filter(x=>!absurdo(me,foe,MOVES[x.id]));
   const lista=sensatos.length?sensatos:usable;
+  // Algo más de la mitad de las veces usa su ataque que más pega (antes era siempre al azar y alargaba mucho los debates)
+  if(Math.random()<.55){let mejor=null,md=-1;for(const x of lista){const d=estDmg(me,foe,x.id);if(d>md){md=d;mejor=x;}}if(mejor&&md>0)return{type:'move',idx:mejor.i};}
   return{type:'move',idx:lista[rnd(lista.length)].i};
 }
 function aiReplaceFacil(){
