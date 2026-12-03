@@ -269,3 +269,23 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 #scr-select .sel-tools{padding:6px 14px 6px;gap:6px;flex-wrap:nowrap}
 #scr-select .sel-tools .btn{padding:6px 10px;font-size:12.5px}
 #grid{padding:4px 14px 14px}
+
+/* ---------- Historia de la gira ---------- */
+.hist{position:fixed;inset:0;z-index:28;background:#050814e6;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .25s}
+.hist.on{opacity:1;pointer-events:auto}
+.hist .hcard{width:100%;max-width:380px;background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 16px 14px;box-shadow:0 12px 0 #0008;transform:translateY(16px) scale(.96);transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+.hist.on .hcard{transform:none}
+.hist .hcab{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #1c1a2426;padding-bottom:8px}
+.hist .hcab .he{font-size:30px;line-height:1}
+.hist .hcab small{font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#7a5a20}
+.hist .hcara{display:flex;flex-direction:column;align-items:center;margin:10px 0 2px}
+.hist .hcara img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 5px 0 #0003);animation:hcara 2.4s ease-in-out infinite}
+.hist .hcara b{font-family:var(--display);font-size:20px;margin-top:2px}
+@keyframes hcara{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.hist .htxt p{margin:10px 0 0;font-size:15.5px;line-height:1.45;opacity:0;animation:hp .45s ease-out forwards}
+@keyframes hp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hist .hbtns{display:flex;gap:8px;margin-top:16px}
+.hist .hbtns .btn{flex:1}
+.hist.despues .hcab{border-color:#2f9a4f55}
+.hist.prologo .hcab .he{font-size:40px}
+.hist .btn.ghost{color:var(--ink);background:transparent;border:2px solid #1c1a2440;box-shadow:none}

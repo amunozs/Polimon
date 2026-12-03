@@ -6,7 +6,7 @@
 let picked=[];
 let lastTeam=null;
 function renderGrid(){
-  $('#grid').innerHTML=POL.filter(p=>enSalaOnline()||!isLocked(p)).map(p=>{
+  $('#grid').innerHTML=[...POL.filter(p=>!p.legend),...POL.filter(p=>p.legend)].filter(p=>enSalaOnline()||!isLocked(p)).map(p=>{   // los legendarios, al final
     if(isLocked(p))return `<div class="card locked" role="button" tabindex="0" data-id="${p.id}">
       <div class="hd">${avs(p)}<div class="nm">???</div></div>
       <div><span class="lgtag">⭐ LEGENDARIO</span></div>
@@ -184,14 +184,16 @@ function finish(won){
   SND.jingle(won||huye);
   // Votos y retos (solo en 1 jugador)
   const rv=ONLINE?null:cerrarCombate(won||huye);
-  if(rv){const rm=cerrarModo(won||huye);rv.lineas.push(...rm.extra);rv.total+=rm.extra.reduce((x,l)=>x+l[1],0);
+  let despues=null;
+  if(rv){const rm=cerrarModo(won||huye);despues=rm.despues;rv.lineas.push(...rm.extra);rv.total+=rm.extra.reduce((x,l)=>x+l[1],0);
     rv.celebrar=[...rm.nuevos.map(id=>[id,'gira']),...rv.nuevos.filter(id=>!rm.nuevos.includes(id))];
     if(rm.titulo)$('#endBox h2').textContent=rm.titulo;
     $('#endBox .news').insertAdjacentHTML('beforebegin',resumenVotos(rv));botonesFinal(won||huye);}
   const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq,B));
   if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}}
   const verFinal=()=>{if(nuevo)showUnlock(nuevo.id);else $('#end').classList.add('on');};
-  if(rv&&rv.celebrar.length)setTimeout(()=>celebrarNuevos(rv.celebrar,verFinal),1000*SPEED);
+  if(despues)setTimeout(()=>historia(despues,()=>rv.celebrar.length?celebrarNuevos(rv.celebrar,verFinal):verFinal()),1000*SPEED);
+  else if(rv&&rv.celebrar.length)setTimeout(()=>celebrarNuevos(rv.celebrar,verFinal),1000*SPEED);
   else if(nuevo)setTimeout(verFinal,1200);
   else setTimeout(verFinal,900*SPEED);
   $('#eCopy').onclick=async()=>{const txt=`${h}. ${sub} #Polimón`;try{await navigator.clipboard.writeText(txt);$('#eCopy').textContent='✔ Copiado';}catch(_){const r=document.createRange();r.selectNodeContents($('#hl'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#eCopy').textContent='Selecciónalo y cópialo';}};

@@ -78,8 +78,10 @@ function abrirGira(){
         <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`}</small></span>
         <span class="pr">${p.equipo.map(id=>mini(id)).join('')}</span>
         ${actual?`<span class="ppremio">+${premioGira(k)} 🗳️${PROG.tengo.includes(p.jefe)?'':' y '+(visto(p.jefe)?esc(POLBY[p.jefe].name):'un fichaje')}</span>`:''}</button>`;}).join('')}</div>`;
-  $('#giraBody').querySelectorAll('.parada:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');MODO={tipo:'gira',paso:+b.dataset.k};elegirEquipo();});
+  $('#giraBody').querySelectorAll('.parada:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');const k=+b.dataset.k;
+    historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();});});
   show('gira');
+  if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'});}
   const act=$('#giraBody .parada.actual');if(act)act.scrollIntoView({block:'center'});
 }
 
@@ -108,8 +110,10 @@ function empezarModo(ids){
 // y deja preparados los botones del final.
 function cerrarModo(won){
   const extra=[],nuevos=[];let titulo=null;
+  let despues=null;
   if(MODO.tipo==='gira'&&won&&MODO.paso===PROG.gira){
     const p=GIRA[MODO.paso];extra.push([`Parada ${MODO.paso+1} ganada`,premioGira(MODO.paso)]);
+    despues={k:MODO.paso,cuando:'despues',yaEstaba:PROG.tengo.includes(p.jefe)};
     if(!PROG.tengo.includes(p.jefe)){PROG.tengo.push(p.jefe);nuevos.push(p.jefe);evento('personaje-conseguido/'+p.jefe);}
     PROG.gira++;evento('gira/'+PROG.gira);
   }
@@ -120,13 +124,13 @@ function cerrarModo(won){
   }
   for(const[,v]of extra)PROG.votos+=v;
   guardarProgreso();
-  return{extra,nuevos,titulo};
+  return{extra,nuevos,titulo,despues};
 }
 // Botones del final según el modo
 function botonesFinal(won){
   const a=$('#eAgain'),n=$('#eNew');
   if(MODO.tipo==='gira'){const sig=GIRA[MODO.paso+1];
-    if(won&&sig&&MODO.paso+1<=PROG.gira){a.textContent=`Siguiente parada ${sig.e} ▶`;a.onclick=()=>{$('#end').classList.remove('on');MODO={tipo:'gira',paso:MODO.paso+1};elegirEquipo();};}
+    if(won&&sig&&MODO.paso+1<=PROG.gira){a.textContent=`Siguiente parada ${sig.e} ▶`;a.onclick=()=>{$('#end').classList.remove('on');const k=MODO.paso+1;historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();},()=>abrirGira());};}
     else if(won){a.textContent='Volver a la gira';a.onclick=()=>{$('#end').classList.remove('on');abrirGira();};}
     else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:GIRA[MODO.paso].equipo,ia:iaDe(GIRA[MODO.paso].ia)});}
     n.textContent='Volver a la gira';n.onclick=()=>{$('#end').classList.remove('on');abrirGira();};return;}
