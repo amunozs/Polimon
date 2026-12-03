@@ -19,7 +19,7 @@ const MOVES = {
     pp: 2,
     target: 'self',
     eff: {kind:'peugeot'},
-    desc: 'Se va de gira dos turnos: nadie le puede atacar y vuelve con el 60% de los PS recuperado.',
+    desc: 'Se va de gira dos turnos: nadie le puede atacar y vuelve con el 40% de los PS recuperado.',
     quip: 'Arranca el Peugeot y se va a recorrer España.'
   },
 
@@ -275,7 +275,7 @@ const MOVES = {
     type: 'asa',
     cat: 'S',
     power: 130,
-    acc: 90,
+    acc: 100,
     pp: 5,
     selfBoost: {spa:-2},
     desc: 'Muy potente, pero luego −2 Ataque Esp.',
@@ -347,7 +347,7 @@ const MOVES = {
     acc: 100,
     pp: 10,
     charge: 'law',
-    veto: .25,
+    veto: .1,
     chargeMsg: 'registra la ley. Se vota en el próximo turno…',
     desc: 'Un turno para registrarla y al siguiente, golpe muy fuerte. 25% de que la tumbe el Congreso. Con terrazas, sale sin esperar.',
     quip: '¡Votación en el Congreso!'
@@ -627,6 +627,30 @@ const MOVES = {
     eff: {kind:'isidoro'},
     desc: '3 turnos en la clandestinidad: los ataques contra él fallan la mitad de las veces y los suyos son siempre críticos.',
     quip: 'Gabardina, gafas de sol… y a la clandestinidad.'
+  },
+
+  gato: {
+    name: 'Gato que caza ratones',
+    type: 'epi',
+    cat: 'P',
+    power: 80,
+    acc: 100,
+    pp: 10,
+    contact: 1,
+    neutro: 1,
+    desc: 'Da igual que el gato sea blanco o negro: nunca es poco eficaz contra nadie (se salta la tabla de tipos cuando le perjudica).',
+    quip: '«Gato blanco o gato negro, lo importante es que cace ratones.»'
+  },
+
+  mesa: {
+    name: 'Pies encima de la mesa',
+    type: 'cas',
+    cat: 'X',
+    pp: 5,
+    target: 'self',
+    eff: {kind:'mesa'},
+    desc: 'En el rancho de Texas, con los pies encima de la mesa: le sube mucho la Velocidad y le sube el Ataque y el Ataque Esp.',
+    quip: '«Estamos trabajando en ello.»'
   },
 
   pana: {

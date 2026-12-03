@@ -7,8 +7,21 @@
    - 'listo': el rival de siempre, que calcula daños y cambia cuando le conviene.
    ===================================================================== */
 
-function aiChoose(){return CONFIG.rival==='listo'?aiChooseListo():aiChooseFacil();}
-function aiReplace(){return CONFIG.rival==='listo'?aiReplaceListo():aiReplaceFacil();}
+// En 1 jugador cada combate decide su rival (B.ia, ver iaDelRival en progreso.js); si no, manda config.js
+const iaActual=()=>(B&&B.ia)||CONFIG.rival;
+function aiChoose(){const a=iaActual()==='listo'?aiChooseListo():aiChooseFacil();return quizaEstrella(a);}
+// La máquina también tiene su momento estrella: lo usa cuando le sale a cuenta (el fácil, la mitad de esas veces)
+function quizaEstrella(a){
+  if(!B||!a||a.type!=='move'||a.away||a.vase||a.forced||!estrellaDisponible(1))return a;
+  const me=active(1),foe=active(0),id=me.p.id,vida=me.hp/me.max,suya=foe.hp/foe.max;
+  // Los legendarios se transforman en cuanto reciben el primer golpe. Los demás guardan su momento
+  // para el final: solo lo usan con el último político que les queda, para que luzca más.
+  if(me.p.legend){if(vida<.9&&(iaActual()==='listo'||Math.random()<.5))return{type:'move',estrella:true};return a;}
+  const vivos=B.teams[1].filter(m=>m.hp>0).length;
+  if(vivos===1&&foe.hp>0&&(iaActual()==='listo'||Math.random()<.7))return{type:'move',estrella:true};
+  return a;
+}
+function aiReplace(){return iaActual()==='listo'?aiReplaceListo():aiReplaceFacil();}
 
 // ¿Este ataque sería una tontería evidente? (no afecta al rival o cura con la vida llena)
 function absurdo(me,foe,mv){
@@ -28,6 +41,8 @@ function aiChooseFacil(){
   if(!usable.length)return{type:'move',struggle:true};
   const sensatos=usable.filter(x=>!absurdo(me,foe,MOVES[x.id]));
   const lista=sensatos.length?sensatos:usable;
+  // Algo más de la mitad de las veces usa su ataque que más pega (antes era siempre al azar y alargaba mucho los debates)
+  if(Math.random()<.55){let mejor=null,md=-1;for(const x of lista){const d=estDmg(me,foe,x.id);if(d>md){md=d;mejor=x;}}if(mejor&&md>0)return{type:'move',idx:mejor.i};}
   return{type:'move',idx:lista[rnd(lista.length)].i};
 }
 function aiReplaceFacil(){
@@ -84,7 +99,7 @@ function aiChooseListo(){
       else if(k==='peugeot')sc=hpF<.45?58:0;
       else if(k==='retype'){const lt=me.vol.lastHitType||foe.types[0];sc=eff(lt,me.types)>=1?26:3;}
       else if(k==='otan')sc=(!me.vol.otanCount&&threat>.25)?24:0;
-      else if(k==='afeitar')sc=me.playa?0:200;
+      else if(k==='mesa')sc=(hpF>.5&&me.stages.spe<2&&threat<.45)?34:2;
       else if(k==='isidoro')sc=me.vol.isidoro>0?0:30;
       else if(k==='swaphp')sc=foeAway?0:Math.max(0,(foe.hp/foe.max-hpF)*130);
       else if(k==='cap')sc=(!me.vol.cap&&threat>.3)?30:2;

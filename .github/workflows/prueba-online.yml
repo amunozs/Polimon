@@ -7,7 +7,7 @@ name: Prueba online
 
 on:
   push:
-    branches: [pre, online]
+    branches: [pre, online, agil]
   workflow_dispatch:
     inputs:
       url:

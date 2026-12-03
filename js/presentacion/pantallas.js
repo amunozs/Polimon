@@ -4,9 +4,26 @@
    ===================================================================== */
 
 let picked=[];
+// Fondo del plató (las paradas de la gira tienen el suyo; sin nombre, el plató de siempre)
+function ponerFondo(n){
+  const st=$('#stage');let f=st.querySelector('.fondo');
+  if(!f){f=document.createElement('div');f.className='fondo';st.prepend(f);}
+  if(n)f.style.backgroundImage=`url(img/fondos/${n}.webp)`;
+  st.classList.toggle('confondo',!!n);st.classList.remove('suave');
+}
+// Plano de situación: el fondo entero y nítido con un rótulo de tele; luego se suaviza para jugar
+async function planoSituacion(lugar){
+  const fl=$('#field');fl.classList.add('situando');
+  const r=document.createElement('div');r.className='rotsitio';r.innerHTML=`<b>📍 EN DIRECTO</b><span>${esc(lugar)}</span>`;fl.appendChild(r);
+  SND.sfx('news');
+  r.animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:400*FXS(),easing:'ease-out',fill:'forwards'});
+  await sleep(2300);
+  await r.animate([{opacity:1},{opacity:0}],{duration:300*FXS(),fill:'forwards'}).finished.catch(()=>{});r.remove();
+  fl.classList.remove('situando');$('#stage').classList.add('suave');await sleep(400);
+}
 let lastTeam=null;
 function renderGrid(){
-  $('#grid').innerHTML=POL.map(p=>{
+  $('#grid').innerHTML=[...POL.filter(p=>!p.legend),...POL.filter(p=>p.legend)].filter(p=>enSalaOnline()||!isLocked(p)).map(p=>{   // los legendarios, al final
     if(isLocked(p))return `<div class="card locked" role="button" tabindex="0" data-id="${p.id}">
       <div class="hd">${avs(p)}<div class="nm">???</div></div>
       <div><span class="lgtag">⭐ LEGENDARIO</span></div>
@@ -21,11 +38,14 @@ function renderGrid(){
       <button class="fx" type="button" data-ficha="${p.id}">Ver ficha</button>
     </div>`;}).join('');
   $('#slots').innerHTML=[0,1,2].map(i=>{const p=POLBY[picked[i]];return p?`<div class="slot full" style="--c1:${c1(p)}"><img src="${IMG(p.id)}" alt="${esc(p.name)}"></div>`:'<div class="slot"></div>';}).join('');
+  picked=picked.filter(id=>POLBY[id].legend||!isLocked(POLBY[id])); // fuera de la sala online, quita a los que no tienes
   $('#btnGo').disabled=picked.length!==3;
+  pintarVotos();
   if(typeof pintarSala==='function')pintarSala();
 }
 function togglePick(id){
   const p=POLBY[id];
+  if(isLocked(p)&&!p.legend){SND.sfx('lock');hojaBloqueado(id);return;}
   if(isLocked(p)){SND.sfx('lock');openSheet(`<h2>🔒 Personaje legendario</h2><p style="line-height:1.5;margin:10px 0 0">${LEGENDS.find(L=>L.id===id).hoja}</p>${ENTORNO==='pre'?`<button class="btn" type="button" id="preUnl" style="margin-top:14px;width:100%">🔓 Desbloquear a ${esc(p.short)} (PRE)</button>`:''}`);const pu=$('#preUnl');if(pu)pu.onclick=()=>{closeSheet();cambiarLegendario(id,true);};return;}
   if(p.legend&&!picked.includes(id)){const other=picked.find(x=>POLBY[x].legend);if(other)picked.splice(picked.indexOf(other),1);}
   const i=picked.indexOf(id);
@@ -35,7 +55,10 @@ function togglePick(id){
 function renderTitle(){
   const one=POL.map(p=>`<div class="pc${isLocked(p)?' lock':p.legend?' leg':''}"><img src="${IMG(p.id)}" alt=""></div>`).join('');
   $('#parade').innerHTML=one+one;
+  if(!PROG.tuto){$('#ttNew').innerHTML='🆕 Empiezas con <b>Perro Sanxe</b>. Tu primer debate es un tutorial: aprende a jugar y consigue a tus dos primeros fichajes.';return;}
   const sig=LEGENDS.find(L=>!UNL[L.id]),ult=[...LEGENDS].reverse().find(L=>UNL[L.id]);
+  const faltan=NORMALES().length-tengoNormales();
+  if(faltan>0||PROG.gira<GIRA.length){$('#ttNew').innerHTML=`📖 <b>${enDex()} de ${DEX().length}</b> en la Polidex · 🗺️ Gira: <b>${Math.min(PROG.gira,GIRA.length)} de ${GIRA.length}</b> · 🗳️ <b>${fmtVotos(PROG.votos)}</b>${PROG.trofeos?` · 🏆 ${PROG.trofeos}`:''}`;return;}
   $('#ttNew').innerHTML=sig?(ult?`⭐ Ya tienes a <b>${esc(POLBY[ult.id].name)}</b>. 🆕 Queda otro <b>LEGENDARIO</b>: ${sig.pista.charAt(0).toLowerCase()+sig.pista.slice(1)}`:'🆕 Hay un político <b>LEGENDARIO</b> escondido. Gana un combate para desbloquearlo.'):'⭐ Tienes desbloqueados a todos los <b>LEGENDARIOS</b>. Llévalos al debate.';
 }
 function openSheet(html){alCerrarHoja=null;$('#pane').innerHTML=`<button class="x" type="button" id="sheetX">Cerrar</button>`+html;$('#sheet').classList.add('on');$('#sheetX').onclick=closeSheet;$('#sheetX').focus();}
@@ -48,8 +71,8 @@ function moveMeta(m,pp){
 }
 // Segunda forma de los legendarios (para la ficha)
 const FORMA2={
-  felipe:{img:'felipe82',alt:'Forma del 82',nota:'Con «Chaqueta de pana» se transforma en el Felipe del 82. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumentos de la forma del 82',moves:F82},
-  azores:{img:'azores-playa',alt:'Forma Rompecorazones',nota:'Con «Afeitar el bigote» pasa a la forma Rompecorazones. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumento de la forma Rompecorazones',moves:Object.values(PLAYA)}
+  felipe:{img:'felipe82',alt:'Forma del 82',nota:'Con su momento estrella, «Chaqueta de pana», se transforma en el Felipe del 82. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumentos de la forma del 82',moves:F82},
+  azores:{img:'azores-playa',alt:'Forma Rompecorazones',nota:'Con su momento estrella, «Afeitar el bigote», pasa a la forma Rompecorazones. Entre dos legendarios, ningún golpe quita más del 40% de la vida.',titulo:'Argumento de la forma Rompecorazones',moves:Object.values(PLAYA)}
 };
 function openFicha(p,mon){
   const tot=p.base.reduce((a,b)=>a+b,0);
@@ -105,18 +128,21 @@ function openTypeChart(){
   openSheet(`<h2>Tabla de tipos</h2>${svg}${leyenda}<div class="tch" style="margin-top:10px">${filas}</div><p style="font-size:13px;color:#6c6577;margin:10px 0 0">Si el atacante es del mismo tipo que su argumento, +50%. Con lluvia, lo Resistencia no falla y pega ×1,3, y lo Épico ×0,5. Con terrazas, lo Castizo pega ×1,3 y lo Asamblea ×0,5.</p>`);
 }
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));if(id==='title')renderTitle();}
-async function startBattle(ids){
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));if(id==='title')renderTitle();if(id==='select')$('#modoBanner').hidden=enSalaOnline()||!PROG.tuto;}
+async function startBattle(ids,opt={}){
   ABORT=false;if(skipFn)skipFn();
   if(ONLINE)ONLINE.cerrar();ME=0;ONLINE=null;azar=Math.random;orientar();
   lastTeam=ids.slice();
   evento('partida-empezada');ids.forEach(id=>evento('personaje/'+id));
-  const foeIds=shuffle(POL.filter(p=>!p.legend).map(p=>p.id).filter(id=>!ids.includes(id))).slice(0,3);
-  B={teams:[ids.map(id=>makeMon(id,0)),foeIds.map(id=>makeMon(id,1))],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,
+  const foeIds=opt.foe||shuffle(POL.filter(p=>!p.legend).map(p=>p.id).filter(id=>!ids.includes(id))).slice(0,3);
+  marcarVistos([...ids,...foeIds]);
+  B={teams:[ids.map(id=>makeMon(id,0)),foeIds.map(id=>makeMon(id,1))],act:[0,0],lastMove:null,over:false,ia:opt.ia||iaDelRival(),st:{sup:0,camb:0},acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
+  ponerFondo(opt.fondo);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
   try{
+    if(opt.fondo&&opt.lugar)await planoSituacion(opt.lugar);
     await say('¡Empieza el debate!',`Tu rival trae a ${B.teams[1].map(m=>m.name).join(', ')}.`);
     SND.cry(active(1).p.id);await say(`El rival saca a ${active(1).name}.`,null,{bub:{s:1,m:active(1),line:active(1).p.entry}});
     SND.cry(active(0).p.id);if(active(0).p.legend)await legendIntro(0);updateMusic();await say(`¡Adelante, ${active(0).name}!`,null,{bub:{s:0,m:active(0),line:active(0).p.entry}});
@@ -158,6 +184,8 @@ async function jefeAzores(){
   }catch(e){if(e!==ABORTERR)console.error(e);}
 }
 function finish(won){
+  if(B.tuto){finTutorial(won);return;}
+  if(won)$('#stage').classList.remove('suave');
   if(tocaJefe(won)){evento('victoria');evento('jefe-azores');setTimeout(jefeAzores,700*SPEED);return;}
   const jefe=B.jefe,huye=jefe&&!won;
   if(jefe)evento(won?'jefe-azores-ganado':'jefe-azores-perdido');else evento(won?'victoria':'derrota');
@@ -174,13 +202,24 @@ function finish(won){
     :`<h2>DERROTA</h2><p>Te has quedado sin argumentos. Toca dimitir… o escribir un manual de resistencia.</p>`)+paper;
   $('#endBox').innerHTML+=`<button class="btn ghost" type="button" id="eCopy">📋 Copiar titular</button><button class="btn" type="button" id="eAgain">Revancha</button><button class="btn ghost" type="button" id="eNew">Cambiar de equipo</button>`;
   SND.jingle(won||huye);
+  // Votos y retos (solo en 1 jugador)
+  const rv=ONLINE?null:cerrarCombate(won||huye);
+  let despues=null;
+  if(rv){const rm=cerrarModo(won||huye);despues=rm.despues;rv.lineas.push(...rm.extra);rv.total+=rm.extra.reduce((x,l)=>x+l[1],0);
+    rv.celebrar=[...rm.nuevos.map(id=>[id,'gira']),...rv.nuevos.filter(id=>!rm.nuevos.includes(id))];
+    if(rm.titulo)$('#endBox h2').textContent=rm.titulo;
+    $('#endBox .news').insertAdjacentHTML('beforebegin',resumenVotos(rv));botonesFinal(won||huye);}
   const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq,B));
-  if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}setTimeout(()=>showUnlock(nuevo.id),1200);}
-  else setTimeout(()=>$('#end').classList.add('on'),900*SPEED);
+  if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}}
+  const verFinal=()=>{if(nuevo)showUnlock(nuevo.id);else $('#end').classList.add('on');};
+  if(despues)setTimeout(()=>historia(despues,()=>rv.celebrar.length?celebrarNuevos(rv.celebrar,verFinal):verFinal()),1000*SPEED);
+  else if(rv&&rv.celebrar.length)setTimeout(()=>celebrarNuevos(rv.celebrar,verFinal),1000*SPEED);
+  else if(nuevo)setTimeout(verFinal,1200);
+  else setTimeout(verFinal,900*SPEED);
   $('#eCopy').onclick=async()=>{const txt=`${h}. ${sub} #Polimón`;try{await navigator.clipboard.writeText(txt);$('#eCopy').textContent='✔ Copiado';}catch(_){const r=document.createRange();r.selectNodeContents($('#hl'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#eCopy').textContent='Selecciónalo y cópialo';}};
-  $('#eAgain').onclick=()=>startBattle(lastTeam);
+  if(!$('#eAgain').onclick)$('#eAgain').onclick=()=>startBattle(lastTeam);
   if(ONLINE)finOnline(won);
-  $('#eNew').onclick=()=>{$('#end').classList.remove('on');show('select');SND.music('title');};
+  if(!$('#eNew').onclick)$('#eNew').onclick=()=>{$('#end').classList.remove('on');show('select');SND.music('title');};
 }
 function showUnlock(id){
   const L=LEGENDS.find(x=>x.id===id),p=POLBY[id];

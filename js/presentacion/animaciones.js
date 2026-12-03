@@ -32,6 +32,16 @@ function lunge(c,{dist=46,d=380,delay=0}={}){const dx=c.b.x-c.a.x,dy=c.b.y-c.a.y
 function tint(s,filter,d=700,delay=0){return sprA(s,[{filter:'none'},{filter,offset:.2},{filter,offset:.8},{filter:'none'}],d,{delay});}
 function glow(s,color,d=900){return sprA(s,[{filter:'drop-shadow(0 0 0 transparent)'},{filter:`drop-shadow(0 0 14px ${color}) brightness(1.15)`,offset:.5},{filter:'drop-shadow(0 0 0 transparent)'}],d);}
 const all=(...p)=>Promise.all(p);
+// Dibujo de un objeto (img/obj/<nombre>.webp) para usarlo con fly(), pop()…; flip lo da la vuelta
+// Caballo de Santi al galope: tres dibujos que se alternan (mirando a la derecha; flip para la izquierda)
+['caballo1','caballo2','caballo3','chalet','falcon'].forEach(n=>{const i=new Image();i.src=`img/obj/${n}.webp`;});
+function galope(w,flip){
+  const e=mk(`<div class="galope" style="width:${w}px${flip?';transform:scaleX(-1)':''}">${[1,2,3].map(i=>`<img src="img/obj/caballo${i}.webp" alt=""${i===1?' class="on"':''}>`).join('')}</div>`,16);
+  const im=e.querySelectorAll('img');let k=0;
+  const iv=setInterval(()=>{if(!e.isConnected){clearInterval(iv);return;}im[k].classList.remove('on');k=(k+1)%3;im[k].classList.add('on');},110*FXS());
+  return e;
+}
+const objImg=(n,w,flip)=>`<img class="fxobj" src="img/obj/${n}.webp" alt="" style="width:${w}px${flip?';transform:scaleX(-1)':''}">`;
 // Pone a un personaje por delante del fundido negro sin que los efectos queden debajo de él
 function subirFila(s,on){const row=$('#sp'+s).closest('.row');row.style.zIndex=on?'7':'';$('#fx').classList.toggle('alto',!!on);}
 function capaNegra(){const bk=document.createElement('div');bk.className='fxflash';bk.style.background='#000';bk.style.opacity='0';$('#fxfondo').appendChild(bk);return bk;}
@@ -39,13 +49,13 @@ const side=(c,dx)=>P(c.a.x+(c.b.x>c.a.x?dx:-dx),c.a.y);
 
 function boomEl(t){return `<div class="boom"><svg viewBox="0 0 150 110"><polygon points="75,2 88,30 120,10 110,40 148,42 118,60 140,92 104,80 95,108 75,84 55,108 46,80 10,92 32,60 2,42 40,40 30,10 62,30" fill="#ffe14d" stroke="#14121a" stroke-width="4" stroke-linejoin="round"/></svg><span>${t}</span></div>`;}
 async function fxSuper(c){
-  SND.sfx('pow');const f=$('#field');
+  SND.sfx('pow');const f=$('#field');word('¡SÚPER EFICAZ!',up(c.b,78),{color:'#ffd23f',size:22,d:1100});
   f.animate([{filter:'none'},{filter:'contrast(1.4) saturate(1.5)',offset:.1},{filter:'contrast(1.4) saturate(1.5)',offset:.85},{filter:'none'}],{duration:850*FXS()});
   await all(run(mk(boomEl(ONOMA[rnd(ONOMA.length)]),16),[{transform:T(up(c.b,20),.2,-25),opacity:1},{transform:T(up(c.b,20),1.15,-6),opacity:1,offset:.18},{transform:T(up(c.b,20),1,-6),opacity:1,offset:.85},{transform:T(up(c.b,20),1.1,-6),opacity:0}],850,{ease:'ease-out'}),
     sprA(c.t,[{transform:'none'},{transform:'scale(1.25,.6) translateY(22px)',offset:.15},{transform:'scale(1.25,.6) translateY(22px)',offset:.6},{transform:'scale(.9,1.12)',offset:.8},{transform:'none'}],850),shake(380,9));
 }
 async function fxWeak(c){
-  SND.sfx('cricket');
+  SND.sfx('cricket');word('poco eficaz…',up(c.b,70),{color:'#cfc8de',size:16,d:1000});
   await sleep(350);SND.sfx('yawn');await pop('🥱',P(c.b.x+34,c.b.y-48),{size:34,d:1000});
 }
 async function fxMiss(c){
@@ -249,9 +259,9 @@ const FX={
     SND.sfx('jet');
     const st=P(c.a.x-dir*30,c.a.y+20),alto=P(c.a.x+dir*60,-80);
     const estela=Array.from({length:7},(_,i)=>rise('💨',P(c.a.x+dir*(i*14),c.a.y-i*22),{n:1,size:22,spread:10,delay:i*60}));
-    await fly('✈️',st,alto,{d:650,size:52,arc:0,ease:'ease-in'});
+    await fly(objImg('falcon',170,dir<0),st,alto,{d:650,size:52,arc:0,ease:'ease-in',s0:.7,s1:1});
     const ent=P(c.b.x-dir*(W*.7),c.b.y-150),sal=P(c.b.x+dir*(W*.7),c.b.y-40);
-    await all(fly('✈️',ent,sal,{d:700,size:70,arc:-60,ease:'linear'}),cam(c,{z:1.06,d:700}),
+    await all(fly(objImg('falcon',260,dir<0),ent,sal,{d:700,size:70,arc:-60,ease:'linear'}),cam(c,{z:1.06,d:700}),
       sleep(330).then(()=>{shake(600,14);flashScr('#ffd27a',300);return all(burst(['💥','🔥','💨'],c.b,{n:10,size:30,r:80}),ring(c.b,{color:'#ffd27a',size:70}));}),...estela);},
   derogar:async c=>{
     await all(zigzag(c.a,c.b,{w:5,d:450}),beam(c.a,c.b,{color:'#ffe066',w:10,d:450}));
@@ -329,7 +339,7 @@ const FX={
     letterbox(2300);
     await all(cam(c,{z:1.12,d:900}),word('¡SANTIAGOOO!',up(c.a,70),{color:'#f3c34d',size:24,d:1100,rot:-4}));
     const dir=c.b.x>c.a.x?1:-1,y=c.b.y+16;
-    const hz=mk('<span style="display:inline-block;transform:scaleX('+(dir>0?-1:1)+')">🐎</span>',72);
+    const hz=galope(150,dir<0);
     await all(run(hz,[{transform:T(P(c.a.x-dir*60,c.a.y),.7,0),opacity:1},{transform:T(P((c.a.x+c.b.x)/2,(c.a.y+c.b.y)/2-30),1,-dir*8),opacity:1,offset:.55},{transform:T(P(c.b.x+dir*W*.6,y),1.2,dir*6),opacity:1}],1100,{ease:'ease-in'}),
       lunge(c,{dist:90,d:700}),rain('💨',P((c.a.x+c.b.x)/2,(c.a.y+c.b.y)/2+30),{n:8,size:22,spread:160,h:10,stagger:70,d:700}));
     shake(500,12);SND.sfx('thud');await all(burst(['💥','💨','🐾'],c.b,{n:9,size:24,r:70}),flashScr('#f3c34d',260));
@@ -349,7 +359,7 @@ const FX={
     await all(sprA(c.s,[{transform:'none'},{transform:'translateY(-14px) rotate(-8deg)',offset:.3},{transform:'translateY(10px) rotate(6deg)',offset:.6},{transform:'none'}],700),word('¡UPS!',up(c.a,70),{size:26,d:900,color:'#ffffff'}),rain('🪜',P(base.x,base.y),{n:2,spread:30,h:80,size:28}));},
   casta:[async c=>{await burst('🎩',c.b,{n:5,size:28});await all(...[0,1,2,3,4].map(i=>fly('💚',c.b,c.a,{d:600,size:20,arc:(i-2)*18,delay:i*90,ease:'ease-out'})));await glow(c.s,'#7dff9a',500);},
     async c=>{await all(pop('🧐',up(c.b,50),{size:40,d:800}),rain(['🎩','💰','🍾'],c.b,{n:8,size:24,spread:110,h:150,stagger:60}));await all(...[0,1,2,3,4].map(i=>fly('💚',c.b,c.a,{d:600,size:20,arc:(i-2)*18,delay:i*90,ease:'ease-out'})),word('¡CASTA!',up(c.b,60),{color:'#7dbb62',size:26,d:900}));}],
-  chalet:async c=>{await all(rain('🧱',c.a,{n:6,size:22,h:100,spread:60,stagger:70}),sprA(c.s,[{transform:'none'},{transform:'scale(.7)',offset:.5},{transform:'none'}],700));},
+  chalet:async c=>{await all(rain('🧱',c.a,{n:6,size:22,h:100,spread:60,stagger:70}),sprA(c.s,[{transform:'none'},{transform:'scale(.7)',offset:.5},{transform:'none'}],700));SND.sfx('thud');await all(pop(objImg('chalet',150),P(c.a.x,c.a.y+12),{size:16,d:700}),burst(['✨','🌳'],c.a,{n:6,r:70,size:20}));},
   purga:async c=>{await all(word('¡PURGA!',up(c.b,58),{color:'#b77ad8',size:30}),ring(c.a,{color:'#b77ad8'}),lunge(c,{dist:60}));await all(shake(600,10),rise('✊',P(c.b.x,c.b.y+20),{n:6,size:26,spread:90,stagger:60,d:700}));await burst('💜',c.a,{n:5,size:18,r:40});},
   escucha:async c=>{await all(pop('👂',P(c.b.x-46,c.b.y-10),{size:40,d:1100}),pop('👂',P(c.b.x+46,c.b.y-10),{size:40,d:1100,delay:150}));await rain('🌱',c.b,{n:4,size:22,h:70});},
   sonrisa:async c=>{
@@ -518,9 +528,14 @@ async function fxMenas(c,bulo){
   }
   if(!bulo){
     for(let k=0;k<6;k++){setN(fmt(Math.floor(Math.random()*9e15)));SND.sfx('blipbeep');await sleep(40);}
-    setN('∞ €');SND.sfx('coins');SND.sfx('fanfare');flashScr('#7dff6a',360);shake(520,10);
+    // se desborda el contador: da la vuelta a negativo y peta
+    setN('9.223.372.036.854.775.807 €');SND.sfx('coin');await sleep(260);
+    setN('-9.223.372.036.854.775.808 €');SND.sfx('static');num.classList.add('err');shake(200,6);await sleep(380);
+    for(const [t,ms] of [['OVERFLOW',110],['ERR 0x7FFFFFFF',90],['█▓▒░ €',70],['NaN €',90],['#¡VALOR!',90],['Segmentation fault',140],['ERROR',0]]){
+      setN(t);SND.sfx('blipbeep');el.animate([{transform:T(P(at.x+(Math.random()-.5)*12,at.y),1,-2+(Math.random()-.5)*10)}],{duration:60,fill:'forwards'});if(ms)await sleep(ms);}
+    SND.sfx('coins');SND.sfx('fanfare');flashScr('#7dff6a',360);shake(520,10);
     el.animate([{transform:T(at,1,-2)},{transform:T(at,1.25,4),offset:.3},{transform:T(at,1.15,-3)}],{duration:420*FXS(),fill:'forwards'});
-    await all(rain(['💸','🪙','💶','💰'],c.b,{n:14,spread:170,size:26,h:200,stagger:45,d:800}),burst(['💸','🪙'],c.b,{n:8,r:85,size:24,d:800,delay:250}),word('¡JACKPOT!',P(at.x,at.y+58),{color:'#7dff6a',size:24,d:1100,delay:150}));
+    await all(rain(['💸','🪙','💶','💰'],c.b,{n:14,spread:170,size:26,h:200,stagger:45,d:800}),burst(['💸','🪙'],c.b,{n:8,r:85,size:24,d:800,delay:250}),word('¡OVERFLOW!',P(at.x,at.y+58),{color:'#7dff6a',size:24,d:1100,delay:150}));
     flash(1-c.s);
     await el.animate([{opacity:1},{opacity:0}],{duration:250*FXS(),fill:'forwards'}).finished.catch(()=>{});
   }else{
@@ -566,3 +581,10 @@ const applaud=s=>{SND.sfx('applause');return fxRun(async c=>{await all(rise('�
 const booed=s=>{SND.sfx('boo');return fxRun(async c=>{await all(burst('👎',c.a,{n:6,size:22,r:50}),word('¡BUUU!',up(c.a,60),{color:'#e5533d',size:26,d:700}));},s);};
 
 
+
+// Número que salta encima del político al recibir daño o curarse (no para la partida: se anima solo)
+function numFlot(side,txt,tipo){
+  if(SPEED===0||RM)return;const f=$('#field');if(!f)return;const p=ctr(side);
+  const e=document.createElement('div');e.className='numflot '+(tipo||'dano');e.textContent=txt;
+  e.style.left=p.x+'px';e.style.top=(p.y-40)+'px';f.appendChild(e);setTimeout(()=>e.remove(),1300);
+}

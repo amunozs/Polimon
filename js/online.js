@@ -244,6 +244,7 @@ async function empezarOnline(teams,me,seed,canal,ses){
   ritmoOnline(true);
   lastTeam=teams[me].slice();
   evento('online/partida');
+  ponerFondo(null);
   B={teams:[teams[0].map(id=>makeMon(id,0)),teams[1].map(id=>makeMon(id,1))],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   closeSheet();$('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
@@ -283,9 +284,7 @@ function modoReto(on){
   $('#btnGo').onclick=on?pulsarListo:irAlDebate;
   $('#retoBanner').hidden=!on;
   const tag=$('.sel-head .tag');if(tag){if(!tag.dataset.orig)tag.dataset.orig=tag.textContent;tag.textContent=on?'Reto entre amigos. Elige a 3 políticos y pulsa «¡Listo!».':tag.dataset.orig;}
-  let sal=$('#olSalir');
-  if(on&&!sal){sal=document.createElement('button');sal.className='btn ghost';sal.type='button';sal.id='olSalir';sal.textContent='← Salir del reto';sal.onclick=salirSala;$('.sel-tools').prepend(sal);}
-  if(!on&&sal)sal.remove();
+  $('#btnMenu').textContent=on?'← Salir del reto':'← Atrás';
   pintarSala();
 }
 // La llama renderGrid: pone el botón y el aviso según el estado de la sala

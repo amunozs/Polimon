@@ -107,7 +107,6 @@ const RIV = {
 
   'iglesias|sanchez': [
     ['sanchez','«No dormiría tranquilo con usted en el Gobierno.»'],
-    ['iglesias','«Y aun así me hiciste vicepresidente.»'],
     ['iglesias','«No te pongas nervioso, Pedro.»']
   ],
 

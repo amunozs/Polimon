@@ -9,18 +9,27 @@ $('#grid').addEventListener('click',e=>{
 });
 $('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();togglePick(e.target.dataset.id);}});
 $('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===3)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
-$('#btnGo').onclick=()=>{if(picked.length===3)startBattle(picked.slice());};
+$('#btnGo').onclick=()=>{if(picked.length===3)empezarModo(picked.slice());};
 $('#btnTypes').onclick=openTypeChart;
-$('#btnMenu').onclick=()=>{SND.sfx('blip');show('title');};
+$('#btnMenu').onclick=()=>{SND.sfx('blip');
+  if(document.body.classList.contains('retado')&&typeof salirSala==='function'){salirSala();return;}
+  if(!PROG.tuto){show('title');return;}
+  if(MODO&&MODO.tipo==='gira')abrirGira();else abrirHub();};
+$('#hubVolver').onclick=()=>{SND.sfx('blip');show('title');};
+$('#giraVolver').onclick=$('#dexVolver').onclick=()=>{SND.sfx('blip');abrirHub();};
 
 $('#btnStart').onclick=async()=>{SND.init();SND.sfx('start');const b=$('#btnStart');b.style.animation='none';b.style.background='#fff';b.style.color='var(--accent)';
-  await new Promise(r=>setTimeout(r,350));b.style.cssText='';show('select');renderGrid();SND.music('title');};
+  await new Promise(r=>setTimeout(r,350));b.style.cssText='';
+  // Primera vez: el primer debate es el tutorial (con Perro Sanxe)
+  if(!PROG.tuto||tengoNormales()<3){startTutorial();return;}
+  abrirHub();};
 $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-height:1.55;padding-left:20px;margin:10px 0 0">
   <li>Elige a 3 políticos para tu equipo.</li>
   <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
   <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
   <li>Gana quien deje al rival sin argumentos. Toca el cuadro de texto para avanzar más rápido.</li>
-  <li>Gana combates para desbloquear a los personajes legendarios (hay dos).</li>
+  <li>Empiezas con Perro Sanxe y el primer debate es un tutorial. Cada debate te da 🗳️ votos para fichar a más políticos, y cada uno tiene un reto que lo desbloquea gratis.</li>
+  <li>Hay dos personajes legendarios escondidos con su propio desbloqueo.</li>
   <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
   <p style="font-size:12px;opacity:.75;margin-top:12px">Este juego cuenta visitas y partidas de forma anónima, sin cookies ni datos personales, solo para saber cuánta gente juega.</p>`);
 
@@ -63,7 +72,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible')comprobarVersion();},60000);
 
 // Distintivo de preproducción
-if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent='PRE'+(VERSION_PAG?' · '+VERSION_PAG.slice(0,7):'');document.body.appendChild(b);}
+if(ENTORNO==='pre'){const b=document.createElement('div');b.className='prebadge';b.textContent=(RAMA_PRUEBA?'ÁGIL':'PRE')+(VERSION_PAG?' · '+VERSION_PAG.slice(0,7):'');document.body.appendChild(b);}
 
 // Solo en preproducción: un botón por legendario para desbloquearlo o bloquearlo por separado
 // (así se puede probar el desbloqueo de uno sin tener que conseguir antes el otro)
@@ -77,6 +86,12 @@ if(ENTORNO==='pre'){
   for(const L of LEGENDS){const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnPre-'+L.id;
     b.onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);$('.sel-tools').appendChild(b);}
   pintarPre();
+  // Progreso (votos y políticos): volver a empezar como un jugador nuevo, o darse votos para probar
+  const rp=document.createElement('button');rp.className='btn ghost';rp.type='button';rp.textContent='🔄 Empezar de cero (PRE)';
+  rp.onclick=()=>{PROG=progresoNuevo();guardarProgreso();picked=[];SND.sfx('lock');show('title');};
+  const mv=document.createElement('button');mv.className='btn ghost';mv.type='button';mv.textContent='🗳️ +1.000 votos (PRE)';
+  mv.onclick=()=>{PROG.votos+=1000;guardarProgreso();SND.sfx('fanfare');renderGrid();};
+  $('.sel-tools').append(rp,mv);
 }
 
 // Estadísticas anónimas (solo en producción, ver config.js)

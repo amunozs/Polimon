@@ -30,23 +30,35 @@
   </section>
 
   <section id="scr-select" class="screen" aria-label="Elige tu equipo">
+    <div class="ol-top"><button class="btn ghost" id="btnMenu" type="button">← Atrás</button><span class="ol-modo">ELIGE A 3</span><button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button></div>
     <header class="sel-head">
-      <h1 class="logo">POLIMÓN</h1>
       <p class="tag">Combates de argumentos, edición generales 29&#8209;N. Elige a 3 políticos y gana el debate a la máquina.</p>
       <p class="retob" id="retoBanner" hidden></p>
+      <div class="votbar" id="votBar"></div>
+      <div class="modob" id="modoBanner" hidden></div>
     </header>
     <div class="sel-tools">
-      <button class="btn ghost" id="btnMenu" type="button">← Menú</button>
-      <button class="btn ghost" id="btnRandom" type="button">🎲 Equipo al azar</button>
+      <button class="btn ghost" id="btnRandom" type="button">🎲 Al azar</button>
       <button class="btn ghost" id="btnTypes" type="button">📊 Tabla de tipos</button>
-      <button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="foot">Parodia sin afiliación. Estadísticas basadas en Pokémon reales a nivel 50.</p>
     <div class="selbar">
       <div class="slots" id="slots"></div>
       <button class="btn" id="btnGo" type="button" disabled>¡Al debate!</button>
     </div>
+  </section>
+
+  <section id="scr-hub" class="screen menu" aria-label="Un jugador">
+    <div class="ol-top"><button class="btn ghost" id="hubVolver" type="button">← Inicio</button><span class="ol-modo">▶ 1 JUGADOR</span><button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button></div>
+    <div class="menu-body" id="hubBody"></div>
+  </section>
+  <section id="scr-gira" class="screen menu" aria-label="Gira electoral">
+    <div class="ol-top"><button class="btn ghost" id="giraVolver" type="button">← Menú</button><span class="ol-modo">🗺️ GIRA ELECTORAL</span><button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button></div>
+    <div class="menu-body" id="giraBody"></div>
+  </section>
+  <section id="scr-dex" class="screen menu" aria-label="Polidex">
+    <div class="ol-top"><button class="btn ghost" id="dexVolver" type="button">← Menú</button><span class="ol-modo">📖 POLIDEX</span><button class="btn ghost sndbtn" type="button" aria-label="Silenciar sonido">🔊</button></div>
+    <div class="menu-body" id="dexBody"></div>
   </section>
 
   <section id="scr-online" class="screen" aria-label="Dos jugadores">
@@ -103,9 +115,15 @@
 <script src="js/presentacion/animaciones.js"></script>
 <script src="js/motor/combate.js"></script>
 <script src="js/motor/especiales.js"></script>
+<script src="js/motor/estrellas.js"></script>
+<script src="js/presentacion/escenas.js"></script>
 <script src="js/motor/ia.js"></script>
 <script src="js/presentacion/interfaz.js"></script>
 <script src="js/presentacion/pantallas.js"></script>
+<script src="js/presentacion/progreso.js"></script>
+<script src="js/presentacion/tutorial.js"></script>
+<script src="js/presentacion/menus.js"></script>
+<script src="js/presentacion/historia.js"></script>
 <script src="js/inicio.js"></script>
 <script src="js/qr.js"></script>
 <script src="js/online.js"></script>

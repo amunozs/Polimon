@@ -1,0 +1,82 @@
+'use strict';
+/* =====================================================================
+   HISTORIA DE LA GIRA: el prólogo (la primera vez que abres la gira) y, para cada parada,
+   un «antes» (adónde vas, a quién quieres convencer y por qué) y un «después»
+   (cuando ganas la parada por primera vez y el jefe se une al partido).
+   ===================================================================== */
+
+const PROLOGO={
+  e:'🚐',titulo:'Diario de campaña',
+  texto:['Acabas de fundar un partido. Tienes un logo hecho con Paint, una furgoneta de segunda mano y un equipo que no se pone de acuerdo ni en el nombre.',
+    'Para llegar a La Moncloa vas a necesitar más gente. Mucha más.',
+    'Plan: una gira por España. En cada parada, un debate. Si lo ganas, su protagonista se une al partido. Si lo pierdes, se vuelve a intentar: esto es política.'],
+  boton:'¡Arranca la furgoneta! 🚐'
+};
+
+const HIST=[
+  {antes:['Primera parada: la facultad donde empezó todo. Allí sigue Pablo Ex-Coletas, dando una charla sobre la casta a doce alumnos y un bedel.',
+      'Lo quieres en el partido porque nadie monta una asamblea como él. Aunque dure seis horas y acabe votando si hay que votar.'],
+   despues:['Pablo Ex-Coletas se une al partido. Eso sí: exige consultarlo con las bases.','Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
+  {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
+      'Necesitas a alguien que sepa ganar en Madrid… y que sepa quitar nieve con una pala si se complica la cosa.'],
+   despues:['Carapolla se apunta… cuando acabe la caña.','«Con Filomena esto no pasaba», dice. Nadie sabe qué significa, pero suena a experiencia de gestión.']},
+  {antes:['Toca pisar moqueta. En el Hemiciclo, Rufi Impresoras ensaya su próxima intervención con una impresora debajo del brazo.',
+      'Tu partido necesita a alguien capaz de convertir cualquier pleno en un vídeo viral de 30 segundos.'],
+   despues:['Rufi Impresoras se une al partido, pero avisa: dentro de 18 meses se va.','Lo lleva diciendo desde 2016.']},
+  {antes:['Subes a Covadonga entre niebla y vacas. Santi Reconquista ha llegado antes, a caballo, porque el aparcamiento estaba lleno.',
+      'Lo quieres porque nadie llena una explanada como él. Y porque el caballo sale muy bien en las fotos.'],
+   despues:['Santi Reconquista se une a la causa.','El caballo también. Y pide más sueldo que él.']},
+  {antes:['Fiesta mayor de Gràcia. Ada Okupau ha montado una acampada en la plaza para que no desalojen… la propia fiesta.',
+      'Necesitas a alguien que sepa plantarse delante de lo que sea con una pancarta y no moverse de ahí.'],
+   despues:['Ada Okupau se une al partido. Lo primero que hace es okupar tu despacho.','«Es por una buena causa», dice. Y tiene razón: el despacho estaba vacío.']},
+  {antes:['Llueve en Galicia (noticia de última hora). Núñez Fariña te espera en el puerto, muy tranquilo, contando escaños con los dedos.',
+      'Quieres a alguien que sepa ganar elecciones. A ver si esta vez, además, gobierna.'],
+   despues:['Núñez Fariña se une al partido.','Asegura que la parada la ha ganado él. Técnicamente ha perdido, pero ha sido la lista más votada.']},
+  {antes:['Para encontrar a Puchi Esteladas hay que salir de España, cosa que él ya hizo hace tiempo.',
+      'Te espera en su chalet de Waterloo con el maletero abierto, por si acaso. Lo necesitas: nadie desaparece y reaparece en campaña como él.'],
+   despues:['Puchi Esteladas se une al partido… por videollamada desde Waterloo.','Promete venir en persona al próximo mitin. Nadie se lo cree, pero queda bien en el cartel.']},
+  {antes:['En el Ministerio de Trabajo, Yoli Sonrisas está en una reunión para preparar la reunión de mañana.',
+      'Quieres a alguien capaz de sumar a quien sea. Incluso a ti.'],
+   despues:['Yoli Sonrisas se une al partido con una sonrisa de oreja a oreja.','«No es fichar, es sumar», te corrige. Y de paso te reduce la jornada.']},
+  {antes:['Puerta del Sol, kilómetro cero. Isabel Libertad lleva toda la tarde en una terraza defendiendo su derecho a tomarse otra.',
+      'Dicen que si convences a Madrid convences a España. Lo dicen sobre todo en Madrid.'],
+   despues:['Isabel Libertad se une al partido, pero a su manera: sin horarios y sin restricciones.','Primera medida: todos los mítines, en terraza.']},
+  {antes:['Última parada: La Moncloa. Mariano Viva el Vino sigue allí, porque nadie le dijo que tenía que irse.',
+      'Él sabe cómo funciona esto. O al menos es el que más tiempo lleva sin explicarlo.'],
+   despues:['Mariano Viva el Vino se une al partido con un discurso que nadie entiende, pero que suena a victoria.',
+      '🏁 ¡Gira completada! Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Ahora solo falta que alguien os vote.']}
+];
+
+// Muestra la tarjeta de historia. q={cuando:'prologo'|'antes'|'despues', k, yaEstaba}
+// alSeguir: al pulsar el botón principal; alVolver: «Atrás» (solo en «antes»)
+function historia(q,alSeguir,alVolver){
+  let e,cab,cara='',texto,boton;
+  if(q.cuando==='prologo'){e=PROLOGO.e;cab=PROLOGO.titulo;texto=PROLOGO.texto;boton=PROLOGO.boton;}
+  else{
+    const p=GIRA[q.k],h=HIST[q.k],jefe=POLBY[p.jefe];
+    e=p.e;cab=`Parada ${q.k+1} de ${GIRA.length} · ${esc(p.lugar)}`;
+    cara=`<div class="hcara" style="background-image:url(img/fondos/${p.fondo}.webp)"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
+    if(q.cuando==='antes'){
+      texto=[...h.antes];
+      if(PROG.tengo.includes(p.jefe)&&PROG.gira<=q.k)texto[1]=`${jefe.name} ya está en tu partido, pero aquí juega en casa y su gente quiere ver de qué pasta estás hecho.`;
+      boton='Elegir equipo ▶';marcarVistos([p.jefe]);
+    }else{
+      texto=q.yaEstaba?[`Parada ganada. ${jefe.name}, que ya estaba en el partido, va diciendo por ahí que te convenció él.`,...h.despues.slice(-1).filter(()=>q.k===GIRA.length-1)]:[...h.despues];
+      boton='¡Bienvenido al partido!';
+    }
+  }
+  let el=$('#hist');
+  if(!el){el=document.createElement('div');el.id='hist';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
+  el.className='hist '+q.cuando;
+  el.innerHTML=`<div class="hcard">
+    <div class="hcab"><span class="he">${e}</span><small>${cab}</small></div>
+    ${cara}
+    <div class="htxt">${texto.map((t,i)=>`<p style="animation-delay:${.25+i*.55}s">${esc(t)}</p>`).join('')}</div>
+    <div class="hbtns">${q.cuando==='antes'?'<button class="btn ghost" type="button" id="hAtras">← Atrás</button>':''}<button class="btn" type="button" id="hSeguir">${boton}</button></div>
+  </div>`;
+  void el.offsetWidth;el.classList.add('on');SND.sfx(q.cuando==='despues'?'fanfare':'flip');
+  const cerrar=f=>{el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.innerHTML='';},250);if(f)f();};
+  $('#hSeguir').onclick=()=>{SND.sfx('blip');cerrar(alSeguir);};
+  if($('#hAtras'))$('#hAtras').onclick=()=>{SND.sfx('blip');cerrar(alVolver);};
+  $('#hSeguir').focus();
+}
