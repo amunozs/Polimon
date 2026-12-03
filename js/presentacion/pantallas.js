@@ -4,6 +4,13 @@
    ===================================================================== */
 
 let picked=[];
+// Fondo del plató (las paradas de la gira tienen el suyo; sin nombre, el plató de siempre)
+function ponerFondo(n){
+  const st=$('#stage');let f=st.querySelector('.fondo');
+  if(!f){f=document.createElement('div');f.className='fondo';st.prepend(f);}
+  if(n)f.style.backgroundImage=`url(img/fondos/${n}.webp)`;
+  st.classList.toggle('confondo',!!n);
+}
 let lastTeam=null;
 function renderGrid(){
   $('#grid').innerHTML=[...POL.filter(p=>!p.legend),...POL.filter(p=>p.legend)].filter(p=>enSalaOnline()||!isLocked(p)).map(p=>{   // los legendarios, al final
@@ -121,6 +128,7 @@ async function startBattle(ids,opt={}){
   marcarVistos([...ids,...foeIds]);
   B={teams:[ids.map(id=>makeMon(id,0)),foeIds.map(id=>makeMon(id,1))],act:[0,0],lastMove:null,over:false,ia:opt.ia||iaDelRival(),st:{sup:0,camb:0},acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
+  ponerFondo(opt.fondo);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
   try{

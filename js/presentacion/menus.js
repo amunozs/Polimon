@@ -13,16 +13,16 @@ let MODO={tipo:'rapido'};
 
 // Las paradas de la gira. ia: 'facil', 'listo' o la probabilidad de que juegue el rival que calcula.
 const GIRA=[
-  {lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias','yolanda','colau'],    ia:'facil'},
-  {lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso','feijoo'],      ia:'facil'},
-  {lugar:'Hemiciclo del Congreso', e:'🎙️', jefe:'rufian',    equipo:['rufian','puigdemont','iglesias'],ia:.15},
-  {lugar:'Covadonga',            e:'🐎', jefe:'abascal',   equipo:['abascal','puigdemont','ayuso'],  ia:.25},
-  {lugar:'Barrio de Gràcia',     e:'🏘️', jefe:'colau',     equipo:['colau','rufian','yolanda'],      ia:.35},
-  {lugar:'Galicia',              e:'🌧️', jefe:'feijoo',    equipo:['feijoo','rajoy','almeida'],      ia:.45},
-  {lugar:'Waterloo',             e:'🚗', jefe:'puigdemont',equipo:['puigdemont','rufian','colau'],   ia:.55},
-  {lugar:'Ministerio de Trabajo',e:'📋', jefe:'yolanda',   equipo:['yolanda','iglesias','abascal'],  ia:.65},
-  {lugar:'Puerta del Sol',       e:'☀️', jefe:'ayuso',     equipo:['ayuso','almeida','abascal'],     ia:.75},
-  {lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'}
+  {fondo:'facultad', lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias','yolanda','colau'],    ia:'facil'},
+  {fondo:'chamberi', lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso','feijoo'],      ia:'facil'},
+  {fondo:'hemiciclo', lugar:'Hemiciclo del Congreso', e:'🎙️', jefe:'rufian',    equipo:['rufian','puigdemont','iglesias'],ia:.15},
+  {fondo:'covadonga', lugar:'Covadonga',            e:'🐎', jefe:'abascal',   equipo:['abascal','puigdemont','ayuso'],  ia:.25},
+  {fondo:'gracia', lugar:'Barrio de Gràcia',     e:'🏘️', jefe:'colau',     equipo:['colau','rufian','yolanda'],      ia:.35},
+  {fondo:'galicia', lugar:'Galicia',              e:'🌧️', jefe:'feijoo',    equipo:['feijoo','rajoy','almeida'],      ia:.45},
+  {fondo:'waterloo', lugar:'Waterloo',             e:'🚗', jefe:'puigdemont',equipo:['puigdemont','rufian','colau'],   ia:.55},
+  {fondo:'trabajo', lugar:'Ministerio de Trabajo',e:'📋', jefe:'yolanda',   equipo:['yolanda','iglesias','abascal'],  ia:.65},
+  {fondo:'sol', lugar:'Puerta del Sol',       e:'☀️', jefe:'ayuso',     equipo:['ayuso','almeida','abascal'],     ia:.75},
+  {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'}
 ];
 const premioGira=k=>150+25*k;           // votos al ganar la parada k (0..9) por primera vez
 const RONDAS=[{n:'Cuartos de final',ia:'facil'},{n:'Semifinal',ia:.5},{n:'Final',ia:'listo'}];
@@ -101,7 +101,7 @@ function elegirEquipo(){
   show('select');renderGrid();SND.music('title');
 }
 function empezarModo(ids){
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia)});return;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia),fondo:p.fondo});return;}
   if(MODO.tipo==='torneo'){const t=PROG.torneo;startBattle(ids,{foe:t.rivales[t.ronda].filter(id=>!ids.includes(id)).concat(shuffle(NORMALES().filter(id=>!ids.includes(id)&&!t.rivales[t.ronda].includes(id)))).slice(0,3),ia:iaDe(RONDAS[t.ronda].ia)});return;}
   startBattle(ids);
 }
@@ -132,7 +132,7 @@ function botonesFinal(won){
   if(MODO.tipo==='gira'){const sig=GIRA[MODO.paso+1];
     if(won&&sig&&MODO.paso+1<=PROG.gira){a.textContent=`Siguiente parada ${sig.e} ▶`;a.onclick=()=>{$('#end').classList.remove('on');const k=MODO.paso+1;historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();},()=>abrirGira());};}
     else if(won){a.textContent='Volver a la gira';a.onclick=()=>{$('#end').classList.remove('on');abrirGira();};}
-    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:GIRA[MODO.paso].equipo,ia:iaDe(GIRA[MODO.paso].ia)});}
+    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:GIRA[MODO.paso].equipo,ia:iaDe(GIRA[MODO.paso].ia),fondo:GIRA[MODO.paso].fondo});}
     n.textContent='Volver a la gira';n.onclick=()=>{$('#end').classList.remove('on');abrirGira();};return;}
   if(MODO.tipo==='torneo'){
     if(won&&PROG.torneo){a.textContent=`Siguiente: ${RONDAS[PROG.torneo.ronda].n}`;a.onclick=()=>{$('#end').classList.remove('on');empezarModo(lastTeam);};

@@ -500,3 +500,10 @@
 .esc-bar .tele b{display:block;font-size:13px;margin:3px 0}
 .esc-bar .tele i{font-weight:600;color:#9fc4ff;font-size:10px}
 .esc-bar .barra{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(#7a4a24,#4a2a12);border-top:6px solid #a0683a}
+
+/* Fondos de la gira */
+.stage .fondo{position:absolute;inset:0;background:center 34%/cover no-repeat;opacity:0;transition:opacity .6s}
+.stage.confondo .fondo{opacity:1}
+.stage.confondo .wall,.stage.confondo .floor,.stage.confondo .beam,.stage.confondo .crowd{opacity:0}
+.stage.confondo .fondo::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 55%,#0000001f)}
+.stage.confondo .live{color:#000a;text-shadow:0 1px 0 #fff8}

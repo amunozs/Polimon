@@ -47,6 +47,7 @@ async function startTutorial(){
   const yo=makeMon('sanchez',0),el=makeMon(TUTO_RIVAL,1);
   // Rival flojito: menos vida y pega poco, para que el tutorial no se pueda perder
   el.max=el.hp=Math.round(el.max*.8);el.st.atk=Math.round(el.st.atk*.4);el.st.spa=Math.round(el.st.spa*.4);
+  ponerFondo(null);
   B={teams:[[yo],[el]],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,tuto:true,ia:'facil',st:{sup:0,camb:0},
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   const myB=B;marcarVistos(['sanchez',TUTO_RIVAL]);

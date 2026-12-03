@@ -278,7 +278,8 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .hist .hcab{display:flex;align-items:center;gap:10px;border-bottom:2px dashed #1c1a2426;padding-bottom:8px}
 .hist .hcab .he{font-size:30px;line-height:1}
 .hist .hcab small{font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#7a5a20}
-.hist .hcara{display:flex;flex-direction:column;align-items:center;margin:10px 0 2px}
+.hist .hcara{display:flex;flex-direction:column;align-items:center;margin:10px -16px 2px;padding:10px 0 6px;background:center 40%/cover no-repeat}
+.hist .hcara b{background:var(--paper);border-radius:8px;padding:0 8px}
 .hist .hcara img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 5px 0 #0003);animation:hcara 2.4s ease-in-out infinite}
 .hist .hcara b{font-family:var(--display);font-size:20px;margin-top:2px}
 @keyframes hcara{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}

@@ -55,7 +55,7 @@ function historia(q,alSeguir,alVolver){
   else{
     const p=GIRA[q.k],h=HIST[q.k],jefe=POLBY[p.jefe];
     e=p.e;cab=`Parada ${q.k+1} de ${GIRA.length} · ${esc(p.lugar)}`;
-    cara=`<div class="hcara"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
+    cara=`<div class="hcara" style="background-image:url(img/fondos/${p.fondo}.webp)"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
     if(q.cuando==='antes'){
       texto=[...h.antes];
       if(PROG.tengo.includes(p.jefe)&&PROG.gira<=q.k)texto[1]=`${jefe.name} ya está en tu partido, pero aquí juega en casa y su gente quiere ver de qué pasta estás hecho.`;
