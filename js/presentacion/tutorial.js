@@ -1,8 +1,8 @@
 'use strict';
 /* =====================================================================
    TUTORIAL: el primer debate (parada 1 de la gira). Perro Sanxe contra Pablo Ex-Coletas.
-   Sin textos antes de jugar: rótulo de tele, un ataque con ×2 (los tipos), el momento estrella
-   y a rematar. El rival pega flojito para que nadie pierda. La historia de la gira llega al ganar.
+   Sin textos antes de jugar y con guion fijo: Tezanazo, el momento estrella y remate con el Falcon (×2).
+   Sin azar y con el rival pegando flojito: no se puede perder. La historia de la gira llega al ganar.
    ===================================================================== */
 
 const TUTO_RIVAL='iglesias';
@@ -60,7 +60,9 @@ function esperarHoja(){return new Promise(r=>{const v=alCerrarHoja;alCerrarHoja=
 
 async function startTutorial(){
   ABORT=false;if(skipFn)skipFn();
-  if(ONLINE)ONLINE.cerrar();ME=0;ONLINE=null;azar=Math.random;orientar();
+  if(ONLINE)ONLINE.cerrar();ME=0;ONLINE=null;orientar();
+  // Sin azar: ni críticos, ni fallos, ni efectos de casualidad, y el daño siempre igual (el tutorial no se puede perder)
+  azar=()=>.999;
   lastTeam=null;evento('tutorial-empezado');
   const yo=makeMon('sanchez',0),el=makeMon(TUTO_RIVAL,1);
   // Rival que pega poco (no se puede perder) y aguanta el Falcon, para que dé tiempo al momento estrella
@@ -76,23 +78,24 @@ async function startTutorial(){
     await planoSituacion(`${GIRA[0].e} ${GIRA[0].lugar}`,HIST[0].rotulo,true);if(B!==myB)return;
     SND.cry(el.p.id);await say(`¡${el.name} te reta a un debate!`,null,{bub:{s:1,m:el,line:el.p.entry}});if(B!==myB)return;
 
-    // 1. Un ataque, y los tipos se aprenden viendo el ×2
-    let a=await accionTutor(['falcon'],'falcon','👉 Toca «Vuelo en Falcon».','Mira el ×2 del botón.','.move.tuto-foco .ef');
+    // Guion fijo, siempre igual y sin repetir ataque: Tezanazo → momento estrella → Falcon (×2) y gana
+    // 1. Un ataque normal
+    let a=await accionTutor(['tezanazo'],'tezanazo','👉 Toca «Tezanazo».','Cada botón es un argumento (un ataque).');
     await runTurn([a,iaTutor()]);if(B!==myB)return;
-    if(!B.over)await tutor('¡×2! 🐎 Épico gana a ✊ Asamblea.','Cada político y cada ataque tienen un tipo.',null,'#plate1 .chips .chip');
 
     // 2. El momento estrella, lo más vistoso del juego
-    if(!B.over&&B===myB){
+    if(!B.over){
       B.tutoEst=true;
       a=await accionEstrella('⭐ ¡Tienes un momento estrella!','Toca el botón. Solo se puede usar una vez por combate.');
       await runTurn([a,iaTutor()]);if(B!==myB)return;
       B.tutoEst=false;
     }
-    // 3. Libre hasta ganar
+    // 3. El remate con el ×2 (los tipos se aprenden viéndolo)
     while(B===myB&&!B.over){
-      a=await accionTutor(null,'falcon','¡Remátalo! Ahora pegas el doble.',null);
+      a=await accionTutor(['falcon'],'falcon','👉 Remátalo con «Vuelo en Falcon».','Mira el ×2 del botón: a Pablo le hace el doble.','.move.tuto-foco .ef');
       await runTurn([a,iaTutor()]);
     }
+    if(B===myB&&B.ganadoTuto)await tutor('¡×2! 🐎 Épico gana a ✊ Asamblea.','Cada político y cada ataque tienen un tipo. Mira siempre el ×2 antes de atacar.');
     if(B!==myB)return;
     if(!B.ganadoTuto){await tutor('Vaya, esta vez no ha salido.','Vamos a intentarlo otra vez.');startTutorial();return;}
     SND.jingle(true);
