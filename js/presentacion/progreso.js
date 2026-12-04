@@ -28,16 +28,17 @@ const RETOS={
 };
 const NORMALES=()=>POL.filter(p=>!p.legend).map(p=>p.id);
 
-function progresoNuevo(){return{v:1,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[],vistos:['sanchez'],gira:0,trofeos:0,torneo:null,usos:{},salon:[]};}
-// Rellena lo que falte en un guardado de una versión anterior
+// v: versión del guardado. Al subirla, todo el mundo empieza de cero (progreso y legendarios);
+// el ritmo y el sonido se respetan. v2 (dic 2026): reinicio general con la gira nueva.
+const PROG_V=2;
+function progresoNuevo(){return{v:PROG_V,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[],vistos:['sanchez'],gira:0,trofeos:0,torneo:null,usos:{},salon:[]};}
+// Rellena lo que falte en un guardado de esta misma versión
 function completarProgreso(g){const n=progresoNuevo();for(const k in n)if(g[k]===undefined)g[k]=n[k];return g;}
 let PROG=(()=>{
-  try{const g=JSON.parse(localStorage.getItem(KEY('progreso'))||'null');if(g&&g.v===1)return completarProgreso(g);}catch(_){}
-  // Primera vez con esta versión: quien ya había jugado (desbloqueó un legendario o tocó el ritmo o el sonido) empieza con todo
-  let veterano=false;
-  try{veterano=['legend-felipe','legend-azores','ritmo','sonido'].some(k=>localStorage.getItem(KEY(k))!==null);}catch(_){}
+  try{const g=JSON.parse(localStorage.getItem(KEY('progreso'))||'null');if(g&&g.v===PROG_V)return completarProgreso(g);}catch(_){}
+  // Sin guardado o de una versión anterior: se empieza de cero, también los legendarios
+  for(const L of LEGENDS){UNL[L.id]=false;try{localStorage.removeItem(KEY('legend-'+L.id));}catch(_){}}
   const p=progresoNuevo();
-  if(veterano){p.tuto=true;p.tengo=NORMALES();p.vistos=POL.map(x=>x.id);p.veterano=true;}
   try{localStorage.setItem(KEY('progreso'),JSON.stringify(p));}catch(_){}
   return p;
 })();
