@@ -216,7 +216,7 @@ function finish(won){
   const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq,B));
   if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}}
   const verFinal=()=>{if(nuevo)showUnlock(nuevo.id);else $('#end').classList.add('on');};
-  if(B.jefeFelipe&&won){setTimeout(()=>historia(despues||{k:GIRA.length-1,cuando:'despues'},()=>finalJuego()),1000*SPEED);}
+  if(B.jefeFelipe&&won){setTimeout(()=>historia(despues||{k:GIRA.length-1,cuando:'despues'},()=>finalJuego(true)),1000*SPEED);}
   else if(despues)setTimeout(()=>historia(despues,()=>rv.celebrar.length?celebrarNuevos(rv.celebrar,verFinal):verFinal()),1000*SPEED);
   else if(rv&&rv.celebrar.length)setTimeout(()=>celebrarNuevos(rv.celebrar,verFinal),1000*SPEED);
   else if(nuevo)setTimeout(verFinal,1200);

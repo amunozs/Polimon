@@ -3,7 +3,7 @@
    EL FINAL DEL JUEGO
    1. Debate final de la gira: al ganarlo aparece Felipe GALzález por sorpresa (jefeFelipe).
       Hay que ganarle con lo que te quede; si pierdes, se repite el debate final.
-   2. Al ganarle: noche electoral, investidura, créditos y FIN (finalJuego).
+   2. Al ganarle: noche electoral, investidura, salón de la fama, créditos y FIN (finalJuego).
    Las imágenes de img/final/ son opcionales: si no están, se usa lo que ya hay.
    ===================================================================== */
 
@@ -38,39 +38,84 @@ const FOTOS_CRED=['sanchez-falcon','ayuso-micros','rufian-impresora','almeida-at
 const FOTO_MS=2800;
 function finImg(n){return new Promise(r=>{const i=new Image();i.onload=()=>r(i.src);i.onerror=()=>r(null);i.src=`img/final/${n}.webp`;});}
 
-async function finalJuego(){
+// Coloca un elemento encima de una zona de la imagen de fondo (1536×1024, «cover» pegada arriba)
+const FIN_W=1536,FIN_H=1024;
+function finEscala(host){const w=host.clientWidth,h=host.clientHeight,s=Math.max(w/FIN_W,h/FIN_H);return{w,h,s,ox:(w-FIN_W*s)/2};}
+function finEncaja(host,el,[x1,y1,x2,y2]){const{s,ox}=finEscala(host);Object.assign(el.style,{left:ox+x1*s+'px',top:y1*s+'px',width:(x2-x1)*s+'px',height:(y2-y1)*s+'px'});}
+// Pinta a tu equipo de pie en el suelo de la imagen (pies a la altura «pies» de la imagen, sin pasar de «tope» px desde abajo)
+function finEquipo(host,eq,pies,tope,cls=''){
+  const{w,h,s}=finEscala(host),d=document.createElement('div');d.className='finequipo '+cls;
+  const orden=eq.length===3?[eq[1],eq[0],eq[2]]:eq; // el primero, en el centro
+  const tam=Math.round(Math.min(w*.36,h*.3,260));
+  d.innerHTML=orden.map((id,i)=>`<div class="fe${orden.length===3&&i===1?' centro':''}" style="--d:${i*.13}s"><img src="${IMG(id)}" alt="${esc(POLBY[id].name)}" style="width:${tam}px;height:${tam}px"><b></b></div>`).join('');
+  d.style.bottom=Math.max(tope,h-pies*s)+'px';host.appendChild(d);return d;
+}
+// El equipo con el que has ganado: el del combate contra Felipe; si no, el último del salón de la fama
+function finEquipoGanador(){
+  if(B&&B.jefeFelipe&&B.teams)return B.teams[0].map(m=>m.p.id).filter(id=>id!=='felipe').slice(0,3);
+  const ult=(PROG.salon||[]).slice(-1)[0];if(ult)return ult.eq;
+  if(lastTeam&&lastTeam.length)return lastTeam.slice(0,3);
+  return ['sanchez',...PROG.tengo.filter(id=>id!=='sanchez')].slice(0,3);
+}
+
+// nuevo=true: se acaba de ganar de verdad (se apunta en el salón de la fama)
+async function finalJuego(nuevo=false){
   FIN_SALTAR=false;
+  const eq=finEquipoGanador();
+  if(nuevo){PROG.salon=PROG.salon||[];PROG.salon.push({f:Date.now(),eq});guardarProgreso();}
   $('#end').classList.remove('on');$('#unlock').classList.remove('on');
   let el=$('#finjuego');
   if(!el){el=document.createElement('div');el.id='finjuego';el.className='finjuego';document.body.appendChild(el);}
   el.innerHTML='<button class="btn ghost finsaltar" type="button" id="finSaltar">Saltar ⏭</button><div class="finesc" id="finEsc"></div>';
   el.classList.add('on');
   $('#finSaltar').onclick=()=>{FIN_SALTAR=true;if(skipFn)skipFn();};
-  const [noche,despacho,familia]=await Promise.all(['noche','despacho','familia'].map(finImg));
+  const [nervios,fiesta,investidura,salon,familia]=await Promise.all(['noche-nervios','noche-fiesta','investidura','salon','familia'].map(finImg));
   // Las fotos de los créditos se van cargando mientras pasan la noche electoral y la investidura
   const fotos=FOTOS_CRED.map(n=>finImg('creditos/'+n));
   const esc_=$('#finEsc');
   const escena=(html,bg,cls='')=>{esc_.className='finesc '+cls;esc_.style.backgroundImage=bg?`url(${bg})`:'';esc_.innerHTML=html;};
   SND.music(null);
   try{
-    // 1. Noche electoral
+    // 1. Noche electoral: tu equipo, de los nervios, delante de la tele con el recuento
     if(!FIN_SALTAR){
-      escena(`<div class="fintv"><div class="cab">🗳️ NOCHE ELECTORAL · ESCRUTINIO <span id="finPct">0</span>%</div>
+      escena(`<div class="finbg" style="background-image:url(${nervios})"></div><div class="finbg dos" id="finFiesta" style="background-image:url(${fiesta})"></div>
+        <div class="fintv" id="finTv"><div class="cab">🗳️ ESCRUTINIO <span id="finPct">0</span>%</div>
         <div class="num"><b id="finEsc_n">0</b><small>escaños para<br>TU PARTIDO</small></div>
-        <div class="barra"><i id="finBar"></i><u></u><em>MAYORÍA 176</em></div></div><div class="finrot" id="finRot"></div>`,noche,'noche');
-      SND.sfx('news');await finEspera(600);
+        <div class="barra"><i id="finBar"></i><u></u><em>MAYORÍA 176</em></div></div><div class="finrot" id="finRot"></div>`,null,'noche');
+      finEncaja(esc_,$('#finTv'),[560,140,968,356]);
+      const fe=finEquipo(esc_,eq,830,24,'tiembla');
+      SND.sfx('news');await finEspera(900);
       for(let i=1;i<=30&&!FIN_SALTAR;i++){const n=Math.round(191*i/30);$('#finEsc_n').textContent=n;$('#finPct').textContent=Math.round(100*i/30);
-        $('#finBar').style.width=(n/200*100)+'%';if(i%2)SND.sfx('blip');if(n>=176&&!$('#finEsc').dataset.may){$('#finEsc').dataset.may=1;SND.sfx('crit');}await finEspera(85);}
+        $('#finBar').style.width=(n/200*100)+'%';if(i%2)SND.sfx('blip');if(n>=176&&!$('#finTv').dataset.may){$('#finTv').dataset.may=1;SND.sfx('crit');}await finEspera(110);}
       if(!FIN_SALTAR){SND.sfx('bigfanfare');setTimeout(()=>SND.sfx('applause'),300);
-        $('#finRot').innerHTML='<span class="sello">¡MAYORÍA ABSOLUTA!</span>';confeti(esc_,40);await finEspera(3200);}
+        $('#finFiesta').classList.add('on');fe.classList.remove('tiembla');fe.classList.add('salta');
+        $('#finRot').innerHTML='<span class="sello">¡MAYORÍA ABSOLUTA!</span>';confeti(esc_,40);await finEspera(3600);}
     }
-    // 2. Investidura
+    // 2. Investidura: el hemiciclo en pie y tu equipo en primera fila
     if(!FIN_SALTAR){
-      escena(`<div class="fininv">${despacho?'':'<div class="sillon">🪑</div>'}<div class="finlin" id="finL1"></div><div class="finlin grande" id="finL2"></div></div>`,despacho,'investidura');
-      SND.sfx('door');await finEspera(500);
+      escena(`<div class="fininv"><div class="finlin" id="finL1"></div><div class="finlin grande" id="finL2"></div></div>`,investidura,'investidura');
+      finEquipo(esc_,eq,800,150,'aplaude');
+      SND.sfx('door');setTimeout(()=>SND.sfx('applause'),400);await finEspera(700);
       await escribe($('#finL1'),'Votos a favor: 191. En contra: los de siempre.');await finEspera(700);
       await escribe($('#finL2'),'Queda investida la nueva Presidencia del Gobierno: TÚ.');
       SND.sfx('fanfare');confeti(esc_,24);await finEspera(2600);
+    }
+    // 3. Salón de la fama, como al ganar la Liga en Pokémon: salen de uno en uno con los flashes
+    if(!FIN_SALTAR){
+      escena(`<div class="finsalon"><h2 id="finSalT">SALÓN DE LA FAMA</h2></div><div class="finflash" id="finFlash"></div>`,salon,'salon');
+      const fe=finEquipo(esc_,eq,800,120,'espera');
+      const flash=()=>{const f=$('#finFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');SND.sfx('pop');};
+      SND.sfx('chime');await finEspera(900);
+      const huecos=[...fe.querySelectorAll('.fe')],orden=eq.length===3?[1,0,2]:eq.map((_,i)=>i);
+      for(let k=0;k<huecos.length&&!FIN_SALTAR;k++){
+        const h=huecos[orden[k]],id=eq[k],E=(typeof ESTRELLAS!=='undefined'&&ESTRELLAS[id])||null;
+        flash();h.classList.add('sale');h.querySelector('b').innerHTML=`${esc(POLBY[id].short||POLBY[id].name)}${E?`<small>${E.e} ${esc(E.n)}</small>`:''}`;
+        SND.cry(id);await finEspera(1700);
+      }
+      if(!FIN_SALTAR){flash();setTimeout(flash,260);setTimeout(flash,520);SND.sfx('fanfare');setTimeout(()=>SND.sfx('applause'),200);
+        const f=new Date();
+        $('#finSalT').insertAdjacentHTML('afterend',`<p class="fecha">${f.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</p>`);
+        fe.classList.replace('espera','salta');confeti(esc_,30);await finEspera(3600);}
     }
     // 3. Créditos
     if(!FIN_SALTAR){

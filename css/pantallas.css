@@ -301,24 +301,23 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .finjuego{position:fixed;inset:0;z-index:35;background:#050814;display:none}
 .finjuego.on{display:block}
 .finsaltar{position:absolute;top:12px;right:12px;z-index:3}
-.finesc{position:absolute;inset:0;overflow:hidden;background:center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.finesc{position:absolute;inset:0;overflow:hidden;background:center top/cover no-repeat;display:flex;align-items:center;justify-content:center}
 .finesc.noche{background-color:#0a1430}
-.finesc.noche::before{content:'';position:absolute;inset:0;background:#0007}
-.fintv{position:relative;width:88%;max-width:360px;background:#0a1a3d;border:3px solid #ffd23f;border-radius:12px;padding:12px 14px 14px;color:#fff;box-shadow:0 0 30px #ffd23f55;font-family:var(--display)}
+.fintv{position:absolute;z-index:2;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;background:#0a1a3df2;border:3px solid #ffd23f;border-radius:10px;padding:8px 12px 4px;color:#fff;box-shadow:0 0 30px #ffd23f55;font-family:var(--display)}
 .fintv .cab{font:800 11.5px/1.2 system-ui,sans-serif;letter-spacing:1px;color:#ffe58a}
 .fintv .num{display:flex;align-items:center;gap:10px;margin:6px 0}
-.fintv .num b{font-size:62px;line-height:1;color:#ffd23f;text-shadow:3px 3px 0 #000}
+.fintv .num b{font-size:50px;line-height:1;color:#ffd23f;text-shadow:3px 3px 0 #000}
 .fintv .num small{font:800 13px/1.2 system-ui,sans-serif;color:#fff}
 .fintv .barra{position:relative;height:18px;background:#1c2f5c;border-radius:9px;margin:6px 0 20px}
 .fintv .barra i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(90deg,#e0a800,#ffd23f);transition:width .08s linear}
 .fintv .barra u{position:absolute;left:88%;top:-5px;bottom:-5px;width:3px;background:#fff}
 .fintv .barra em{position:absolute;left:88%;top:22px;transform:translateX(-50%);font:800 10px/1 system-ui,sans-serif;font-style:normal;color:#fff;white-space:nowrap}
-.finrot{position:absolute;left:0;right:0;top:12%;text-align:center}
+.finrot{position:absolute;left:0;right:0;top:38%;text-align:center;z-index:3}
 .finrot .sello{display:inline-block;font-family:var(--display);font-size:30px;color:#ffd23f;border:4px solid #ffd23f;border-radius:10px;padding:6px 14px;transform:rotate(-6deg);background:#000a;animation:sello .4s cubic-bezier(.2,1.6,.4,1)}
 @keyframes sello{from{transform:rotate(-20deg) scale(2.4);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
 .finesc.investidura{background-color:#2a1a10}
-.finesc.investidura::before{content:'';position:absolute;inset:0;background:linear-gradient(#0000 40%,#000c)}
-.fininv{position:relative;align-self:flex-end;width:100%;padding:0 22px 60px;text-align:center;color:#fff}
+.finesc.investidura::before{content:'';position:absolute;inset:0;background:linear-gradient(#0000 60%,#000d)}
+.fininv{position:relative;z-index:2;align-self:flex-end;width:100%;padding:0 22px 34px;text-align:center;color:#fff}
 .fininv .sillon{font-size:120px;margin-bottom:20px}
 .finlin{font:600 17px/1.4 system-ui,sans-serif;min-height:26px;text-shadow:0 2px 6px #000}
 .finlin.grande{font-family:var(--display);font-size:24px;color:#ffd23f;margin-top:10px;min-height:66px}
@@ -370,3 +369,33 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .pregira .btn.sel{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f66}
 .pregira .btn:last-child{grid-column:1/-1;text-align:center}
 .hcara.trio.incog>span{width:64px;height:64px;border-radius:50%;background:#1b1530;color:#ffd23f;display:grid;place-items:center;font:800 32px/1 system-ui,sans-serif;border:3px solid #ffd23f88;margin:0 -6px;box-shadow:0 4px 12px #0006}
+.finbg{position:absolute;inset:0;background:center top/cover no-repeat}
+.finbg.dos{opacity:0;transition:opacity .5s}.finbg.dos.on{opacity:1}
+.finequipo{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;z-index:1}
+.fe{position:relative;margin:0 -6px}
+.fe img{display:block;object-fit:contain;filter:drop-shadow(0 8px 6px #0009)}
+.fe.centro img{transform:scale(1.14);transform-origin:50% 100%}
+.fe b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;width:max-content;max-width:min(160px,36vw);background:#000d;color:#fff;font:800 12px/1.2 system-ui,sans-serif;padding:4px 7px;border-radius:8px;text-align:center;border:2px solid #ffd23f}
+.fe b:empty{display:none}
+.fe.centro b{margin-top:52px;z-index:1}
+.fe b small{display:block;font-weight:600;font-size:10px;color:#ffe58a;margin-top:2px}
+.finequipo.tiembla .fe{animation:feTiembla .16s infinite alternate;animation-delay:var(--d)}
+.finequipo.salta .fe{animation:feSalta .42s ease-in-out infinite alternate;animation-delay:var(--d)}
+.finequipo.aplaude .fe{animation:feAplaude .32s ease-in-out infinite alternate;animation-delay:var(--d)}
+.finequipo.espera .fe{opacity:0;transform:translateY(25%) scale(.4)}
+.finequipo.espera .fe.sale{animation:feSale .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes feTiembla{from{transform:translateX(-2px) rotate(-1.5deg)}to{transform:translateX(2px) rotate(1.5deg)}}
+@keyframes feSalta{from{transform:translateY(0)}to{transform:translateY(-12%)}}
+@keyframes feAplaude{from{transform:translateY(0) scale(1)}to{transform:translateY(-3%) scale(1.02)}}
+@keyframes feSale{to{opacity:1;transform:none}}
+.finsalon{position:absolute;left:0;right:0;top:7%;text-align:center;z-index:2}
+.finsalon h2{margin:0;font-family:var(--display);font-size:clamp(26px,7vw,44px);color:#ffd23f;text-shadow:3px 3px 0 #000,0 0 18px #ffd23f88;animation:sello .6s cubic-bezier(.2,1.6,.4,1)}
+.finsalon .fecha{margin:6px 0 0;color:#fff;font:700 14px/1 system-ui,sans-serif;text-shadow:0 2px 4px #000}
+.finflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.finflash.on{animation:finFlash .4s ease-out}
+@keyframes finFlash{from{opacity:.85}to{opacity:0}}
+.salonl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.salonf{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff6d8;border:2px solid #e8c45a}
+.sf-n{font-family:var(--display);font-size:20px;color:#b8860b;min-width:22px;text-align:center}
+.sf-eq{display:flex}.sf-eq .mini{margin-left:-8px}.sf-eq .mini:first-child{margin-left:0}
+.sf-t b{display:block;font-size:13.5px;line-height:1.25}.sf-t small{display:block;font-size:12px;opacity:.7}

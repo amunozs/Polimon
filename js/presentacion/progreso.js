@@ -28,7 +28,7 @@ const RETOS={
 };
 const NORMALES=()=>POL.filter(p=>!p.legend).map(p=>p.id);
 
-function progresoNuevo(){return{v:1,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[],vistos:['sanchez'],gira:0,trofeos:0,torneo:null,usos:{}};}
+function progresoNuevo(){return{v:1,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[],vistos:['sanchez'],gira:0,trofeos:0,torneo:null,usos:{},salon:[]};}
 // Rellena lo que falte en un guardado de una versión anterior
 function completarProgreso(g){const n=progresoNuevo();for(const k in n)if(g[k]===undefined)g[k]=n[k];return g;}
 let PROG=(()=>{

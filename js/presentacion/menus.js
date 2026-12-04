@@ -89,7 +89,8 @@ const hayFichable=()=>false;   // ya no se ficha con votos: solo se unen en la g
 function abrirGira(){
   const g=PROG.gira;
   $('#giraBody').innerHTML=`<p class="gira-intro">Recorre España debate a debate. Gana cada parada y su protagonista <b>se une a tu equipo</b>.</p>
-    ${g>=GIRA.length?'<button class="btn" type="button" id="verFinal" style="width:100%;margin:0 0 12px">🏁 ¡Gira completada! Ver el final otra vez</button>':''}
+    ${g>=GIRA.length?'<button class="btn" type="button" id="verFinal" style="width:100%;margin:0 0 8px">🏁 ¡Gira completada! Ver el final otra vez</button>':''}
+    ${(PROG.salon||[]).length?'<button class="btn ghost" type="button" id="verSalon" style="width:100%;margin:0 0 12px">🏛️ Salón de la fama</button>':''}
     <div class="paradas">${GIRA.map((p,k)=>{if(p.final&&!finalAbierto())return '';const hecha=k<g,actual=k===g,cerrada=k>g,nueva=p.final&&!PROG.finalVisto;
       return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}${p.final?' final':''}${nueva?' nueva':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
         <span class="pn">${hecha?'✔':k+1}</span>
@@ -100,11 +101,18 @@ function abrirGira(){
     historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();});});
   if(finalAbierto()&&!PROG.finalVisto){PROG.finalVisto=true;guardarProgreso();SND.sfx('bigfanfare');}
   if($('#verFinal'))$('#verFinal').onclick=()=>{SND.sfx('blip');finalJuego();};
+  if($('#verSalon'))$('#verSalon').onclick=()=>{SND.sfx('blip');hojaSalon();};
   show('gira');
   if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'});}
   const act=$('#giraBody .parada.actual');if(act)act.scrollIntoView({block:'center'});
 }
 
+// Salón de la fama: cada vez que ganas el debate final y a Felipe, con qué equipo y cuándo
+function hojaSalon(){
+  const l=(PROG.salon||[]).slice().reverse();
+  openSheet(`<h2>🏛️ Salón de la fama</h2><div class="salonl">${l.map((x,i)=>`<div class="salonf"><div class="sf-n">${l.length-i}</div><div class="sf-eq">${x.eq.map(id=>`<span class="mini"><img src="${IMG(id)}" alt=""></span>`).join('')}</div>
+    <div class="sf-t"><b>${x.eq.map(id=>esc(POLBY[id].short||POLBY[id].name)).join(', ')}</b><small>${new Date(x.f).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</small></div></div>`).join('')}</div>`);
+}
 // ---------- Elegir equipo (pantalla de selección, adaptada al modo) ----------
 // ¿Habrá que elegir equipo en la parada k? Solo si tienes más políticos de los que caben
 const hayQueElegir=k=>POL.filter(p=>!isLocked(p)).length>(GIRA[k].n||3);
