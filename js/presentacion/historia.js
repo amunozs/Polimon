@@ -18,7 +18,7 @@ const HIST=[
       'Lo necesitas en el partido porque es el único capaz de explicar la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.'],
    despues:['Pablo Ex-Coletas se une al partido. Eso sí: exige consultarlo con las bases.','Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
-      'Lo quieres porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
+      'Lo quieres en tu partido porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
    despues:['Carapolla se apunta… cuando acabe la caña.','«Con Filomena esto no pasaba», dice. Nadie sabe qué significa, pero suena a experiencia de gestión.']},
   {antes:['Toca pisar moqueta. En el Hemiciclo, Rufi Impresoras ensaya su próxima intervención delante del espejo del baño, con el móvil grabando.',
       'Tu partido necesita a alguien capaz de convertir cualquier pleno en un vídeo viral de 30 segundos.'],
