@@ -61,9 +61,9 @@ function finEquipoGanador(){
 }
 
 // nuevo=true: se acaba de ganar de verdad (se apunta en el salón de la fama)
-async function finalJuego(nuevo=false){
+async function finalJuego(nuevo=false,equipo=null){
   FIN_SALTAR=false;
-  const eq=finEquipoGanador();
+  const eq=equipo||finEquipoGanador();
   if(nuevo){PROG.salon=PROG.salon||[];PROG.salon.push({f:Date.now(),eq});guardarProgreso();}
   $('#end').classList.remove('on');$('#unlock').classList.remove('on');
   let el=$('#finjuego');

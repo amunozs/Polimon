@@ -77,10 +77,14 @@ function abrirHub(){
     <button class="modo rapido" type="button" id="mRapido" ${POL.filter(p=>!isLocked(p)).length<3?'disabled':''}>
       <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>${POL.filter(p=>!isLocked(p)).length<3?'🔒 Se desbloquea al ganar la parada 2 de la gira (necesitas 3 políticos).':'Contra un equipo al azar.'}</small></span></button>
     <button class="modo dex" type="button" id="mDex">
-      <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>`;
+      <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>
+    ${(PROG.salon||[]).length?`<button class="modo salon" type="button" id="mSalon">
+      <span class="mi">🏛️</span><span class="mt"><b>SALÓN DE LA FAMA</b><small>${PROG.salon.length===1?'1 equipo ganador':PROG.salon.length+' equipos ganadores'}</small></span>
+      <span class="mr sf-eq">${PROG.salon[PROG.salon.length-1].eq.map(id=>`<span class="mini"><img src="${IMG(id)}" alt=""></span>`).join('')}</span></button>`:''}`;
   $('#mGira').onclick=()=>{SND.sfx('blip');abrirGira();};
   $('#mRapido').onclick=()=>{SND.sfx('blip');MODO={tipo:'rapido'};elegirEquipo();};
   $('#mDex').onclick=()=>{SND.sfx('blip');abrirDex();};
+  if($('#mSalon'))$('#mSalon').onclick=()=>{SND.sfx('blip');hojaSalon();};
   show('hub');SND.music('title');
 }
 const hayFichable=()=>false;   // ya no se ficha con votos: solo se unen en la gira
@@ -109,9 +113,14 @@ function abrirGira(){
 
 // Salón de la fama: cada vez que ganas el debate final y a Felipe, con qué equipo y cuándo
 function hojaSalon(){
-  const l=(PROG.salon||[]).slice().reverse();
-  openSheet(`<h2>🏛️ Salón de la fama</h2><div class="salonl">${l.map((x,i)=>`<div class="salonf"><div class="sf-n">${l.length-i}</div><div class="sf-eq">${x.eq.map(id=>`<span class="mini"><img src="${IMG(id)}" alt=""></span>`).join('')}</div>
-    <div class="sf-t"><b>${x.eq.map(id=>esc(POLBY[id].short||POLBY[id].name)).join(', ')}</b><small>${new Date(x.f).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</small></div></div>`).join('')}</div>`);
+  const l=(PROG.salon||[]).map((x,i)=>({...x,n:i+1})).reverse();
+  const fecha=f=>new Date(f).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  openSheet(`<div class="salon-cab"><h2>🏛️ Salón de la fama</h2><p>Los equipos que te llevaron a La Moncloa.</p></div>
+    <div class="salonl">${l.map(x=>`<div class="salonf${x.n===l.length?' ultimo':''}">
+      <div class="sf-top"><span class="sf-n">#${x.n}</span><span class="sf-f">${fecha(x.f)}</span></div>
+      <div class="sf-pols">${x.eq.map(id=>`<div class="sf-p"><img src="${IMG(id)}" alt=""><b>${esc(POLBY[id].short||POLBY[id].name)}</b></div>`).join('')}</div>
+      <button class="btn ghost sf-ver" type="button" data-n="${x.n}">🏁 Ver el final con este equipo</button></div>`).join('')}</div>`);
+  document.querySelectorAll('.sf-ver').forEach(b=>b.onclick=()=>{SND.sfx('blip');closeSheet();finalJuego(false,PROG.salon[+b.dataset.n-1].eq);});
 }
 // ---------- Elegir equipo (pantalla de selección, adaptada al modo) ----------
 // ¿Habrá que elegir equipo en la parada k? Solo si tienes más políticos de los que caben
