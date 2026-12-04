@@ -114,7 +114,7 @@ function empezarDesdeCero(){startTutorial();}
 function completarParada1(){
   quitarFoco();ABORT=true;if(skipFn)skipFn();if(B)B.over=true;
   const nuevo=!PROG.tengo.includes(TUTO_RIVAL);
-  PROG.tuto=true;PROG.ganadas=(PROG.ganadas||0)+1;
+  PROG.tuto=true;PROG.prologo=true;PROG.ganadas=(PROG.ganadas||0)+1; // la carta de Pablo hace de prólogo
   if(PROG.gira===0){PROG.gira=1;PROG.votos+=premioGira(0);}
   if(nuevo)PROG.tengo.push(TUTO_RIVAL);
   guardarProgreso();evento('tutorial-completado');
