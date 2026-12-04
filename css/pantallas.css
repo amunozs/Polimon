@@ -374,10 +374,10 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .finbg{position:absolute;inset:0;background:center top/cover no-repeat}
 .finbg.dos{opacity:0;transition:opacity .5s}.finbg.dos.on{opacity:1}
 .finequipo{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;z-index:1}
-.fe{position:relative;margin:0 -6px}
+.fe{position:relative;margin:0 -5%}
 .fe img{display:block;object-fit:contain;filter:drop-shadow(0 8px 6px #0009)}
 .fe.centro img{transform:scale(1.14);transform-origin:50% 100%}
-.fe b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;width:max-content;max-width:min(160px,36vw);background:#000d;color:#fff;font:800 12px/1.2 system-ui,sans-serif;padding:4px 7px;border-radius:8px;text-align:center;border:2px solid #ffd23f}
+.fe b{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:-8px;width:max-content;max-width:min(160px,36vw);background:#000d;color:#fff;font:800 12px/1.2 system-ui,sans-serif;padding:4px 7px;border-radius:8px;text-align:center;border:2px solid #ffd23f}
 .fe b:empty{display:none}
 .fe.centro b{margin-top:52px;z-index:1}
 .fe b small{display:block;font-weight:600;font-size:10px;color:#ffe58a;margin-top:2px}
@@ -390,9 +390,10 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 @keyframes feSalta{from{transform:translateY(0)}to{transform:translateY(-12%)}}
 @keyframes feAplaude{from{transform:translateY(0) scale(1)}to{transform:translateY(-3%) scale(1.02)}}
 @keyframes feSale{to{opacity:1;transform:none}}
-.finsalon{position:absolute;left:0;right:0;top:7%;text-align:center;z-index:2}
-.finsalon h2{margin:0;font-family:var(--display);font-size:clamp(26px,7vw,44px);color:#ffd23f;text-shadow:3px 3px 0 #000,0 0 18px #ffd23f88;animation:sello .6s cubic-bezier(.2,1.6,.4,1)}
-.finsalon .fecha{margin:6px 0 0;color:#fff;font:700 14px/1 system-ui,sans-serif;text-shadow:0 2px 4px #000}
+.finsalon{position:absolute;left:0;right:0;top:5%;text-align:center;z-index:2}
+.finsalon .placa{display:inline-block;max-width:calc(100% - 28px);box-sizing:border-box;background:linear-gradient(#6a1026,#2a0610);border:3px solid #ffd23f;border-radius:14px;padding:10px 18px 12px;box-shadow:0 8px 22px #000b,inset 0 0 0 2px #ffd23f44;animation:sello .6s cubic-bezier(.2,1.6,.4,1)}
+.finsalon h2{margin:0;font-family:var(--display);font-size:clamp(22px,6.4vw,40px);line-height:1.1;color:#ffd23f;text-shadow:2px 2px 0 #000}
+.finsalon .fecha{margin:6px 0 0;color:#fff;font:700 14px/1 system-ui,sans-serif}
 .finflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .finflash.on{animation:finFlash .4s ease-out}
 @keyframes finFlash{from{opacity:.85}to{opacity:0}}
