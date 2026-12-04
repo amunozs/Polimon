@@ -73,7 +73,7 @@ async function startTutorial(){
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
     // Nada de textos antes de jugar: plano de la facultad con rótulo de tele y a debatir
-    await planoSituacion(`${GIRA[0].e} ${GIRA[0].lugar}`,HIST[0].rotulo);if(B!==myB)return;
+    await planoSituacion(`${GIRA[0].e} ${GIRA[0].lugar}`,HIST[0].rotulo,true);if(B!==myB)return;
     SND.cry(el.p.id);await say(`¡${el.name} te reta a un debate!`,null,{bub:{s:1,m:el,line:el.p.entry}});if(B!==myB)return;
 
     // 1. Un ataque, y los tipos se aprenden viendo el ×2
