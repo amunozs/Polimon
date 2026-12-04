@@ -38,10 +38,12 @@ const FOTOS_CRED=['sanchez-falcon','ayuso-micros','rufian-impresora','almeida-at
 const FOTO_MS=2800;
 function finImg(n){return new Promise(r=>{const i=new Image();i.onload=()=>r(i.src);i.onerror=()=>r(null);i.src=`img/final/${n}.webp`;});}
 
-// Coloca un elemento encima de una zona de la imagen de fondo (1536×1024, «cover» pegada arriba)
-const FIN_W=1536,FIN_H=1024;
-function finEscala(host){const w=host.clientWidth,h=host.clientHeight,s=Math.max(w/FIN_W,h/FIN_H);return{w,h,s,ox:(w-FIN_W*s)/2};}
-function finEncaja(host,el,[x1,y1,x2,y2]){const{s,ox}=finEscala(host);Object.assign(el.style,{left:ox+x1*s+'px',top:y1*s+'px',width:(x2-x1)*s+'px',height:(y2-y1)*s+'px'});}
+// Coloca un elemento encima de una zona de la imagen de fondo («cover» pegada arriba)
+// En pantallas verticales (móvil) se usan las versiones -v de los fondos (1024×1536)
+let FIN_V=false;
+const vh=(h,v)=>FIN_V?v:h;
+function finEscala(host){const W=vh(1536,1024),H=vh(1024,1536),w=host.clientWidth,h=host.clientHeight,s=Math.max(w/W,h/H);return{w,h,s,ox:(w-W*s)/2};}
+function finEncaja(host,el,[x1,y1,x2,y2]){const{s,ox}=finEscala(host);Object.assign(el.style,{left:ox+x1*s+'px',top:y1*s+'px',width:(x2-x1)*s+'px',height:(y2-y1)*s+'px'});el.style.setProperty('--k',Math.min(1.2,(x2-x1)*s/330).toFixed(3));}
 // Pinta a tu equipo de pie en el suelo de la imagen (pies a la altura «pies» de la imagen, sin pasar de «tope» px desde abajo)
 function finEquipo(host,eq,pies,tope,cls=''){
   const{w,h,s}=finEscala(host),d=document.createElement('div');d.className='finequipo '+cls;
@@ -69,7 +71,8 @@ async function finalJuego(nuevo=false){
   el.innerHTML='<button class="btn ghost finsaltar" type="button" id="finSaltar">Saltar ⏭</button><div class="finesc" id="finEsc"></div>';
   el.classList.add('on');
   $('#finSaltar').onclick=()=>{FIN_SALTAR=true;if(skipFn)skipFn();};
-  const [nervios,fiesta,investidura,salon,familia]=await Promise.all(['noche-nervios','noche-fiesta','investidura','salon','familia'].map(finImg));
+  FIN_V=innerWidth/innerHeight<1;const sv=FIN_V?'-v':'';
+  const [nervios,fiesta,investidura,salon,familia]=await Promise.all(['noche-nervios'+sv,'noche-fiesta'+sv,'investidura'+sv,'salon'+sv,'familia'].map(finImg));
   // Las fotos de los créditos se van cargando mientras pasan la noche electoral y la investidura
   const fotos=FOTOS_CRED.map(n=>finImg('creditos/'+n));
   const esc_=$('#finEsc');
@@ -82,8 +85,8 @@ async function finalJuego(nuevo=false){
         <div class="fintv" id="finTv"><div class="cab">🗳️ ESCRUTINIO <span id="finPct">0</span>%</div>
         <div class="num"><b id="finEsc_n">0</b><small>escaños para<br>TU PARTIDO</small></div>
         <div class="barra"><i id="finBar"></i><u></u><em>MAYORÍA 176</em></div></div><div class="finrot" id="finRot"></div>`,null,'noche');
-      finEncaja(esc_,$('#finTv'),[560,140,968,356]);
-      const fe=finEquipo(esc_,eq,830,24,'tiembla');
+      finEncaja(esc_,$('#finTv'),vh([560,140,968,356],[302,298,722,518]));
+      const fe=finEquipo(esc_,eq,vh(830,1250),24,'tiembla');
       SND.sfx('news');await finEspera(900);
       for(let i=1;i<=30&&!FIN_SALTAR;i++){const n=Math.round(191*i/30);$('#finEsc_n').textContent=n;$('#finPct').textContent=Math.round(100*i/30);
         $('#finBar').style.width=(n/200*100)+'%';if(i%2)SND.sfx('blip');if(n>=176&&!$('#finTv').dataset.may){$('#finTv').dataset.may=1;SND.sfx('crit');}await finEspera(110);}
@@ -94,7 +97,7 @@ async function finalJuego(nuevo=false){
     // 2. Investidura: el hemiciclo en pie y tu equipo en primera fila
     if(!FIN_SALTAR){
       escena(`<div class="fininv"><div class="finlin" id="finL1"></div><div class="finlin grande" id="finL2"></div></div>`,investidura,'investidura');
-      finEquipo(esc_,eq,800,150,'aplaude');
+      finEquipo(esc_,eq,vh(800,1180),150,'aplaude');
       SND.sfx('door');setTimeout(()=>SND.sfx('applause'),400);await finEspera(700);
       await escribe($('#finL1'),'Votos a favor: 191. En contra: los de siempre.');await finEspera(700);
       await escribe($('#finL2'),'Queda investida la nueva Presidencia del Gobierno: TÚ.');
@@ -103,7 +106,7 @@ async function finalJuego(nuevo=false){
     // 3. Salón de la fama, como al ganar la Liga en Pokémon: salen de uno en uno con los flashes
     if(!FIN_SALTAR){
       escena(`<div class="finsalon"><h2 id="finSalT">SALÓN DE LA FAMA</h2></div><div class="finflash" id="finFlash"></div>`,salon,'salon');
-      const fe=finEquipo(esc_,eq,800,120,'espera');
+      const fe=finEquipo(esc_,eq,vh(800,1180),120,'espera');
       const flash=()=>{const f=$('#finFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');SND.sfx('pop');};
       SND.sfx('chime');await finEspera(900);
       const huecos=[...fe.querySelectorAll('.fe')],orden=eq.length===3?[1,0,2]:eq.map((_,i)=>i);
