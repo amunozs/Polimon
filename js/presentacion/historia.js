@@ -19,7 +19,7 @@ const HIST=[
    rotulo:'Pablo Ex-Coletas da una charla sobre la casta a doce alumnos y un bedel.',
    // Al ganar el primer debate, Pablo te lía para fundar el partido (hace también de prólogo de la gira)
    despues:['«Tienes madera», dice Pablo Ex-Coletas. Y empieza a darte la chapa: que si hay que fundar un partido, que si esto es un momento histórico, que si hay que asaltar los cielos…',
-      'A la hora y media le dices que sí, que fundáis un partido, a ver si así se calla. No se calla.',
+      'A la hora y media le dices que sí, que fundáis un partido, a ver si así se calla.\nNo se calla.',
       'Así que fundas un partido. Para llegar a La Moncloa vas a necesitar a los mejores, y no van a venir solos: tocará ir a buscarlos por toda España y convencerlos debate a debate.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
       'Lo quieres porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
@@ -56,6 +56,8 @@ const HIST=[
 
 // Muestra la tarjeta de historia. q={cuando:'prologo'|'antes'|'despues', k, yaEstaba}
 // alSeguir: al pulsar el botón principal; alVolver: «Atrás» (solo en «antes»)
+// Un párrafo de la carta; con «\n» se parte en líneas que salen una detrás de otra (para rematar un chiste)
+const parrafo=(t,d)=>t.split('\n').map((l,j)=>`<p style="animation-delay:${d+j*.9}s">${esc(l)}</p>`).join('');
 function historia(q,alSeguir,alVolver){
   let e,cab,cara='',texto,boton;
   if(q.cuando==='prologo'){e=PROLOGO.e;cab=PROLOGO.titulo;texto=PROLOGO.texto;boton=PROLOGO.boton;}
@@ -82,17 +84,17 @@ function historia(q,alSeguir,alVolver){
   el.innerHTML=`<div class="hcard">
     <div class="hcab"><span class="he">${e}</span><small>${cab}</small></div>
     ${cara}
-    <div class="htxt">${(paginas?texto.slice(0,1):texto).map((t,i)=>`<p style="animation-delay:${.25+i*.55}s">${esc(t)}</p>`).join('')}</div>
+    <div class="htxt">${(paginas?texto.slice(0,1):texto).map((t,i)=>parrafo(t,.25+i*.55)).join('')}</div>
     <div class="hbtns">${q.cuando==='antes'?'<button class="btn ghost" type="button" id="hAtras">← Atrás</button>':''}<button class="btn" type="button" id="hSeguir">${paginas?'Siguiente ▶':boton}</button></div>
   </div>`;
   // Que la carta no cambie de tamaño al pasar página: se reserva el alto del párrafo más largo
   if(paginas){const tx=$('#hist .htxt'),pr=tx.innerHTML;let mx=0;
-    for(const t of texto){tx.innerHTML=`<p style="opacity:1;animation:none">${esc(t)}</p>`;mx=Math.max(mx,tx.offsetHeight);}
+    for(const t of texto){tx.innerHTML=parrafo(t,0).replace(/style="[^"]*"/g,'style="opacity:1;animation:none"');mx=Math.max(mx,tx.offsetHeight);}
     tx.innerHTML=pr;tx.style.minHeight=mx+'px';}
   void el.offsetWidth;el.classList.add('on');SND.sfx(q.cuando==='despues'?'fanfare':'flip');
   const cerrar=f=>{el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.innerHTML='';},250);if(f)f();};
   $('#hSeguir').onclick=()=>{SND.sfx('blip');
-    if(paginas&&pag<texto.length-1){pag++;$('#hist .htxt').innerHTML=`<p style="animation-delay:.05s">${esc(texto[pag])}</p>`;
+    if(paginas&&pag<texto.length-1){pag++;$('#hist .htxt').innerHTML=parrafo(texto[pag],.05);
       if(pag===texto.length-1)$('#hSeguir').textContent=boton;return;}
     cerrar(alSeguir);};
   if($('#hAtras'))$('#hAtras').onclick=()=>{SND.sfx('blip');cerrar(alVolver);};
