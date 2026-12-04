@@ -30,7 +30,8 @@ function focoEn(sel){quitarFoco();const el=typeof sel==='string'?$(sel):sel;if(e
 function controlesTutor(){
   $('#controls').className='controls';
   $('#controls').innerHTML='<p class="wait">Toca el cuadro de texto para seguir.</p><button class="btn ghost tuto-skip" type="button" id="tutoSkip">Saltar tutorial</button>';
-  $('#tutoSkip').onclick=()=>{ABORT=true;if(skipFn)skipFn();quitarFoco();elegirIniciales();};
+  // Saltar el tutorial: la parada 1 queda pendiente como un debate normal (1 contra 1)
+  $('#tutoSkip').onclick=()=>{ABORT=true;if(skipFn)skipFn();quitarFoco();if(B)B.over=true;PROG.tuto=true;guardarProgreso();evento('tutorial-saltado');setTimeout(()=>{ABORT=false;abrirGira();},60);};
 }
 // Mensaje del tutor: usa el cuadro de texto y espera siempre a que lo toques (aunque el ritmo esté en automático)
 // circ: lo que se rodea con un círculo rojo; conBotones: deja ver los ataques (sin poder tocarlos) para señalarlos
@@ -65,7 +66,7 @@ async function startTutorial(){
   const yo=makeMon('sanchez',0),el=makeMon(TUTO_RIVAL,1);
   // Rival flojito: menos vida y pega poco, para que el tutorial no se pueda perder
   el.max=el.hp=Math.round(el.max*.8);el.st.atk=Math.round(el.st.atk*.4);el.st.spa=Math.round(el.st.spa*.4);
-  ponerFondo(null);
+  ponerFondo('facultad');$('#stage').classList.add('suave');MODO={tipo:'gira',paso:0};
   B={teams:[[yo],[el]],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,tuto:true,ia:'facil',st:{sup:0,camb:0},
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   const myB=B;marcarVistos(['sanchez',TUTO_RIVAL]);
@@ -99,10 +100,25 @@ async function startTutorial(){
     if(B!==myB)return;
     if(!B.ganadoTuto){await tutor('Vaya, esta vez no ha salido.','Vamos a intentarlo otra vez.');startTutorial();return;}
     SND.jingle(true);
-    await tutor('¡Has ganado tu primer debate! 🎉','En los debates de verdad llevarás a 3 políticos y podrás cambiar de uno a otro cuando quieras con «🔁 Cambiar».');
-    await tutor('Cada debate te da 🗳️ votos.','Y para tener más políticos, a la 🗺️ Gira: en cada parada que ganes, alguien nuevo se une a tu partido.');
-    elegirIniciales();
+    await tutor('¡Has ganado tu primer debate! 🎉','Cada debate te da 🗳️ votos, y cada parada de la gira que ganes, alguien nuevo se une a tu partido.');
+    await tutor('El próximo debate ya será de 2 contra 2.','Y a partir de la tercera parada, 3 contra 3, como en los debates de verdad.');
+    completarParada1();
   }catch(e){if(e!==ABORTERR)console.error(e);}
+}
+// Primera vez que juegas: el prólogo de la gira, la tarjeta de la parada 1 y el tutorial
+function empezarDesdeCero(){
+  const sigue=()=>historia({k:0,cuando:'antes'},()=>startTutorial(),()=>show('title'));
+  if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'},sigue);}else sigue();
+}
+// Ganar el tutorial es ganar la parada 1: Pablo se une al partido y sigue la gira
+function completarParada1(){
+  quitarFoco();ABORT=true;if(skipFn)skipFn();if(B)B.over=true;
+  const nuevo=!PROG.tengo.includes(TUTO_RIVAL);
+  PROG.tuto=true;PROG.ganadas=(PROG.ganadas||0)+1;
+  if(PROG.gira===0){PROG.gira=1;PROG.votos+=premioGira(0);}
+  if(nuevo)PROG.tengo.push(TUTO_RIVAL);
+  guardarProgreso();evento('tutorial-completado');
+  setTimeout(()=>{ABORT=false;historia({k:0,cuando:'despues',yaEstaba:!nuevo},()=>nuevo?showUnlockNormal(TUTO_RIVAL,'gira',()=>abrirGira()):abrirGira());},80);
 }
 // Lo llama finish() al acabar el combate del tutorial
 function finTutorial(won){B.ganadoTuto=won;evento(won?'tutorial-ganado':'tutorial-perdido');}

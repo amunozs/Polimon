@@ -12,8 +12,8 @@ let MODO={tipo:'rapido'};
 
 // Las paradas de la gira. ia: 'facil', 'listo' o la probabilidad de que juegue el rival que calcula.
 const GIRA=[
-  {fondo:'facultad', lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias','yolanda','colau'],    ia:'facil'},
-  {fondo:'chamberi', lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso','feijoo'],      ia:'facil'},
+  {fondo:'facultad', lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias'],                    ia:'facil', n:1},   // es el tutorial
+  {fondo:'chamberi', lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso'],              ia:'facil', n:2},
   {fondo:'hemiciclo', lugar:'Hemiciclo del Congreso', e:'🎙️', jefe:'rufian',    equipo:['rufian','puigdemont','iglesias'],ia:.15},
   {fondo:'covadonga', lugar:'Covadonga',            e:'🐎', jefe:'abascal',   equipo:['abascal','puigdemont','ayuso'],  ia:.25},
   {fondo:'gracia', lugar:'Barrio de Gràcia',     e:'🏘️', jefe:'colau',     equipo:['colau','rufian','yolanda'],      ia:.35},
@@ -50,8 +50,8 @@ function abrirHub(){
       <span class="mi">🗺️</span><span class="mt"><b>GIRA ELECTORAL</b>
       <small>${sig?`Parada ${g+1} de ${GIRA.length}: ${sig.e} ${esc(sig.lugar)}`:'¡Gira completada! Puedes repetir cualquier parada.'}</small>
       ${barra(g,GIRA.length)}</span>${sig?`<span class="mr">${mini(sig.jefe,'grande')}</span>`:'<span class="mr">✅</span>'}</button>
-    <button class="modo rapido" type="button" id="mRapido">
-      <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>Contra un equipo al azar.</small></span></button>
+    <button class="modo rapido" type="button" id="mRapido" ${POL.filter(p=>!isLocked(p)).length<3?'disabled':''}>
+      <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>${POL.filter(p=>!isLocked(p)).length<3?'🔒 Se desbloquea al ganar la parada 2 de la gira (necesitas 3 políticos).':'Contra un equipo al azar.'}</small></span></button>
     <button class="modo dex" type="button" id="mDex">
       <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>`;
   $('#mGira').onclick=()=>{SND.sfx('blip');abrirGira();};
@@ -82,6 +82,11 @@ function abrirGira(){
 
 // ---------- Elegir equipo (pantalla de selección, adaptada al modo) ----------
 function elegirEquipo(){
+  TAM=MODO.tipo==='gira'?(GIRA[MODO.paso].n||3):3;
+  picked=picked.filter(id=>!isLocked(POLBY[id])).slice(0,TAM);
+  // Si solo tienes los justos (al principio de la gira), no hay nada que elegir
+  const mios=POL.filter(p=>!isLocked(p)).map(p=>p.id);
+  if(MODO.tipo==='gira'&&mios.length<=TAM){empezarModo(['sanchez',...mios.filter(id=>id!=='sanchez')].slice(0,TAM));return;}
   const h=$('#modoBanner');
   if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.equipo.map(id=>mini(id)).join('')}</span>`;}
   else h.innerHTML='<b>⚡ Debate rápido</b><span>Rival al azar</span>';
@@ -89,7 +94,7 @@ function elegirEquipo(){
   show('select');renderGrid();SND.music('title');
 }
 function empezarModo(ids){
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia),fondo:p.fondo,lugar:`${p.e} ${p.lugar}`});return;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia),fondo:p.fondo,lugar:`${p.e} ${p.lugar}`,avisoCambio:ids.length===2&&!PROG.avisoCambio});return;}
   startBattle(ids);
 }
 

@@ -285,6 +285,7 @@ function modoReto(on){
   $('#retoBanner').hidden=!on;
   const tag=$('.sel-head .tag');if(tag){if(!tag.dataset.orig)tag.dataset.orig=tag.textContent;tag.textContent=on?'Reto entre amigos. Elige a 3 políticos y pulsa «¡Listo!».':tag.dataset.orig;}
   $('#btnMenu').textContent=on?'← Salir del reto':'← Atrás';
+  if(on){TAM=3;picked=picked.slice(0,3);}
   pintarSala();
 }
 // La llama renderGrid: pone el botón y el aviso según el estado de la sala

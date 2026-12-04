@@ -8,8 +8,8 @@ $('#grid').addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c)togglePick(c.dataset.id);
 });
 $('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();togglePick(e.target.dataset.id);}});
-$('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===3)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
-$('#btnGo').onclick=()=>{if(picked.length===3)empezarModo(picked.slice());};
+$('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===TAM)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
+$('#btnGo').onclick=()=>{if(picked.length===TAM)empezarModo(picked.slice());};
 $('#btnTypes').onclick=openTypeChart;
 $('#btnMenu').onclick=()=>{SND.sfx('blip');
   if(document.body.classList.contains('retado')&&typeof salirSala==='function'){salirSala();return;}
@@ -20,11 +20,11 @@ $('#giraVolver').onclick=$('#dexVolver').onclick=()=>{SND.sfx('blip');abrirHub()
 
 $('#btnStart').onclick=async()=>{SND.init();SND.sfx('start');const b=$('#btnStart');b.style.animation='none';b.style.background='#fff';b.style.color='var(--accent)';
   await new Promise(r=>setTimeout(r,350));b.style.cssText='';
-  // Primera vez: el primer debate es el tutorial (con Perro Sanxe)
-  if(!PROG.tuto||tengoNormales()<3){startTutorial();return;}
+  // Primera vez: el prólogo de la gira y la parada 1, que es el tutorial (Perro Sanxe contra Pablo, 1 contra 1)
+  if(!PROG.tuto){empezarDesdeCero();return;}
   abrirHub();};
 $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-height:1.55;padding-left:20px;margin:10px 0 0">
-  <li>Elige a 3 políticos para tu equipo.</li>
+  <li>Elige a tus políticos: en la mayoría de debates van 3 por equipo.</li>
   <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
   <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
   <li>Gana quien deje al rival sin argumentos. Toca el cuadro de texto para avanzar más rápido.</li>
@@ -112,7 +112,7 @@ if(ENTORNO==='pre'){
   gw.onclick=()=>{
     if(!B||B.over||ONLINE||SALAOL)return;
     SND.sfx('fanfare');ABORT=true;if(skipFn)skipFn();closeSheet();$('#fx').innerHTML='';document.querySelectorAll('.bub,.tuto-circ').forEach(e=>e.remove());
-    if(B.tuto){B.ganadoTuto=true;B.over=true;evento('tutorial-ganado');setTimeout(()=>{ABORT=false;elegirIniciales();},60);return;}
+    if(B.tuto){B.ganadoTuto=true;B.over=true;evento('tutorial-ganado');setTimeout(()=>{ABORT=false;completarParada1();},60);return;}
     B.teams[1].forEach(m=>{m.hp=0;m.fainted=true;});renderPlates();B.over=true;
     setTimeout(()=>{ABORT=false;finish(true);},60);
   };
