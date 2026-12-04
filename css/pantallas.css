@@ -410,3 +410,4 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .sf-p b{display:block;font-size:12px;line-height:1.2}
 .sf-ver{width:100%;font-size:13px;padding:8px}
 .sf-eq{display:flex}.sf-eq .mini{margin-left:-10px}.sf-eq .mini:first-child{margin-left:0}
+.tw-link{margin-left:6px;border:2px solid #d9cfb8;background:#fff;color:var(--ink);border-radius:999px;padding:3px 10px;font:700 12.5px/1.2 system-ui,sans-serif;cursor:pointer}

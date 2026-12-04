@@ -100,12 +100,14 @@ function openFicha(p,mon){
     <div class="c">${esc(m.desc)} <i>${esc(m.quip)}</i></div></div>`;}).join('');
   const F2=FORMA2[p.id],dos=!!F2;
   const lista=ids=>ids.map(id=>{const m=MOVES[id];return `<div class="mvi" style="--tc:${TYPES[m.type].c}"><div class="a"><span>${esc(m.name)}</span><span>${TYPES[m.type].e} ${TYPES[m.type].n}</span></div><div class="b">${moveMeta(m,m.pp)}</div><div class="c">${esc(m.desc)} <i>${esc(m.quip)}</i></div></div>`;}).join('');
-  openSheet(`<div class="big" style="${dos?'display:flex;gap:8px;width:auto':''}"><img src="${IMG(p.id)}" alt="" style="${dos?'width:120px':''}">${dos?`<img src="${IMG(F2.img)}" alt="${esc(F2.alt)}" style="width:120px">`:''}</div><h2>${p.legend?'⭐ ':''}${esc(p.name)}</h2>${p.legend?`<p style="margin:4px 0 0;font-size:13px;color:#6c6577">Legendario. Solo puedes llevar uno por equipo. ${F2.nota}</p>`:''}<div class="chips" style="margin-top:8px">${p.types.map(chipHTML).join('')}</div>
+  openSheet(`<div class="big" style="${dos?'display:flex;gap:8px;width:auto':''}"><img src="${IMG(p.id)}" alt="" style="${dos?'width:120px':''}">${dos?`<img src="${IMG(F2.img)}" alt="${esc(F2.alt)}" style="width:120px">`:''}</div><h2>${p.legend?'⭐ ':''}${esc(p.name)}</h2>${p.legend?`<p style="margin:4px 0 0;font-size:13px;color:#6c6577">Legendario. Solo puedes llevar uno por equipo. ${F2.nota}</p>`:''}<div class="chips" style="margin-top:8px">${p.types.map(chipHTML).join('')}<button class="tw-link" type="button" id="fichaTipos">📊 Tabla de tipos</button></div>
     <h4>Habilidad</h4><div><b>${ABIL[p.ability].n}.</b> ${ABIL[p.ability].d}</div>
     <h4>Estadísticas base · total ${tot}</h4><div class="stats">${stats}</div>
     <h4>Argumentos</h4><div class="mvl">${mv}</div>${dos?`<h4>${F2.titulo}</h4><div class="mvl">${lista(F2.moves)}</div>`:''}`);
+  const ft=$('#fichaTipos');if(ft)ft.onclick=()=>{SND.sfx('blip');openTypeChart(()=>openFicha(p,mon));};
 }
-function openTypeChart(){
+// La tabla de tipos (dibujo, leyenda y explicación). Se abre sola (openTypeChart) o dentro de «Cómo se juega»
+function tablaTipos(){
   // Dibujo de los tipos. Los tres del ciclo van en una rueda: cada arco de color sale del que gana
   // y llega al que pierde (×2). Resistencia va en el centro, del mismo tamaño que los demás:
   // las flechas grises que le llegan desde los otros tres indican que todo le hace ×0,8.
@@ -141,7 +143,12 @@ function openTypeChart(){
     ['cas','epi','con una caña y unas bravas, la épica se desinfla.']];
   const filas=por.map(([a,b,t])=>`<div class="r" style="--tc:${TYPES[a].c}"><b>${TYPES[a].e} ${TYPES[a].n} gana a ${TYPES[b].e} ${TYPES[b].n}</b>${t}</div>`).join('')
     +`<div class="r" style="--tc:${TYPES.res.c}"><b>${TYPES.res.e} Resistencia</b>No gana ni pierde contra nadie, pero aguanta un poco más los golpes (le hacen ×0,8).</div>`;
-  openSheet(`<h2>Tabla de tipos</h2>${svg}${leyenda}<div class="tch" style="margin-top:10px">${filas}</div><p style="font-size:13px;color:#6c6577;margin:10px 0 0">Si el atacante es del mismo tipo que su argumento, +50%. Con lluvia, lo Resistencia no falla y pega ×1,3, y lo Épico ×0,5. Con terrazas, lo Castizo pega ×1,3 y lo Asamblea ×0,5.</p>`);
+  return `${svg}${leyenda}<div class="tch" style="margin-top:10px">${filas}</div><p style="font-size:13px;color:#6c6577;margin:10px 0 0">Si el atacante es del mismo tipo que su argumento, +50%. Con lluvia, lo Resistencia no falla y pega ×1,3, y lo Épico ×0,5. Con terrazas, lo Castizo pega ×1,3 y lo Asamblea ×0,5.</p>`;
+}
+// volver: si se abrió desde otra hoja (la ficha), un botón para volver a ella
+function openTypeChart(volver){
+  openSheet(`<h2>Tabla de tipos</h2>${tablaTipos()}${typeof volver==='function'?'<button class="btn ghost" type="button" id="twVolver" style="width:100%;margin-top:14px">← Volver a la ficha</button>':''}`);
+  if(typeof volver==='function')$('#twVolver').onclick=()=>{SND.sfx('blip');volver();};
 }
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='scr-'+id));if(id==='title')renderTitle();if(id==='select')$('#modoBanner').hidden=enSalaOnline()||!PROG.tuto;}

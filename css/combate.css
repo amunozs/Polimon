@@ -551,3 +551,4 @@
 .cochepu img.ab{position:absolute;inset:0;opacity:0}
 .cochepu.abierto img.ab{opacity:1}
 .cochepu.abierto img:not(.ab){opacity:0}
+.plate .chips{cursor:pointer}

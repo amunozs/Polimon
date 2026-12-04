@@ -173,10 +173,12 @@ function botonesFinal(won){
 function abrirDex(){
   const ids=DEX();
   $('#dexBody').innerHTML=`<div class="dex-top"><b>${enDex()} de ${ids.length}</b> conseguidos · ${ids.filter(visto).length} vistos ${barra(enDex(),ids.length)}</div>
+    <button class="btn ghost" type="button" id="dexTipos" style="width:100%;margin:0 0 12px">📊 Tabla de tipos</button>
     <div class="dex">${ids.map((id,i)=>{const p=POLBY[id],tengo=PROG.tengo.includes(id)||(p.legend&&UNL[id]),v=visto(id),k=GIRA.findIndex(x=>x.jefe===id),fich=false;
       const num='#'+String(i+1).padStart(3,'0');
       if(!v)return `<button class="dx oculto${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>???</b><small>${p.legend?'Legendario':'Sin descubrir'}</small></button>`;
       return `<button class="dx${tengo?' tuyo':' visto'}${fich?' fich':''}${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>${esc(p.name)}</b><small>${tengo?`🏅 ${(PROG.usos&&PROG.usos[id])||0} victorias`:k>=0?`🔒 Gira · parada ${k+1}`:'🔒 Legendario'}</small></button>`;}).join('')}</div>`;
+  $('#dexTipos').onclick=()=>{SND.sfx('blip');openTypeChart();};
   $('#dexBody').querySelectorAll('.dx').forEach(b=>b.onclick=()=>{const id=b.dataset.id,p=POLBY[id];SND.sfx('blip');
     if(PROG.tengo.includes(id)||(p.legend&&UNL[id])){openFicha(p);return;}
     if(!visto(id)){const L=LEGENDS.find(x=>x.id===id);
