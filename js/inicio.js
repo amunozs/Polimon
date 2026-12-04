@@ -27,7 +27,7 @@ $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-heigh
   <li>Es un debate por turnos: cada turno eliges un argumento (un ataque). Gana quien deje al rival sin argumentos.</li>
   <li>Cada político y cada argumento tienen un <b>tipo</b>. Los botones marcan <b>×2</b> si le hace el doble al rival y <b>×½</b> si le hace la mitad. Abajo tienes la tabla.</li>
   <li>Cada político tiene un <b>⭐ momento estrella</b>: uno por combate.</li>
-  <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
+  <li>Puedes cambiar de político cuando quieras, pero cambiar gasta el turno.</li>
   <li>En la <b>🗺️ gira electoral</b> recorres España: cada parada que ganas, su protagonista se une a tu partido.</li>
   <li>Hay dos personajes legendarios escondidos.</li>
   <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
