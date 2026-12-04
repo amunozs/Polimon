@@ -15,7 +15,7 @@ const PROLOGO={
 
 const HIST=[
   {antes:['Primera parada: la facultad donde empezó todo. Allí sigue Pablo Ex-Coletas, dando una charla sobre la casta a doce alumnos y un bedel.',
-      'Lo necesitas en el partido porque nadie monta una asamblea como él. Aunque dure seis horas y acabe votando si hay que votar.'],
+      'Lo necesitas en el partido porque explica la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.'],
    despues:['Pablo Ex-Coletas se une al partido. Eso sí: exige consultarlo con las bases.','Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
       'Necesitas a alguien que sepa ganar en Madrid… y que sepa quitar nieve con una pala si se complica la cosa.'],
