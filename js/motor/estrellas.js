@@ -71,7 +71,7 @@ function marcar(u){const E=ESTRELLAS[u.p.id];if(!E||!E.marca)return;u.marca={e:E
 // El momento estrella del equipo s (va como su acción del turno)
 async function momentoEstrella(s){
   const u=active(s),t=active(1-s),E=ESTRELLAS[u.p.id];
-  B.estrella=B.estrella||[false,false];B.estrella[s]=true;evento('estrella/'+u.p.id);
+  B.estrella=B.estrella||[false,false];B.estrella[s]=true;evento('estrella/'+u.p.id);u.estUsada=true;
   if(E.mov){await execMove(s,E.mov,false);return;}           // legendarios: su transformación de siempre
   clearBubbles();
   await cartelEstrella(s);

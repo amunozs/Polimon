@@ -214,6 +214,7 @@ function finish(won){
   if(won)$('#stage').classList.remove('suave');
   if(tocaFelipe(won)){evento('victoria');setTimeout(jefeFelipe,700*SPEED);return;}
   if(tocaJefe(won)){evento('victoria');evento('jefe-azores');setTimeout(jefeAzores,700*SPEED);return;}
+  registrarEstadisticas(won);
   const jefe=B.jefe,huye=jefe&&!won;
   if(jefe)evento(won?'jefe-azores-ganado':'jefe-azores-perdido');else evento(won?'victoria':'derrota');
   const left=B.teams[ME].filter(m=>m.hp>0).length;

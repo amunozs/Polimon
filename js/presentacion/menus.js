@@ -78,6 +78,8 @@ function abrirHub(){
       <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>${POL.filter(p=>!isLocked(p)).length<3?'🔒 Se desbloquea al ganar la parada 2 de la gira (necesitas 3 políticos).':'Contra un equipo al azar.'}</small></span></button>
     <button class="modo dex" type="button" id="mDex">
       <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>
+    <button class="modo stats" type="button" id="mStats">
+      <span class="mi">📊</span><span class="mt"><b>ESTADÍSTICAS</b><small>${(PROG.est&&PROG.est.jug)?`${PROG.est.jug} debates · ${Math.round(100*PROG.est.gan/PROG.est.jug)}% ganados`:'Tus números, político a político.'}</small></span></button>
     ${(PROG.salon||[]).length?`<button class="modo salon" type="button" id="mSalon">
       <span class="mi">🏛️</span><span class="mt"><b>SALÓN DE LA FAMA</b><small>${PROG.salon.length===1?'1 equipo ganador':PROG.salon.length+' equipos ganadores'}</small></span>
       <span class="mr sf-eq">${PROG.salon[PROG.salon.length-1].eq.map(id=>`<span class="mini"><img src="${IMG(id)}" alt=""></span>`).join('')}</span></button>`:''}`;
@@ -85,6 +87,7 @@ function abrirHub(){
   $('#mRapido').onclick=()=>{SND.sfx('blip');MODO={tipo:'rapido'};elegirEquipo();};
   $('#mDex').onclick=()=>{SND.sfx('blip');abrirDex();};
   if($('#mSalon'))$('#mSalon').onclick=()=>{SND.sfx('blip');hojaSalon();};
+  $('#mStats').onclick=()=>{SND.sfx('blip');hojaStats();};
   show('hub');SND.music('title');
 }
 const hayFichable=()=>false;   // ya no se ficha con votos: solo se unen en la gira
@@ -111,6 +114,33 @@ function abrirGira(){
   const act=$('#giraBody .parada.actual');if(act)act.scrollIntoView({block:'center'});
 }
 
+// Estadísticas: resumen, por modo, destacados y político a político
+function hojaStats(){
+  const E=PROG.est||estNuevas(),pct=(a,b)=>b?Math.round(100*a/b)+'%':'—',n=x=>fmtVotos(Math.round(x||0));
+  const pl=(v,s,p)=>`${v} ${v===1?s:p}`; // singular o plural
+  const pjs=Object.entries(E.pj).filter(([id])=>POLBY[id]).sort((a,b)=>b[1].j-a[1].j||b[1].g-a[1].g);
+  if(!E.jug){openSheet(`<h2>📊 Estadísticas</h2><p style="line-height:1.5;margin:10px 0 0">Aún no has terminado ningún debate. Juega y aquí irán apareciendo tus números: victorias, eliminados, ataques favoritos…</p>`);return;}
+  const tot=k=>pjs.reduce((a,[,p])=>a+(p[k]||0),0);
+  const movs={};for(const[,p]of pjs)for(const[k,v]of Object.entries(p.mov))movs[k]=(movs[k]||0)+v;
+  const topMov=Object.entries(movs).filter(([k])=>MOVES[k]).sort((a,b)=>b[1]-a[1]);
+  const mejor=(f,min=1)=>{const l=pjs.filter(([,p])=>p.j>=min).sort((a,b)=>f(b[1])-f(a[1]));return l.length&&f(l[0][1])>0?l[0]:null;};
+  const dest=[['🏅 El más usado',mejor(p=>p.j),p=>pl(p.j,'debate','debates')],['🎯 El más letal',mejor(p=>p.kos),p=>pl(p.kos,'eliminado','eliminados')],
+    ['💥 El que más daño hace',mejor(p=>p.dano/p.j),p=>`${n(p.dano/p.j)} PS por debate`],['🏆 El más ganador',mejor(p=>p.g/p.j,3),p=>`${pct(p.g,p.j)} ganados`]].filter(d=>d[1]);
+  const modos=[['gira','🗺️ Gira'],['rapido','⚡ Debate rápido'],['online','👥 2 jugadores']].filter(([k])=>E.modos[k]);
+  const caja=(v,t)=>`<div class="st-c"><b>${v}</b><small>${t}</small></div>`;
+  openSheet(`<h2>📊 Estadísticas</h2>
+    <div class="st-g">${caja(E.jug,E.jug===1?'debate':'debates')}${caja(E.gan,'ganados')}${caja(E.per,'perdidos')}${caja(pct(E.gan,E.jug),'de victorias')}
+      ${caja(E.mejorRacha,'mejor racha')}${caja(tot('kos'),'eliminados')}${caja(tot('caidas'),'veces eliminado')}${caja(tot('est'),'momentos ⭐')}</div>
+    ${modos.length>1?`<h4 class="st-h">Por modo</h4><div class="st-l">${modos.map(([k,t])=>`<div class="st-r"><span>${t}</span><span>${pl(E.modos[k].j,'debate','debates')} · <b>${pct(E.modos[k].g,E.modos[k].j)}</b> ganados</span></div>`).join('')}</div>`:''}
+    ${dest.length?`<h4 class="st-h">Destacados</h4><div class="st-l">${dest.map(([t,[id,p],f])=>`<div class="st-r"><span>${t}</span><span class="st-q"><img src="${IMG(id)}" alt="">${esc(POLBY[id].short||POLBY[id].name)} · ${f(p)}</span></div>`).join('')}</div>`:''}
+    ${topMov.length?`<h4 class="st-h">Argumentos más usados</h4><div class="st-l">${topMov.slice(0,5).map(([k,v],i)=>`<div class="st-r"><span>${i+1}. ${TYPES[MOVES[k].type].e} ${esc(MOVES[k].name)}</span><span><b>${v}</b> ${v===1?'vez':'veces'}</span></div>`).join('')}</div>`:''}
+    <h4 class="st-h">Político a político</h4>
+    <div class="st-pjs">${pjs.map(([id,p])=>{const mv=Object.entries(p.mov).filter(([k])=>MOVES[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      return `<div class="st-pj"><img src="${IMG(id)}" alt=""><div class="st-pd"><b>${esc(POLBY[id].name)}</b>
+        <div class="st-n"><span>${pl(p.j,'debate','debates')}</span><span>${pct(p.g,p.j)} ganados</span><span>🎯 ${pl(p.kos,'eliminado','eliminados')}</span><span>💀 ${pl(p.caidas,'vez eliminado','veces eliminado')}</span>
+          <span>💥 ${n(p.dano/p.j)} PS de daño por debate</span>${p.sup?`<span>×2 ${pl(p.sup,'súper eficaz','súper eficaces')}</span>`:''}${p.est?`<span>⭐ ${pl(p.est,'momento estrella','momentos estrella')}</span>`:''}</div>
+        ${mv.length?`<div class="st-mv">${mv.map(([k,v])=>`<span>${TYPES[MOVES[k].type].e} ${esc(MOVES[k].name)} · ${v}</span>`).join('')}</div>`:''}</div></div>`;}).join('')}</div>`);
+}
 // Salón de la fama: cada vez que ganas el debate final y a Felipe, con qué equipo y cuándo
 function hojaSalon(){
   const l=(PROG.salon||[]).map((x,i)=>({...x,n:i+1})).reverse();

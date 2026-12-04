@@ -21,7 +21,8 @@ function mult(s){return s>=0?(2+s)/2:2/(2-s);}
 function stat(m,k,critMode){let s=m.stages[k];if(critMode==='atk'&&s<0)s=0;if(critMode==='def'&&s>0)s=0;let v=m.st[k]*mult(s);if(k==='spe'&&m.status==='par')v*=.5;if(m.playa)v*=PLAYAMULT[k]||1;return v;}
 // Forma Rompecorazones de Azores: sin camiseta pega más y corre más, pero encaja peor
 const PLAYAMULT={atk:1.5,spa:1.5,spe:1.5,def:.7,spd:.7};
-function hurt(m,d){if(d>0&&m.hp>0&&m.vol&&m.vol.nicaso>0)m.vol.dt=(m.vol.dt||0)+Math.min(d,m.hp);if(d>0&&m.hp>0&&m.hp-d<=0&&noCae(m)){m.hp=1;m.stopPending=true;return;}if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resisted){m.hp=1;m.resisted=true;m.resistPending=true;return;}m.hp=Math.max(0,m.hp-d);}
+function hurt(m,d){if(d>0&&m.hp>0)m.recib=(m.recib||0)+Math.min(d,m.hp); // daño recibido (estadísticas)
+  if(d>0&&m.hp>0&&m.vol&&m.vol.nicaso>0)m.vol.dt=(m.vol.dt||0)+Math.min(d,m.hp);if(d>0&&m.hp>0&&m.hp-d<=0&&noCae(m)){m.hp=1;m.stopPending=true;return;}if(d>0&&m.hp>0&&m.hp-d<=0&&m.p.ability==='robustez'&&!m.resisted){m.hp=1;m.resisted=true;m.resistPending=true;return;}m.hp=Math.max(0,m.hp-d);}
 function heal(m,d){m.hp=Math.min(m.max,m.hp+d);}
 function cancelCharge(u){if(u.vol.charging)u.vol.charging=null;}
 const TOPE_LEYENDAS=.4;
@@ -148,6 +149,7 @@ async function useMove(s,a){
 }
 async function execMove(s,id,forced){
   const u=active(s);let mv=MOVES[id];
+  if(MOVES[id]){u.usados=u.usados||{};u.usados[id]=(u.usados[id]||0)+1;} // ataques usados (estadísticas)
   if(id==='pana'||id==='afeitar'){B.estrella=B.estrella||[false,false];B.estrella[s]=true;}
   // Ataques en racha (España va bien): cada uso seguido pega más; cambiar de ataque la corta
   if(mv.racha)u.vol.rachaN=u.vol.ultimo===id?Math.min((u.vol.rachaN||0)+1,3):0;
@@ -252,6 +254,7 @@ async function attack(s,mv,id){
   if(!hitSub){if(e>1){if(s===ME&&B.st)B.st.sup++;await fxRun(fxSuper,s);}else if(e<=.5){await fxRun(fxWeak,s);}}
   if(id==='segadors'&&t.p.id==='abascal'&&t.hp>0)await say(`💬 ${label(t)}`,null,{bub:{s:1-s,m:t,line:'¡A por ellos!'}});
   if(vaseNow){await verHab(t,'Se convierte en jarrón chino',true);t.vased=true;t.vol={vase:2};t.stages={atk:0,def:0,spa:0,spd:0,spe:0};SND.sfx('gong');await fxRun(c=>all(pop('🏺',c.b,{size:90,d:1100}),word('JARRÓN CHINO',up(c.b,70),{size:24,d:1200})),s);renderPlates();await say(`¡${label(t)} se convierte en un jarrón chino!`,'Tiene mucho valor, pero nadie sabe dónde ponerlo. Aguantará los golpes un par de turnos.');return;}
+  if(total>0&&e>1)u.supN=(u.supN||0)+1; // súper eficaces (estadísticas)
   if(total>0&&!hitSub)numFlot(1-s,(u.vol.fuerza>0?'💪 ':'')+'-'+total,u.vol.fuerza>0?'fuerte':e>1?'super':anyCrit?'crit':'dano');
   if(u.p.legend&&t.p.legend&&!B.avisoLeyendas&&total>=Math.floor(t.max*TOPE_LEYENDAS)){B.avisoLeyendas=true;await fxRun(c=>stamp('¡LEYENDA!',c.b),s);await say('¡Duelo de leyendas!','Entre dos legendarios, ningún golpe quita más del 40% de la vida.');}
   if(t.stopPending){delete t.stopPending;await fxRun(c=>all(stamp('STOP DESAHUCIOS',up(c.b,30),{d:1200}),rise(['🪧','✊'],c.b,{n:5,size:22})),s);await say(`¡${label(t)} no se va de su casa!`,'Stop desahucios: aguanta con 1 PS.');}
@@ -381,7 +384,7 @@ async function endTurn(){
 }
 async function faintCheck(){
   await resistCheck();
-  for(const s of [1,0]){const m=active(s);if(m.hp<=0&&!m.fainted){if(m.playa)SND.music('battle');m.fainted=true;m.status=null;m.vol={};m.types=m.p.types.slice();if(m.p.id==='abascal')B.sides[s].publico=0;if(s===ME&&m.p.legend)SND.music('battle');await say(`¡${label(m)} se queda sin argumentos!`,null,{bub:{s,m,line:m.p.ko}});await koFly(s);}}
+  for(const s of [1,0]){const m=active(s);if(m.hp<=0&&!m.fainted){if(m.playa)SND.music('battle');m.fainted=true;m.status=null;m.vol={};m.types=m.p.types.slice();if(m.p.id==='abascal')B.sides[s].publico=0;if(s===ME&&m.p.legend)SND.music('battle');{const k=active(1-s);if(k)k.kos=(k.kos||0)+1;}await say(`¡${label(m)} se queda sin argumentos!`,null,{bub:{s,m,line:m.p.ko}});await koFly(s);}}
   // si caen los dos equipos a la vez, gana el lado 0 (igual en los dos móviles)
   if(B.teams[1].every(m=>m.hp<=0)){B.over=true;finish(ME===0);return;}
   if(B.teams[0].every(m=>m.hp<=0)){B.over=true;finish(ME===1);return;}
