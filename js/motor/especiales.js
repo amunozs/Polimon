@@ -230,16 +230,18 @@ async function fxTrunk(c,escape){
   const f=$('#field'),W=f.clientWidth,dir=c.s===ME?1:-1,y=c.a.y+22;
   const from=P(c.s===ME?-70:W+70,y),at=P(c.a.x+dir*58,y);
   SND.sfx('screech');SND.sfx('engine');
-  const car=mk(`<div style="position:relative;display:inline-block"><span style="display:inline-block;font-size:76px;transform:scaleX(${dir>0?-1:1})">🚗</span><div class="trunk" style="position:absolute;${dir>0?'left':'right'}:2px;top:22px;width:30px;height:16px;background:#7a0d12;border:3px solid #1c1a24;border-radius:3px;transform-origin:${dir>0?'left':'right'} bottom;transform:rotate(0deg)"></div></div>`,16);
-  car.style.opacity='1';const lid=car.querySelector('.trunk');
+  // El coche de Puchi (dibujo con el maletero cerrado y abierto). Mira a la izquierda: se le da la vuelta si viene por la izquierda
+  const car=mk(`<div class="cochepu" style="transform:scaleX(${dir>0?-1:1})"><img src="img/obj/coche.webp" alt=""><img class="ab" src="img/obj/coche-abierto.webp" alt=""></div>`,16);
+  car.style.opacity='1';
+  const maletero=abre=>car.querySelector('.cochepu').classList.toggle('abierto',abre);
   await all(car.animate([{transform:T(from,1,0)},{transform:T(P(at.x+dir*14,y),1,dir*-6),offset:.8},{transform:T(at,1,0)}],{duration:700*FXS(),easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}),
     word('¡ÑIIIIC!',P(at.x,y-56),{color:'#fff',size:20,d:700,delay:350}),rain('💨',P(at.x-dir*40,y+10),{n:4,size:18,spread:40,h:4,stagger:40,d:500,delay:300}));
-  lid.animate([{transform:'rotate(0deg)'},{transform:`rotate(${dir>0?-110:110}deg)`}],{duration:220*FXS(),fill:'forwards'});SND.sfx('door');
+  maletero(true);SND.sfx('door');
   await sleep(250);
   if(escape){
     await all(sprA(c.s,[{transform:'none'},{transform:'translateY(-44px) scale(.85) rotate(-10deg)',offset:.45},{transform:`translate(${dir*58}px,12px) scale(.12)`,opacity:0}],600),word('¡HOP!',up(c.a,80),{color:'#ffd36b',size:22,d:700}));
     $('#sp'+c.s).style.opacity='0';
-    lid.animate([{transform:`rotate(${dir>0?-110:110}deg)`},{transform:'rotate(0deg)'}],{duration:150*FXS(),fill:'forwards'});SND.sfx('thud');
+    maletero(false);SND.sfx('thud');
     word('¡PLAM!',P(at.x,y-50),{color:'#ff7a7a',size:20,d:600});await sleep(350);
     // señal de Waterloo
     const sx=c.s===ME?W-70:70,sign=mk('<div style="background:#1a4fb3;color:#fff;border:3px solid #fff;outline:2px solid #1a4fb3;border-radius:6px;padding:5px 9px;font:800 13px/1 system-ui;white-space:nowrap">WATERLOO '+(dir>0?'→':'←')+'</div>',13);
@@ -257,7 +259,7 @@ async function fxTrunk(c,escape){
     const pfrom=P(c.s===ME?W+80:-80,y),pat=P(at.x+dir*96,y);
     await all(pol.animate([{transform:T(pfrom,1,0)},{transform:T(pat,1,0)}],{duration:600*FXS(),easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}),
       word('¡ALTO, POLICÍA!',P(W/2,y-70),{color:'#fff',size:24,d:1500,delay:250}));
-    lid.animate([{transform:`rotate(${dir>0?-110:110}deg)`},{transform:'rotate(0deg)'}],{duration:150*FXS(),fill:'forwards'});SND.sfx('thud');
+    maletero(false);SND.sfx('thud');
     await all(pop('🚫',up(at,44),{size:40,d:900}),sprA(c.s,[{transform:'none'},{transform:'translateY(-8px) rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'none'}],600),word('¡NO TE VAS!',up(c.a,80),{color:'#ff7a7a',size:20,d:900}));
     await all(car.animate([{transform:T(at,1,0)},{transform:T(P(c.s===ME?-90:W+90,y),1,0)}],{duration:600*FXS(),easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}),
       pol.animate([{transform:T(pat,1,0)},{transform:T(pat,1,0)}],{duration:600*FXS(),fill:'forwards'}).finished.catch(()=>{}));
