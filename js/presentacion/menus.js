@@ -106,6 +106,8 @@ function abrirGira(){
 }
 
 // ---------- Elegir equipo (pantalla de selección, adaptada al modo) ----------
+// ¿Habrá que elegir equipo en la parada k? Solo si tienes más políticos de los que caben
+const hayQueElegir=k=>POL.filter(p=>!isLocked(p)).length>(GIRA[k].n||3);
 function elegirEquipo(){
   TAM=MODO.tipo==='gira'?(GIRA[MODO.paso].n||3):3;
   picked=picked.filter(id=>!isLocked(POLBY[id])).slice(0,TAM);

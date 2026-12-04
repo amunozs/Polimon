@@ -64,7 +64,7 @@ function historia(q,alSeguir,alVolver){
     if(q.cuando==='antes'){
       texto=[...h.antes];
       if(PROG.tengo.includes(p.jefe)&&PROG.gira<=q.k)texto[1]=`${jefe.name} ya está en tu partido, pero aquí juega en casa y su gente quiere ver de qué pasta estás hecho.`;
-      boton='Elegir equipo ▶';marcarVistos(p.final?p.equipo:[p.jefe]);
+      boton=hayQueElegir(q.k)?'Elegir equipo ▶':'¡Al debate! ▶';marcarVistos(p.final?p.equipo:[p.jefe]);
     }else{
       texto=q.yaEstaba?[`Parada ganada. ${jefe.name}, que ya estaba en el partido, va diciendo por ahí que te convenció él.`,...h.despues.slice(-1).filter(()=>q.k===GIRA.length-1)]:[...h.despues];
       boton=p.final?'¡A las urnas! 🗳️':'¡Bienvenido al partido!';
