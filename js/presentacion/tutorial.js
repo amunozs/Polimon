@@ -101,7 +101,6 @@ async function startTutorial(){
     if(!B.ganadoTuto){await tutor('Vaya, esta vez no ha salido.','Vamos a intentarlo otra vez.');startTutorial();return;}
     SND.jingle(true);
     await tutor('¡Has ganado tu primer debate! 🎉','Cada debate te da 🗳️ votos, y cada parada de la gira que ganes, alguien nuevo se une a tu partido.');
-    await tutor('El próximo debate ya será de 2 contra 2.','Y a partir de la tercera parada, 3 contra 3, como en los debates de verdad.');
     completarParada1();
   }catch(e){if(e!==ABORTERR)console.error(e);}
 }

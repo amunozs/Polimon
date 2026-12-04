@@ -346,3 +346,9 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .finesc.noche::before{background:linear-gradient(#0000 35%,#000a)}
 .preops{display:flex;flex-direction:column;gap:8px}
 .preops .btn{width:100%}
+
+.parada.final.nueva{animation:paradaNueva 1s cubic-bezier(.2,1.5,.4,1) both,paradaBrillo 1.6s ease-in-out 1s infinite alternate}
+.parada.final.nueva::after{content:'¡NUEVO!';position:absolute;top:-8px;right:10px;background:#e5333d;color:#fff;font:800 11px/1 system-ui,sans-serif;padding:4px 8px;border-radius:6px;transform:rotate(4deg)}
+.parada.final{position:relative}
+@keyframes paradaNueva{from{transform:scale(.4) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes paradaBrillo{from{box-shadow:0 0 0 #ffd23f00}to{box-shadow:0 0 18px #ffd23faa}}

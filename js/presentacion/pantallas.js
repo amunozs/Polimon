@@ -60,7 +60,7 @@ function renderTitle(){
   if(!PROG.tuto){$('#ttNew').innerHTML='🆕 Empiezas con <b>Perro Sanxe</b> y un partido recién fundado. El primer debate te enseña a jugar.';return;}
   const sig=LEGENDS.find(L=>!UNL[L.id]),ult=[...LEGENDS].reverse().find(L=>UNL[L.id]);
   const faltan=NORMALES().length-tengoNormales();
-  if(faltan>0||PROG.gira<GIRA.length){$('#ttNew').innerHTML=`📖 <b>${enDex()} de ${DEX().length}</b> en la Polidex · 🗺️ Gira: <b>${Math.min(PROG.gira,GIRA.length)} de ${GIRA.length}</b> · 🗳️ <b>${fmtVotos(PROG.votos)}</b>${PROG.trofeos?` · 🏆 ${PROG.trofeos}`:''}`;return;}
+  if(faltan>0||PROG.gira<GIRA.length){$('#ttNew').innerHTML=`📖 <b>${enDex()} de ${DEX().length}</b> en la Polidex · 🗺️ Gira: <b>${Math.min(PROG.gira,GV())} de ${GV()}</b> · 🗳️ <b>${fmtVotos(PROG.votos)}</b>${PROG.trofeos?` · 🏆 ${PROG.trofeos}`:''}`;return;}
   $('#ttNew').innerHTML=sig?(ult?`⭐ Ya tienes a <b>${esc(POLBY[ult.id].name)}</b>. 🆕 Queda otro <b>LEGENDARIO</b>: ${sig.pista.charAt(0).toLowerCase()+sig.pista.slice(1)}`:'🆕 Hay un político <b>LEGENDARIO</b> escondido. Gana un combate para desbloquearlo.'):'⭐ Tienes desbloqueados a todos los <b>LEGENDARIOS</b>. Llévalos al debate.';
 }
 function openSheet(html){alCerrarHoja=null;$('#pane').innerHTML=`<button class="x" type="button" id="sheetX">Cerrar</button>`+html;$('#sheet').classList.add('on');$('#sheetX').onclick=closeSheet;$('#sheetX').focus();}

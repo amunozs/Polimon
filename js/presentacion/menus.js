@@ -25,6 +25,9 @@ const GIRA=[
   // El debate final: en el plató de la tele, y al ganarlo aparece Felipe por sorpresa (ver final.js)
   {fondo:null, lugar:'Debate final en Prime Time', e:'📺', jefe:'felipe', equipo:['ayuso','abascal','iglesias'], ia:'listo', final:true}
 ];
+// Paradas que se ven: el debate final no aparece hasta que ganas las 10 primeras (es sorpresa)
+const finalAbierto=()=>PROG.gira>=GIRA.length-1;
+const GV=()=>finalAbierto()?GIRA.length:GIRA.length-1;
 const premioGira=k=>150+25*k;           // votos al ganar la parada k (0..9) por primera vez
 const iaDe=x=>x==='facil'||x==='listo'?x:(Math.random()<x?'listo':'facil');
 
@@ -48,8 +51,8 @@ function abrirHub(){
     </div>
     <button class="modo gira" type="button" id="mGira">
       <span class="mi">🗺️</span><span class="mt"><b>GIRA ELECTORAL</b>
-      <small>${sig?`Parada ${g+1} de ${GIRA.length}: ${sig.e} ${esc(sig.lugar)}`:'¡Gira completada! Puedes repetir cualquier parada.'}</small>
-      ${barra(g,GIRA.length)}</span>${sig?`<span class="mr">${mini(sig.jefe,'grande')}</span>`:'<span class="mr">✅</span>'}</button>
+      <small>${sig?(sig.final?`¡Último paso! ${sig.e} ${esc(sig.lugar)}`:`Parada ${g+1} de ${GV()}: ${sig.e} ${esc(sig.lugar)}`):'¡Gira completada! Puedes repetir cualquier parada.'}</small>
+      ${barra(g,GV())}</span>${sig?`<span class="mr">${sig.final?'<span style="font-size:34px">📺</span>':mini(sig.jefe,'grande')}</span>`:'<span class="mr">✅</span>'}</button>
     <button class="modo rapido" type="button" id="mRapido" ${POL.filter(p=>!isLocked(p)).length<3?'disabled':''}>
       <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>${POL.filter(p=>!isLocked(p)).length<3?'🔒 Se desbloquea al ganar la parada 2 de la gira (necesitas 3 políticos).':'Contra un equipo al azar.'}</small></span></button>
     <button class="modo dex" type="button" id="mDex">
@@ -66,14 +69,15 @@ function abrirGira(){
   const g=PROG.gira;
   $('#giraBody').innerHTML=`<p class="gira-intro">Recorre España debate a debate. Gana cada parada y su protagonista <b>se une a tu equipo</b>.</p>
     ${g>=GIRA.length?'<button class="btn" type="button" id="verFinal" style="width:100%;margin:0 0 12px">🏁 ¡Gira completada! Ver el final otra vez</button>':''}
-    <div class="paradas">${GIRA.map((p,k)=>{const hecha=k<g,actual=k===g,cerrada=k>g;
-      return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}${p.final?' final':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
+    <div class="paradas">${GIRA.map((p,k)=>{if(p.final&&!finalAbierto())return '';const hecha=k<g,actual=k===g,cerrada=k>g,nueva=p.final&&!PROG.finalVisto;
+      return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}${p.final?' final':''}${nueva?' nueva':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
         <span class="pn">${hecha?'✔':k+1}</span>
         <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`}</small></span>
         <span class="pr">${p.equipo.map(id=>mini(id)).join('')}</span>
         ${actual?`<span class="ppremio">+${premioGira(k)} 🗳️${PROG.tengo.includes(p.jefe)?'':' y '+(visto(p.jefe)?esc(POLBY[p.jefe].name):'un fichaje')}</span>`:''}</button>`;}).join('')}</div>`;
   $('#giraBody').querySelectorAll('.parada:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');const k=+b.dataset.k;
     historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();});});
+  if(finalAbierto()&&!PROG.finalVisto){PROG.finalVisto=true;guardarProgreso();SND.sfx('bigfanfare');}
   if($('#verFinal'))$('#verFinal').onclick=()=>{SND.sfx('blip');finalJuego();};
   show('gira');
   if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'});}
@@ -86,7 +90,7 @@ function elegirEquipo(){
   picked=picked.filter(id=>!isLocked(POLBY[id])).slice(0,TAM);
   // Si solo tienes los justos (al principio de la gira), no hay nada que elegir
   const mios=POL.filter(p=>!isLocked(p)).map(p=>p.id);
-  if(MODO.tipo==='gira'&&mios.length<=TAM){empezarModo(['sanchez',...mios.filter(id=>id!=='sanchez')].slice(0,TAM));return;}
+  if(mios.length<=TAM){empezarModo(['sanchez',...mios.filter(id=>id!=='sanchez')].slice(0,TAM));return;}
   const h=$('#modoBanner');
   if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.equipo.map(id=>mini(id)).join('')}</span>`;}
   else h.innerHTML='<b>⚡ Debate rápido</b><span>Rival al azar</span>';

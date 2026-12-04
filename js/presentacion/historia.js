@@ -57,7 +57,7 @@ function historia(q,alSeguir,alVolver){
   if(q.cuando==='prologo'){e=PROLOGO.e;cab=PROLOGO.titulo;texto=PROLOGO.texto;boton=PROLOGO.boton;}
   else{
     const p=GIRA[q.k],h=HIST[q.k],jefe=POLBY[p.jefe];
-    e=p.e;cab=`Parada ${q.k+1} de ${GIRA.length} · ${esc(p.lugar)}`;
+    e=p.e;cab=p.final?`Último paso · ${esc(p.lugar)}`:`Parada ${q.k+1} de ${GV()} · ${esc(p.lugar)}`;
     cara=p.final&&q.cuando==='antes'
       ?`<div class="hcara trio">${p.equipo.map(id=>`<img src="${IMG(id)}" alt="">`).join('')}<b>Los de siempre</b></div>`
       :`<div class="hcara" style="${p.fondo?`background-image:url(img/fondos/${p.fondo}.webp)`:''}"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
