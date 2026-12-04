@@ -82,6 +82,19 @@ function cambiarLegendario(id,abrir){
   SND.sfx(abrir?'fanfare':'lock');pintarPre();renderGrid();renderTitle();
 }
 function pintarPre(){for(const L of LEGENDS){const b=$('#btnPre-'+L.id);if(b)b.textContent=(UNL[L.id]?'🔒 Bloquear ':'🔓 Desbloquear ')+({felipe:'Felipe',azores:'Azores'}[L.id]||POLBY[L.id].short);}}
+// PRE: deja el progreso exactamente como si acabaras de llegar a la parada g de la gira (0 = tutorial, GIRA.length = gira completa)
+function preIrA(g){
+  const n=progresoNuevo(),hechas=GIRA.slice(0,g);
+  n.prologo=g>0;n.tuto=g>0;n.gira=g;n.ganadas=g;n.avisoCambio=g>1;n.finalVisto=false;
+  for(const q of hechas){if(!POLBY[q.jefe].legend&&!n.tengo.includes(q.jefe))n.tengo.push(q.jefe);
+    for(const id of q.equipo)if(!n.vistos.includes(id))n.vistos.push(id);}
+  for(const id of n.tengo)if(!n.vistos.includes(id))n.vistos.push(id);
+  n.votos=hechas.filter(q=>!q.final).reduce((t,q,k)=>t+premioGira(k),0);
+  PROG=n;guardarProgreso();picked=[];
+  for(const L of LEGENDS){const ab=L.id==='felipe'&&g>=GIRA.length;UNL[L.id]=ab;try{if(ab)localStorage.setItem(KEY('legend-'+L.id),'1');else localStorage.removeItem(KEY('legend-'+L.id));}catch(_){}}
+  SND.sfx('fanfare');closeSheet();
+  if(g===0)empezarDesdeCero();else abrirGira();
+}
 if(ENTORNO==='pre'){
   // Opciones de prueba: un botón debajo de «2 jugadores» que abre una hoja con todo
   const op=document.createElement('button');op.className='btn ghost';op.type='button';op.id='btnPreOpc';op.textContent='🧪 Opciones de PRE';
@@ -89,7 +102,10 @@ if(ENTORNO==='pre'){
   op.onclick=()=>{
     openSheet(`<h2>🧪 Opciones de PRE</h2><p style="margin:6px 0 12px;line-height:1.4">Solo existen en pruebas.</p>
       <div class="preops">
-        <button class="btn" type="button" id="preGira">🗺️ Gira hecha hasta el debate final</button>
+        <b style="margin-top:2px">📍 Ir a un punto de la gira</b>
+        <small style="opacity:.8;margin:-4px 0 2px;line-height:1.3">Te deja con los políticos, votos y paradas que tendrías al llegar ahí. Los legendarios se bloquean (salvo Felipe en «Gira completa»).</small>
+        <div class="pregira">${GIRA.map((q,k)=>`<button class="btn ghost${PROG.tuto&&PROG.gira===k?' sel':''}" type="button" data-g="${k}"><b>${k+1}</b> ${q.e} ${esc(q.lugar)}${k===0?' <i>(tutorial)</i>':''}</button>`).join('')}
+          <button class="btn ghost${PROG.gira>=GIRA.length?' sel':''}" type="button" data-g="${GIRA.length}">✅ Gira completa (con Felipe)</button></div>
         ${LEGENDS.map(L=>`<button class="btn ghost" type="button" id="btnPre-${L.id}"></button>`).join('')}
         <button class="btn ghost" type="button" id="preVotos">🗳️ +1.000 votos</button>
         <button class="btn ghost" type="button" id="preFinal">🏁 Ver el final del juego</button>
@@ -97,12 +113,7 @@ if(ENTORNO==='pre'){
       </div>`);
     pintarPre();
     for(const L of LEGENDS)$('#btnPre-'+L.id).onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);
-    // Toda la gira ganada menos el debate final: tienes a todos los normales y estás en la parada 11
-    $('#preGira').onclick=()=>{
-      PROG.tuto=true;PROG.prologo=true;PROG.gira=GIRA.length-1;
-      for(const id of NORMALES())if(!PROG.tengo.includes(id))PROG.tengo.push(id);
-      for(const id of NORMALES())if(!PROG.vistos.includes(id))PROG.vistos.push(id);
-      guardarProgreso();SND.sfx('fanfare');closeSheet();abrirGira();};
+    document.querySelectorAll('.pregira [data-g]').forEach(b=>b.onclick=()=>preIrA(+b.dataset.g));
     $('#preVotos').onclick=()=>{PROG.votos+=1000;guardarProgreso();SND.sfx('fanfare');$('#preVotos').textContent='🗳️ +1.000 votos ✔';};
     $('#preFinal').onclick=()=>{closeSheet();finalJuego();};
     $('#preCero').onclick=()=>{PROG=progresoNuevo();guardarProgreso();picked=[];SND.sfx('lock');closeSheet();show('title');renderTitle();};
