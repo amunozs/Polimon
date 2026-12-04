@@ -14,11 +14,11 @@ let MODO={tipo:'rapido'};
 const GIRA=[
   {fondo:'facultad', lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias'],                    ia:'facil', n:1},   // es el tutorial
   {fondo:'chamberi', lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso'],              ia:'facil', n:2},
-  {fondo:'hemiciclo', lugar:'Hemiciclo del Congreso', e:'🎙️', jefe:'rufian',    equipo:['rufian','puigdemont','iglesias'],ia:.15},
-  {fondo:'covadonga', lugar:'Covadonga',            e:'🐎', jefe:'abascal',   equipo:['abascal','puigdemont','ayuso'],  ia:.25},
+  {fondo:'hemiciclo', lugar:'Hemiciclo del Congreso', e:'🎙️', jefe:'rufian',    equipo:['rufian','iglesias','feijoo'],   ia:.15},
+  {fondo:'covadonga', lugar:'Covadonga',            e:'🐎', jefe:'abascal',   equipo:['abascal','ayuso','rufian'],     ia:.25},
   {fondo:'gracia', lugar:'Barrio de Gràcia',     e:'🏘️', jefe:'colau',     equipo:['colau','rufian','yolanda'],      ia:.35},
   {fondo:'galicia', lugar:'Galicia',              e:'🌧️', jefe:'feijoo',    equipo:['feijoo','rajoy','almeida'],      ia:.45},
-  {fondo:'waterloo', lugar:'Waterloo',             e:'🚗', jefe:'puigdemont',equipo:['puigdemont','rufian','colau'],   ia:.55},
+  {fondo:'waterloo', lugar:'Waterloo',             e:'🚗', jefe:'puigdemont',equipo:['puigdemont','colau','feijoo'],   ia:.5},
   {fondo:'trabajo', lugar:'Ministerio de Trabajo',e:'📋', jefe:'yolanda',   equipo:['yolanda','iglesias','abascal'],  ia:.65},
   {fondo:'sol', lugar:'Puerta del Sol',       e:'☀️', jefe:'ayuso',     equipo:['ayuso','almeida','abascal'],     ia:.75},
   {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'},
