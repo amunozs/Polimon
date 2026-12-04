@@ -103,7 +103,10 @@ function orientar(){
   abajo.querySelector('.sprite').id='sp'+ME;abajo.querySelector('.deco').id='deco'+ME;abajo.querySelector('.plate').id='plate'+ME;
   arriba.querySelector('.sprite').id='sp'+(1-ME);arriba.querySelector('.deco').id='deco'+(1-ME);arriba.querySelector('.plate').id='plate'+(1-ME);
 }
-function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet" data-q="chalet"><img class="chimg" src="img/obj/chalet.webp" alt="Chalet"></span><span class="vase">🏺</span><span class="shades">🕶️</span><span class="marca"></span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';pintaMarca(s);}
+function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').style.setProperty('--pc',c1(m.p));}catch(_){}el.innerHTML=`<img src="${monImg(m)}" alt="${esc(m.p.name)}"><span class="chalet" data-q="chalet"><img class="chimg" src="img/obj/chalet.webp" alt="Chalet"></span><span class="vase">🏺</span><span class="shades">🕶️</span><span class="marca"></span>`;el.className='sprite';void el.offsetWidth;el.className=m.p.legend?'sprite prelegend':'sprite in';
+  // Quita la transparencia que deje un escondite (Puigdemont) o una reflexión (Sánchez) si el combate acabó o cambió de político a medias
+  if(!(m.vol&&(m.vol.escondido||m.vol.reflexion)))el.style.opacity='';
+  pintaMarca(s);}
 function flash(s){const el=$('#sp'+s);el.classList.remove('hit','in');void el.offsetWidth;el.classList.add('hit');}
 function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82','playa','estrellado');el.classList.add('out');}
 
