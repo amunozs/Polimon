@@ -93,7 +93,7 @@ function abrirGira(){
     <div class="paradas">${GIRA.map((p,k)=>{if(p.final&&!finalAbierto())return '';const hecha=k<g,actual=k===g,cerrada=k>g,nueva=p.final&&!PROG.finalVisto;
       return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}${p.final?' final':''}${nueva?' nueva':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
         <span class="pn">${hecha?'✔':k+1}</span>
-        <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):(p.contra?'Rival: ??? · Los que peor te vengan 👀':`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`)}</small></span>
+        <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):(p.contra?'Rival: ???, ???, ???':`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`)}</small></span>
         <span class="pr">${p.contra?'<span class="mini oculto"><b>?</b></span>'.repeat(3):p.equipo.map(id=>mini(id)).join('')}</span>
         ${actual?`<span class="ppremio">+${premioGira(k)} 🗳️${PROG.tengo.includes(p.jefe)?'':' y '+(visto(p.jefe)?esc(POLBY[p.jefe].name):'un fichaje')}</span>`:''}</button>`;}).join('')}</div>`;
   $('#giraBody').querySelectorAll('.parada:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');const k=+b.dataset.k;
@@ -113,7 +113,7 @@ function elegirEquipo(){
   const mios=POL.filter(p=>!isLocked(p)).map(p=>p.id);
   if(mios.length<=TAM){empezarModo(['sanchez',...mios.filter(id=>id!=='sanchez')].slice(0,TAM));return;}
   const h=$('#modoBanner');
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.contra?'<small>los que peor te vengan 👀</small>':p.equipo.map(id=>mini(id)).join('')}</span>`;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.contra?'<span class="mini oculto"><b>?</b></span>'.repeat(3):p.equipo.map(id=>mini(id)).join('')}</span>`;}
   else h.innerHTML='<b>⚡ Debate rápido</b><span>Rival al azar</span>';
   h.hidden=false;
   show('select');renderGrid();SND.music('title');

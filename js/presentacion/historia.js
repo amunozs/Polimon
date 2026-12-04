@@ -46,7 +46,7 @@ const HIST=[
    despues:['Mariano Viva el Vino se une al partido con un discurso que nadie entiende, pero que suena a victoria.',
       'Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Solo queda una cosa: el debate final en la tele.']},
   {antes:['Debate final en Prime Time. Lo ven millones de personas. Y tu madre.',
-      'Tus rivales llevan toda la gira estudiándote. Saldrán justo los que peor te vienen, y por una vez están de acuerdo en algo: en que tú no ganes.'],
+      'Tus rivales llevan toda la gira estudiándote. Por una vez están de acuerdo en algo: en que tú no ganes.'],
    despues:['Felipe GALzález se quita la chaqueta de pana, te da la mano y se une al partido.','«Lo que hace falta es un cambio», dice. Y el cambio, esta vez, eres tú. Las urnas te esperan.']}
 ];
 
