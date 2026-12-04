@@ -539,3 +539,5 @@
 .field[data-fondo="prime-felipe"] .pod:not(.me)::before{content:'';position:absolute;z-index:0;bottom:12px;left:-30%;right:-30%;height:270px;pointer-events:none;
   background:linear-gradient(to top,#ffffff70,#ffffff30 60%,#ffffff10);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:focoFelipe 3.5s ease-in-out infinite alternate}
 @keyframes focoFelipe{from{opacity:.75}to{opacity:1}}
+.rotsitio{flex-wrap:wrap;max-width:calc(100% - 24px)}
+.rotsitio em{flex-basis:100%;width:0;background:#1c1a24ee;color:#fff;font:600 14px/1.35 system-ui,sans-serif;font-style:normal;padding:7px 12px}

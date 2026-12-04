@@ -14,12 +14,12 @@ function ponerFondo(n){
   $('#field').dataset.fondo=n||''; // algunos fondos (el plató) pintan luces bajo los personajes
 }
 // Plano de situación: el fondo entero y nítido con un rótulo de tele; luego se suaviza para jugar
-async function planoSituacion(lugar){
+async function planoSituacion(lugar,sub){
   const fl=$('#field');fl.classList.add('situando');
-  const r=document.createElement('div');r.className='rotsitio';r.innerHTML=`<b>📍 EN DIRECTO</b><span>${esc(lugar)}</span>`;fl.appendChild(r);
+  const r=document.createElement('div');r.className='rotsitio';r.innerHTML=`<b>📍 EN DIRECTO</b><span>${esc(lugar)}</span>${sub?`<em>${esc(sub)}</em>`:''}`;fl.appendChild(r);
   SND.sfx('news');
   r.animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:400*FXS(),easing:'ease-out',fill:'forwards'});
-  await sleep(2300);
+  if(sub)await pause(4500);else await sleep(2300); // con subtítulo, da tiempo a leerlo (o se salta tocando)
   await r.animate([{opacity:1},{opacity:0}],{duration:300*FXS(),fill:'forwards'}).finished.catch(()=>{});r.remove();
   fl.classList.remove('situando');$('#stage').classList.add('suave');await sleep(400);
 }

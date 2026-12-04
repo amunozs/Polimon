@@ -7,16 +7,18 @@
 
 const PROLOGO={
   e:'🚐',titulo:'Diario de campaña',
-  texto:['Acabas de fundar un partido. Tienes un logo hecho con Paint, una furgoneta de segunda mano y un equipo que no se pone de acuerdo ni en el nombre.',
-    'Para llegar a La Moncloa vas a necesitar más gente. Mucha más.',
-    'Plan: una gira por España. En cada parada, un debate. Si lo ganas, su protagonista se une al partido. Si lo pierdes, se vuelve a intentar: esto es política.'],
+  texto:['Acabas de fundar un partido. Tienes un logo hecho con Paint y una furgoneta de segunda mano. Para llegar a La Moncloa vas a necesitar más gente.',
+    'Plan: una gira por España. En cada parada, un debate. Si lo ganas, su protagonista se une al partido.'],
   boton:'¡Arranca la furgoneta! 🚐'
 };
 
 const HIST=[
   {antes:['Primera parada: la facultad donde empezó todo. Allí sigue Pablo Ex-Coletas, dando una charla sobre la casta a doce alumnos y un bedel.',
       'Lo necesitas en el partido porque es el único capaz de explicar la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.'],
-   despues:['Pablo Ex-Coletas se une al partido. Eso sí: exige consultarlo con las bases.','Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
+   // rotulo: el subtítulo de tele del primer debate (el tutorial), que se juega sin carta previa
+   rotulo:'Pablo Ex-Coletas da una charla sobre la casta a doce alumnos y un bedel.',
+   despues:['Pablo Ex-Coletas se une al partido. Es el único capaz de explicar la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.',
+      'Eso sí: exige consultarlo con las bases. Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
       'Lo quieres porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
    despues:['Carapolla se apunta… cuando acabe la caña.','«Con Filomena esto no pasaba», dice. Nadie sabe qué significa, pero suena a experiencia de gestión.']},

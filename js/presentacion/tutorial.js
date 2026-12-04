@@ -1,9 +1,8 @@
 'use strict';
 /* =====================================================================
-   TUTORIAL: el primer debate. Perro Sanxe contra Pablo Ex-Coletas, guiado paso a paso:
-   qué es cada cosa en pantalla, qué botón tocar, y por qué un ataque pega más que otro (tipos).
-   El rival va flojito para que nadie pierda. Al ganar se eligen 2 de los 3 iniciales
-   y empieza el juego de verdad (siempre 3 contra 3).
+   TUTORIAL: el primer debate (parada 1 de la gira). Perro Sanxe contra Pablo Ex-Coletas.
+   Sin textos antes de jugar: rótulo de tele, un ataque con ×2 (los tipos), el momento estrella
+   y a rematar. El rival pega flojito para que nadie pierda. La historia de la gira llega al ganar.
    ===================================================================== */
 
 const TUTO_RIVAL='iglesias';
@@ -64,51 +63,53 @@ async function startTutorial(){
   if(ONLINE)ONLINE.cerrar();ME=0;ONLINE=null;azar=Math.random;orientar();
   lastTeam=null;evento('tutorial-empezado');
   const yo=makeMon('sanchez',0),el=makeMon(TUTO_RIVAL,1);
-  // Rival flojito: menos vida y pega poco, para que el tutorial no se pueda perder
-  el.max=el.hp=Math.round(el.max*.8);el.st.atk=Math.round(el.st.atk*.4);el.st.spa=Math.round(el.st.spa*.4);
-  ponerFondo('facultad');$('#stage').classList.add('suave');MODO={tipo:'gira',paso:0};
+  // Rival que pega poco (no se puede perder) y aguanta el Falcon, para que dé tiempo al momento estrella
+  el.max=el.hp=Math.round(el.max*2.3);el.st.atk=Math.round(el.st.atk*.4);el.st.spa=Math.round(el.st.spa*.4);
+  ponerFondo('facultad');MODO={tipo:'gira',paso:0};
   B={teams:[[yo],[el]],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,tuto:true,ia:'facil',st:{sup:0,camb:0},
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   const myB=B;marcarVistos(['sanchez',TUTO_RIVAL]);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
-    await tutor('¡Bienvenido a Polimón! 👋','Esto es un debate entre políticos, por turnos. Toca la pantalla para seguir.','#msg');
-    await tutor('Este es tu político: Perro Sanxe.','Abajo tienes su ficha: nombre, tipo (el icono 🛡️) y su vida, la barra verde.',null,['#plate0 .chips .chip','#plate0 .hp']);
-    SND.cry(el.p.id);await say(`Enfrente tienes a ${el.name}.`,null,{bub:{s:1,m:el,line:el.p.entry}});
-    await tutor('Gana quien deje al rival sin vida.','Aquí lo llamamos dejarle «sin argumentos».',null,'#plate1 .hp');
+    // Nada de textos antes de jugar: plano de la facultad con rótulo de tele y a debatir
+    await planoSituacion(`${GIRA[0].e} ${GIRA[0].lugar}`,HIST[0].rotulo);if(B!==myB)return;
+    SND.cry(el.p.id);await say(`¡${el.name} te reta a un debate!`,null,{bub:{s:1,m:el,line:el.p.entry}});if(B!==myB)return;
 
-    // Turno 1: un ataque normal
-    let a=await accionTutor(['tezanazo'],'tezanazo','👉 Toca «Tezanazo».','Cada botón es un argumento (un ataque). «Tezanazo» es 🛡️ Resistencia, el mismo tipo que Sanxe, y eso le da un 50% más de fuerza.','#plate0 .chips .chip');
+    // 1. Un ataque, y los tipos se aprenden viendo el ×2
+    let a=await accionTutor(['falcon'],'falcon','👉 Toca «Vuelo en Falcon».','Mira el ×2 del botón.','.move.tuto-foco .ef');
     await runTurn([a,iaTutor()]);if(B!==myB)return;
-    if(!B.over)await tutor('¡Bien! Le has quitado vida.','Él también te ha contestado. Así va cada turno: el más rápido ataca primero y luego el otro.','#plate1');
+    if(!B.over)await tutor('¡×2! 🐎 Épico gana a ✊ Asamblea.','Cada político y cada ataque tienen un tipo.',null,'#plate1 .chips .chip');
 
-    // Los tipos
-    if(!B.over){
-      await tutor('Ahora, el truco del juego: los TIPOS.','Cada político y cada ataque tienen uno. Mira el icono de su ficha: es ✊ Asamblea.',null,'#plate1 .chips .chip');
-      await tutor('Los tipos se ganan unos a otros.','Como piedra, papel o tijera. Te enseño la tabla: mírala y ciérrala cuando quieras.');
-      openTypeChart();await esperarHoja();
-      a=await accionTutor(['falcon'],'falcon','👉 Toca «Vuelo en Falcon».','Es 🐎 Épico, y Épico gana a ✊ Asamblea: le hace el doble. Mira el «×2» del botón.','.move.tuto-foco .ef');
+    // 2. El momento estrella, lo más vistoso del juego
+    if(!B.over&&B===myB){
+      B.tutoEst=true;
+      a=await accionEstrella('⭐ ¡Tienes un momento estrella!','Toca el botón. Solo se puede usar una vez por combate.');
       await runTurn([a,iaTutor()]);if(B!==myB)return;
-      if(!B.over)await tutor('¡Súper eficaz! Eso es un ×2.','Los botones te avisan con ×2 si un ataque le hace el doble, y con ×½ si le hace la mitad. El Falcon también te quita un poco de vida a ti: es su precio.',null,'#controls .move .ef',true);
+      B.tutoEst=false;
     }
-    // Y ahora, libre hasta ganar (con un consejo)
+    // 3. Libre hasta ganar
     while(B===myB&&!B.over){
-      a=await accionTutor(null,'falcon','Ahora decides tú. ¿Qué argumento usas?','Te recomiendo «Vuelo en Falcon» (×2), pero puedes probar cualquiera.');
+      a=await accionTutor(null,'falcon','¡Remátalo! Ahora pegas el doble.',null);
       await runTurn([a,iaTutor()]);
     }
     if(B!==myB)return;
     if(!B.ganadoTuto){await tutor('Vaya, esta vez no ha salido.','Vamos a intentarlo otra vez.');startTutorial();return;}
     SND.jingle(true);
-    await tutor('¡Has ganado tu primer debate! 🎉','Cada debate te da 🗳️ votos, y cada parada de la gira que ganes, alguien nuevo se une a tu partido.');
     completarParada1();
   }catch(e){if(e!==ABORTERR)console.error(e);}
 }
-// Primera vez que juegas: el prólogo de la gira, la tarjeta de la parada 1 y el tutorial
-function empezarDesdeCero(){
-  const sigue=()=>historia({k:0,cuando:'antes'},()=>startTutorial(),()=>show('title'));
-  if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'},sigue);}else sigue();
+// Turno guiado del momento estrella: solo se puede tocar el botón ⭐ y va directo, sin la hoja de explicación
+function accionEstrella(txt,sub){
+  return new Promise(res=>{
+    B.resolve=a=>{quitarFoco();res(a);};showMoves();
+    $('#msgText').textContent=txt;if(sub){$('#msgSub').textContent=sub;$('#msgSub').hidden=false;}
+    $('#controls').querySelectorAll('button').forEach(b=>{if(b.id!=='cEst')b.disabled=true;});
+    const ce=$('#cEst');if(ce){ce.classList.add('tuto-foco');ce.onclick=()=>choose({type:'move',estrella:true});}
+  });
 }
+// Primera vez que juegas: directo al primer debate (la historia de la gira llega al ganarlo)
+function empezarDesdeCero(){startTutorial();}
 // Ganar el tutorial es ganar la parada 1: Pablo se une al partido y sigue la gira
 function completarParada1(){
   quitarFoco();ABORT=true;if(skipFn)skipFn();if(B)B.over=true;

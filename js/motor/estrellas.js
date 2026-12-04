@@ -57,7 +57,7 @@ const noCae=m=>!!(B&&m&&efe(m.side).desahucio>0);
 
 // ¿Puede el equipo s usar ahora su momento estrella?
 function estrellaDisponible(s){
-  if(!B||(B.estrella&&B.estrella[s])||B.tuto)return false;
+  if(!B||(B.estrella&&B.estrella[s])||(B.tuto&&!(B.tutoEst&&s===0)))return false;
   const u=active(s);if(!u||u.hp<=0||!ESTRELLAS[u.p.id]||isAway(u)||u.vol.vase>0)return false;
   const E=ESTRELLAS[u.p.id];
   if(E.mov==='pana'&&u.pana)return false;

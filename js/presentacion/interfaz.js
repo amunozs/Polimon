@@ -117,7 +117,7 @@ function getPlayerAction(){
 }
 function choose(a){SND.sfx('blip');const r=B.resolve;B.resolve=null;waitControls();if(r)r(a);}
 // Botón «⭐ Momento estrella»: una vez por combate y por equipo (ver estrellas.js)
-function estBtn(){if(B.tuto)return '';const m=active(ME),E=ESTRELLAS[m.p.id];if(!E)return '';
+function estBtn(){if(B.tuto&&!B.tutoEst)return '';const m=active(ME),E=ESTRELLAS[m.p.id];if(!E)return '';
   const ok=estrellaDisponible(ME),gastado=B.estrella&&B.estrella[ME];
   return `<button class="btn ghost est${ok?' brilla':''}" type="button" id="cEst" ${ok?'':'disabled'}>⭐ ${gastado?'Gastado':'Estrella'}</button>`;}
 function hojaEstrella(){
