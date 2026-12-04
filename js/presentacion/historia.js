@@ -7,18 +7,22 @@
 
 const PROLOGO={
   e:'🚐',titulo:'Diario de campaña',
-  texto:['Acabas de fundar un partido. Tienes un logo hecho con Paint, una furgoneta de segunda mano y un equipo que no se pone de acuerdo ni en el nombre.',
-    'Para llegar a La Moncloa vas a necesitar más gente. Mucha más.',
-    'Plan: una gira por España. En cada parada, un debate. Si lo ganas, su protagonista se une al partido. Si lo pierdes, se vuelve a intentar: esto es política.'],
+  texto:['Acabas de fundar un partido. Tienes un logo hecho con Paint y una furgoneta de segunda mano. Para llegar a La Moncloa vas a necesitar más gente.',
+    'Plan: una gira por España. En cada parada, un debate. Si lo ganas, su protagonista se une al partido.'],
   boton:'¡Arranca la furgoneta! 🚐'
 };
 
 const HIST=[
   {antes:['Primera parada: la facultad donde empezó todo. Allí sigue Pablo Ex-Coletas, dando una charla sobre la casta a doce alumnos y un bedel.',
       'Lo necesitas en el partido porque es el único capaz de explicar la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.'],
-   despues:['Pablo Ex-Coletas se une al partido. Eso sí: exige consultarlo con las bases.','Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
+   // rotulo: el subtítulo de tele del primer debate (el tutorial), que se juega sin carta previa
+   rotulo:'Pablo Ex-Coletas da una charla sobre la casta a doce alumnos y un bedel.',
+   // Al ganar el primer debate, Pablo te lía para fundar el partido (hace también de prólogo de la gira)
+   despues:['«Tienes madera», dice Pablo Ex-Coletas. Y empieza a darte la chapa: que si hay que fundar un partido, que si esto es un momento histórico, que si hay que asaltar los cielos…',
+      'A la hora y media le dices que sí, que fundáis un partido, a ver si así se calla.\nNo se calla.',
+      'Así que fundas un partido. Para llegar a La Moncloa vas a necesitar a los mejores, y no van a venir solos: tocará ir a buscarlos por toda España y convencerlos debate a debate.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
-      'Lo quieres porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
+      'Lo quieres en tu equipo porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
    despues:['Carapolla se apunta… cuando acabe la caña.','«Con Filomena esto no pasaba», dice. Nadie sabe qué significa, pero suena a experiencia de gestión.']},
   {antes:['Toca pisar moqueta. En el Hemiciclo, Rufi Impresoras ensaya su próxima intervención delante del espejo del baño, con el móvil grabando.',
       'Tu partido necesita a alguien capaz de convertir cualquier pleno en un vídeo viral de 30 segundos.'],
@@ -52,6 +56,8 @@ const HIST=[
 
 // Muestra la tarjeta de historia. q={cuando:'prologo'|'antes'|'despues', k, yaEstaba}
 // alSeguir: al pulsar el botón principal; alVolver: «Atrás» (solo en «antes»)
+// Un párrafo de la carta; con «\n» se parte en líneas que salen una detrás de otra (para rematar un chiste)
+const parrafo=(t,d)=>t.split('\n').map((l,j)=>`<p style="animation-delay:${d+j*.9}s">${esc(l)}</p>`).join('');
 function historia(q,alSeguir,alVolver){
   let e,cab,cara='',texto,boton;
   if(q.cuando==='prologo'){e=PROLOGO.e;cab=PROLOGO.titulo;texto=PROLOGO.texto;boton=PROLOGO.boton;}
@@ -67,21 +73,30 @@ function historia(q,alSeguir,alVolver){
       boton=hayQueElegir(q.k)?'Elegir equipo ▶':'¡Al debate! ▶';marcarVistos(p.final?p.equipo:[p.jefe]);
     }else{
       texto=q.yaEstaba?[`Parada ganada. ${jefe.name}, que ya estaba en el partido, va diciendo por ahí que te convenció él.`,...h.despues.slice(-1).filter(()=>q.k===GIRA.length-1)]:[...h.despues];
-      boton=p.final?'¡A las urnas! 🗳️':'¡Bienvenido al partido!';
+      boton=p.final?'¡A las urnas! 🗳️':q.k===0&&!q.yaEstaba?'¡Arranca la furgoneta! 🚐':'¡Bienvenido al partido!';
     }
   }
+  // Con 3 párrafos o más, uno por página con «Siguiente» (un bloque gordo de texto no se lee)
+  const paginas=texto.length>=3;let pag=0;
   let el=$('#hist');
   if(!el){el=document.createElement('div');el.id='hist';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   el.className='hist '+q.cuando;
   el.innerHTML=`<div class="hcard">
     <div class="hcab"><span class="he">${e}</span><small>${cab}</small></div>
     ${cara}
-    <div class="htxt">${texto.map((t,i)=>`<p style="animation-delay:${.25+i*.55}s">${esc(t)}</p>`).join('')}</div>
-    <div class="hbtns">${q.cuando==='antes'?'<button class="btn ghost" type="button" id="hAtras">← Atrás</button>':''}<button class="btn" type="button" id="hSeguir">${boton}</button></div>
+    <div class="htxt">${(paginas?texto.slice(0,1):texto).map((t,i)=>parrafo(t,.25+i*.55)).join('')}</div>
+    <div class="hbtns">${q.cuando==='antes'?'<button class="btn ghost" type="button" id="hAtras">← Atrás</button>':''}<button class="btn" type="button" id="hSeguir">${paginas?'Siguiente ▶':boton}</button></div>
   </div>`;
+  // Que la carta no cambie de tamaño al pasar página: se reserva el alto del párrafo más largo
+  if(paginas){const tx=$('#hist .htxt'),pr=tx.innerHTML;let mx=0;
+    for(const t of texto){tx.innerHTML=parrafo(t,0).replace(/style="[^"]*"/g,'style="opacity:1;animation:none"');mx=Math.max(mx,tx.offsetHeight);}
+    tx.innerHTML=pr;tx.style.minHeight=mx+'px';}
   void el.offsetWidth;el.classList.add('on');SND.sfx(q.cuando==='despues'?'fanfare':'flip');
   const cerrar=f=>{el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.innerHTML='';},250);if(f)f();};
-  $('#hSeguir').onclick=()=>{SND.sfx('blip');cerrar(alSeguir);};
+  $('#hSeguir').onclick=()=>{SND.sfx('blip');
+    if(paginas&&pag<texto.length-1){pag++;$('#hist .htxt').innerHTML=parrafo(texto[pag],.05);
+      if(pag===texto.length-1)$('#hSeguir').textContent=boton;return;}
+    cerrar(alSeguir);};
   if($('#hAtras'))$('#hAtras').onclick=()=>{SND.sfx('blip');cerrar(alVolver);};
   $('#hSeguir').focus();
 }

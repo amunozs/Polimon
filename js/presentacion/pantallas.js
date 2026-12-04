@@ -13,13 +13,26 @@ function ponerFondo(n){
   st.classList.toggle('confondo',!!n);st.classList.remove('suave');
   $('#field').dataset.fondo=n||''; // algunos fondos (el plató) pintan luces bajo los personajes
 }
-// Plano de situación: el fondo entero y nítido con un rótulo de tele; luego se suaviza para jugar
-async function planoSituacion(lugar){
+// Plano de situación: el fondo entero y nítido con un rótulo de tele; luego se suaviza para jugar.
+// narrador=true: en vez de rótulo de tele, un cartel de narrador de cómic con el texto escribiéndose (lo que no sale en la tele)
+async function planoSituacion(lugar,sub,narrador){
   const fl=$('#field');fl.classList.add('situando');
-  const r=document.createElement('div');r.className='rotsitio';r.innerHTML=`<b>📍 EN DIRECTO</b><span>${esc(lugar)}</span>`;fl.appendChild(r);
-  SND.sfx('news');
-  r.animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:400*FXS(),easing:'ease-out',fill:'forwards'});
-  await sleep(2300);
+  const r=document.createElement('div');
+  if(narrador){
+    r.className='narrador';r.innerHTML=`<b>${esc(lugar)}</b><span></span>`;fl.appendChild(r);
+    r.animate([{transform:'translateY(-30px) rotate(-4deg)',opacity:0},{transform:'rotate(-1.5deg)',opacity:1}],{duration:380*FXS(),easing:'cubic-bezier(.2,1.4,.4,1)',fill:'forwards'});
+    await sleep(350);
+    // Se escribe letra a letra; un toque lo completa de golpe
+    let corta=false;skipFn=()=>{corta=true;};const sp=r.querySelector('span');
+    for(let i=1;i<=sub.length&&!corta;i++){sp.textContent=sub.slice(0,i);if(i%3===0)SND.sfx('blipbeep');await sleep(30);}
+    sp.textContent=sub;skipFn=null;
+    await pause(3200);
+  }else{
+    r.className='rotsitio';r.innerHTML=`<b>📍 EN DIRECTO</b><span>${esc(lugar)}</span>${sub?`<em>${esc(sub)}</em>`:''}`;fl.appendChild(r);
+    SND.sfx('news');
+    r.animate([{transform:'translateX(-120%)'},{transform:'none'}],{duration:400*FXS(),easing:'ease-out',fill:'forwards'});
+    if(sub)await pause(4500);else await sleep(2300); // con subtítulo, da tiempo a leerlo (o se salta tocando)
+  }
   await r.animate([{opacity:1},{opacity:0}],{duration:300*FXS(),fill:'forwards'}).finished.catch(()=>{});r.remove();
   fl.classList.remove('situando');$('#stage').classList.add('suave');await sleep(400);
 }
@@ -143,6 +156,8 @@ async function startBattle(ids,opt={}){
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   ponerFondo(opt.fondo);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
+  // Con plano de situación, los políticos ya ocultos antes de enseñar la pantalla (si no, se ven un instante)
+  if(opt.lugar)$('#field').classList.add('situando');
   show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
   try{
     if(opt.lugar)await planoSituacion(opt.lugar);
