@@ -358,3 +358,4 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .pregira .btn i{opacity:.7}
 .pregira .btn.sel{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f66}
 .pregira .btn:last-child{grid-column:1/-1;text-align:center}
+.hcara.trio.incog>span{width:64px;height:64px;border-radius:50%;background:#1b1530;color:#ffd23f;display:grid;place-items:center;font:800 32px/1 system-ui,sans-serif;border:3px solid #ffd23f88;margin:0 -6px;box-shadow:0 4px 12px #0006}

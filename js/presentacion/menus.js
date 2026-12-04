@@ -23,11 +23,32 @@ const GIRA=[
   {fondo:'sol', lugar:'Puerta del Sol',       e:'☀️', jefe:'ayuso',     equipo:['ayuso','almeida','abascal'],     ia:.75},
   {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'},
   // El debate final: en el plató de la tele, y al ganarlo aparece Felipe por sorpresa (ver final.js)
-  {fondo:null, lugar:'Debate final en Prime Time', e:'📺', jefe:'felipe', equipo:['ayuso','abascal','iglesias'], ia:'listo', final:true}
+  // El rival no es fijo: cuando eliges a tus tres, te sacan a los que peor te vienen (ver equipoContra)
+  {fondo:null, lugar:'Debate final en Prime Time', e:'📺', jefe:'felipe', equipo:[], contra:true, ia:'listo', final:true}
 ];
 // Paradas que se ven: el debate final no aparece hasta que ganas las 10 primeras (es sorpresa)
 const finalAbierto=()=>PROG.gira>=GIRA.length-1;
 const GV=()=>finalAbierto()?GIRA.length:GIRA.length-1;
+// ---- Debate final: el rival elige a los que peor le vienen a tu equipo, como el campeón de la Liga en Pokémon ----
+const efic=(t,tipos)=>tipos.reduce((m,d)=>m*((CHART[t]||{})[d]??1),1);
+// Lo mejor que le puede hacer «a» a «d» con un ataque (potencia × eficacia × mismo tipo)
+function mejorGolpe(a,d){let b=0;for(const k of POLBY[a].moves){const m=MOVES[k];if(!m||!m.power)continue;
+  b=Math.max(b,m.power*efic(m.type,POLBY[d].types)*(POLBY[a].types.includes(m.type)?1.5:1));}return b;}
+function equipoContra(mios){
+  const cand=NORMALES().filter(id=>!mios.includes(id));
+  // Cuánto le conviene cada candidato: lo que les pega a los tuyos menos lo que le pegan los tuyos, más sus stats
+  const val={};for(const c of cand){const tot=POLBY[c].base.reduce((a,b)=>a+b,0);
+    val[c]=mios.reduce((s,m)=>s+mejorGolpe(c,m)-mejorGolpe(m,c),0)/mios.length+tot*.15;}
+  const trios=[];for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++)for(let k=j+1;k<cand.length;k++){
+    const t=[cand[i],cand[j],cand[k]];
+    // Pequeño premio a que no sean los tres del mismo tipo (que no los barra uno solo)
+    const tipos=new Set(t.map(id=>POLBY[id].types[0]));trios.push({t,v:t.reduce((s,id)=>s+val[id],0)+tipos.size*8});}
+  trios.sort((a,b)=>b.v-a.v);
+  // Uno entre los cuatro mejores, para que no sea siempre el mismo trío (y quede margen para ganar)
+  const t=trios[Math.floor(Math.random()*Math.min(4,trios.length))].t.slice(0,mios.length);
+  return t.sort((a,b)=>val[b]-val[a]);
+}
+const rivalesDe=(p,ids)=>p.contra?equipoContra(ids):p.equipo;
 const premioGira=k=>150+25*k;           // votos al ganar la parada k (0..9) por primera vez
 const iaDe=x=>x==='facil'||x==='listo'?x:(Math.random()<x?'listo':'facil');
 
@@ -72,8 +93,8 @@ function abrirGira(){
     <div class="paradas">${GIRA.map((p,k)=>{if(p.final&&!finalAbierto())return '';const hecha=k<g,actual=k===g,cerrada=k>g,nueva=p.final&&!PROG.finalVisto;
       return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}${p.final?' final':''}${nueva?' nueva':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
         <span class="pn">${hecha?'✔':k+1}</span>
-        <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`}</small></span>
-        <span class="pr">${p.equipo.map(id=>mini(id)).join('')}</span>
+        <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):(p.contra?'Rival: ??? · Los que peor te vengan 👀':`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`)}</small></span>
+        <span class="pr">${p.contra?'<span class="mini oculto"><b>?</b></span>'.repeat(3):p.equipo.map(id=>mini(id)).join('')}</span>
         ${actual?`<span class="ppremio">+${premioGira(k)} 🗳️${PROG.tengo.includes(p.jefe)?'':' y '+(visto(p.jefe)?esc(POLBY[p.jefe].name):'un fichaje')}</span>`:''}</button>`;}).join('')}</div>`;
   $('#giraBody').querySelectorAll('.parada:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');const k=+b.dataset.k;
     historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();});});
@@ -92,13 +113,13 @@ function elegirEquipo(){
   const mios=POL.filter(p=>!isLocked(p)).map(p=>p.id);
   if(mios.length<=TAM){empezarModo(['sanchez',...mios.filter(id=>id!=='sanchez')].slice(0,TAM));return;}
   const h=$('#modoBanner');
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.equipo.map(id=>mini(id)).join('')}</span>`;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.contra?'<small>los que peor te vengan 👀</small>':p.equipo.map(id=>mini(id)).join('')}</span>`;}
   else h.innerHTML='<b>⚡ Debate rápido</b><span>Rival al azar</span>';
   h.hidden=false;
   show('select');renderGrid();SND.music('title');
 }
 function empezarModo(ids){
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia),fondo:p.fondo,lugar:`${p.e} ${p.lugar}`,avisoCambio:ids.length===2&&!PROG.avisoCambio});return;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:rivalesDe(p,ids),ia:iaDe(p.ia),fondo:p.fondo,lugar:`${p.e} ${p.lugar}`,avisoCambio:ids.length===2&&!PROG.avisoCambio});return;}
   startBattle(ids);
 }
 
@@ -123,7 +144,7 @@ function botonesFinal(won){
   if(MODO.tipo==='gira'){const sig=GIRA[MODO.paso+1];
     if(won&&sig&&MODO.paso+1<=PROG.gira){a.textContent=`Siguiente parada ${sig.e} ▶`;a.onclick=()=>{$('#end').classList.remove('on');const k=MODO.paso+1;historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();},()=>abrirGira());};}
     else if(won){a.textContent='Volver a la gira';a.onclick=()=>{$('#end').classList.remove('on');abrirGira();};}
-    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:GIRA[MODO.paso].equipo,ia:iaDe(GIRA[MODO.paso].ia),fondo:GIRA[MODO.paso].fondo,lugar:`${GIRA[MODO.paso].e} ${GIRA[MODO.paso].lugar}`});}
+    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:rivalesDe(GIRA[MODO.paso],lastTeam),ia:iaDe(GIRA[MODO.paso].ia),fondo:GIRA[MODO.paso].fondo,lugar:`${GIRA[MODO.paso].e} ${GIRA[MODO.paso].lugar}`});}
     n.textContent='Volver a la gira';n.onclick=()=>{$('#end').classList.remove('on');abrirGira();};return;}
   a.textContent='Otro debate';a.onclick=()=>startBattle(lastTeam);
   n.textContent='Volver al menú';n.onclick=()=>{$('#end').classList.remove('on');abrirHub();};

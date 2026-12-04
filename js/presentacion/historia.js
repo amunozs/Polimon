@@ -46,7 +46,7 @@ const HIST=[
    despues:['Mariano Viva el Vino se une al partido con un discurso que nadie entiende, pero que suena a victoria.',
       'Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Solo queda una cosa: el debate final en la tele.']},
   {antes:['Debate final en Prime Time. Lo ven millones de personas. Y tu madre.',
-      'Te esperan Isabel Libertad, Santi Reconquista y Pablo Ex-Coletas, que por una vez están de acuerdo en algo: en que tú no ganes.'],
+      'Tus rivales llevan toda la gira estudiándote. Saldrán justo los que peor te vienen, y por una vez están de acuerdo en algo: en que tú no ganes.'],
    despues:['Felipe GALzález se quita la chaqueta de pana, te da la mano y se une al partido.','«Lo que hace falta es un cambio», dice. Y el cambio, esta vez, eres tú. Las urnas te esperan.']}
 ];
 
@@ -59,7 +59,7 @@ function historia(q,alSeguir,alVolver){
     const p=GIRA[q.k],h=HIST[q.k],jefe=POLBY[p.jefe];
     e=p.e;cab=p.final?`Último paso · ${esc(p.lugar)}`:`Parada ${q.k+1} de ${GV()} · ${esc(p.lugar)}`;
     cara=p.final&&q.cuando==='antes'
-      ?`<div class="hcara trio">${p.equipo.map(id=>`<img src="${IMG(id)}" alt="">`).join('')}<b>Los de siempre</b></div>`
+      ?`<div class="hcara trio incog"><span>?</span><span>?</span><span>?</span><b>Te están estudiando</b></div>`
       :`<div class="hcara" style="${p.fondo?`background-image:url(img/fondos/${p.fondo}.webp)`:''}"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
     if(q.cuando==='antes'){
       texto=[...h.antes];
