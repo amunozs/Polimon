@@ -105,6 +105,9 @@ function openFicha(p,mon){
     <h4>Estadísticas base · total ${tot}</h4><div class="stats">${stats}</div>
     <h4>Argumentos</h4><div class="mvl">${mv}</div>${dos?`<h4>${F2.titulo}</h4><div class="mvl">${lista(F2.moves)}</div>`:''}`);
   const ft=$('#fichaTipos');if(ft)ft.onclick=()=>{SND.sfx('blip');openTypeChart(()=>openFicha(p,mon));};
+  // Sus estadísticas, si ya ha debatido contigo
+  const E=PROG.est&&PROG.est.pj&&PROG.est.pj[p.id];
+  if(E&&E.j&&!mon){const h=$('#pane h2');if(h)h.insertAdjacentHTML('afterend',`<div class="ficha-st">📊 ${E.j} ${E.j===1?'debate':'debates'} · ${Math.round(100*E.g/E.j)}% ganados · 🎯 ${E.kos} ${E.kos===1?'eliminado':'eliminados'}</div>`);}
 }
 // La tabla de tipos (dibujo, leyenda y explicación). Se abre sola (openTypeChart) o dentro de «Cómo se juega»
 function tablaTipos(){
