@@ -24,13 +24,14 @@ $('#btnStart').onclick=async()=>{SND.init();SND.sfx('start');const b=$('#btnStar
   if(!PROG.tuto){empezarDesdeCero();return;}
   abrirHub();};
 $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-height:1.55;padding-left:20px;margin:10px 0 0">
-  <li>Elige a tus políticos: en la mayoría de debates van 3 por equipo.</li>
-  <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
+  <li>Es un debate por turnos: cada turno eliges un argumento (un ataque). Gana quien deje al rival sin argumentos.</li>
+  <li>Cada político y cada argumento tienen un <b>tipo</b>. Los botones marcan <b>×2</b> si le hace el doble al rival y <b>×½</b> si le hace la mitad. Abajo tienes la tabla.</li>
+  <li>Cada político tiene un <b>⭐ momento estrella</b>: uno por combate.</li>
   <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
-  <li>Gana quien deje al rival sin argumentos. Toca la pantalla para avanzar más rápido.</li>
-  <li>Empiezas con Perro Sanxe y el primer debate es un tutorial. Cada debate te da 🗳️ votos para fichar a más políticos, y cada uno tiene un reto que lo desbloquea gratis.</li>
-  <li>Hay dos personajes legendarios escondidos con su propio desbloqueo.</li>
+  <li>En la <b>🗺️ gira electoral</b> recorres España: cada parada que ganas, su protagonista se une a tu partido.</li>
+  <li>Hay dos personajes legendarios escondidos.</li>
   <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
+  <h3 style="margin:18px 0 0">📊 Tabla de tipos</h3>${tablaTipos()}
   <p style="font-size:12px;opacity:.75;margin-top:12px">Este juego cuenta visitas y partidas de forma anónima, sin cookies ni datos personales, solo para saber cuánta gente juega.</p>`);
 
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
@@ -40,7 +41,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('.sndbtn');if(b){
 
 // En el online el mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado)
 // Tocar en cualquier sitio del combate hace avanzar el texto (menos en botones y enlaces, que hacen lo suyo)
-$('#scr-battle').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea,label,.move,.swi'))return;if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
+$('#scr-battle').addEventListener('click',e=>{
+  if(e.target.closest('.plate .chips')){SND.sfx('blip');openTypeChart();return;} // tocar el tipo de una ficha: la tabla de tipos
+  if(e.target.closest('button,a,input,select,textarea,label,.move,.swi'))return;if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
 $('#btnSpeed').onclick=()=>{if(ONLINE)return;MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 

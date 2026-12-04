@@ -220,11 +220,12 @@ const ESC={
     await anim(cartel,[{transform:'translate(-50%,-50%) scale(2.6) rotate(-14deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-4deg)',opacity:1}],300,{ease:'ease-in'});
     shake(300,6);await sleep(900);await sale(cartel,250);
     // trile de coches
-    const xs=[.22,.5,.78],coches=xs.map(x=>hijo(cp,'esc-coche','🚗',`left:${x*100}%`));let pos=[0,1,2];
+    const xs=[.22,.5,.78],coches=xs.map(x=>hijo(cp,'esc-coche','<div class="cochepu"><img src="img/obj/coche.webp" alt=""><img class="ab" src="img/obj/coche-abierto.webp" alt=""></div>',`left:${x*100}%`));let pos=[0,1,2];
     await all(...coches.map(e=>entra(e,250)));
     for(let k=0;k<6;k++){const a=k%3,b=(k+1+(k%2))%3;[pos[a],pos[b]]=[pos[b],pos[a]];SND.sfx('screech');
       await all(...coches.map((e,i)=>anim(e,[{left:e.style.left},{left:xs[pos[i]]*100+'%'}],260,{ease:'ease-in-out'}).then(()=>e.style.left=xs[pos[i]]*100+'%')));}
-    for(let i=0;i<2;i++){const x=W*xs[i];SND.sfx('search');await fly('🔍',P(x-50,H*.5),P(x,H*.55),{size:40,d:350});await stamp('VACÍO',P(x,H*.48),{d:650});}
+    for(let i=0;i<2;i++){const x=W*xs[i];SND.sfx('search');await fly('🔍',P(x-50,H*.5),P(x,H*.55),{size:40,d:350});
+      const cv=coches[pos.indexOf(i)];if(cv)cv.querySelector('.cochepu').classList.add('abierto');SND.sfx('door');await stamp('VACÍO',P(x,H*.48),{d:650});}
     sale(luces,300);
     SND.sfx('pow');
     const r=hijo(cp,'esc-retrato',retrato('puigdemont'),`left:78%;top:42%;height:${Math.round(H*.5)}px`);

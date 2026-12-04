@@ -125,7 +125,7 @@ function completarParada1(){
   setTimeout(()=>{ABORT=false;historia({k:0,cuando:'despues',yaEstaba:!nuevo},()=>nuevo?showUnlockNormal(TUTO_RIVAL,'gira',()=>abrirGira()):abrirGira());},80);
 }
 // Lo llama finish() al acabar el combate del tutorial
-function finTutorial(won){B.ganadoTuto=won;evento(won?'tutorial-ganado':'tutorial-perdido');}
+function finTutorial(won){B.ganadoTuto=won;registrarEstadisticas(won);evento(won?'tutorial-ganado':'tutorial-perdido');}
 
 // Elegir 2 de los 3 iniciales. No se puede salir sin elegir.
 function elegirIniciales(){

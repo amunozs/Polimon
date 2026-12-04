@@ -31,7 +31,7 @@ const NORMALES=()=>POL.filter(p=>!p.legend).map(p=>p.id);
 // v: versión del guardado. Al subirla, todo el mundo empieza de cero (progreso y legendarios);
 // el ritmo y el sonido se respetan. v2 (dic 2026): reinicio general con la gira nueva.
 const PROG_V=2;
-function progresoNuevo(){return{v:PROG_V,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[],vistos:['sanchez'],gira:0,trofeos:0,torneo:null,usos:{},salon:[]};}
+function progresoNuevo(){return{v:PROG_V,tuto:false,tengo:['sanchez'],votos:0,ganadas:0,racha:0,c:{},hechos:[],vistos:['sanchez'],gira:0,trofeos:0,torneo:null,usos:{},salon:[],est:estNuevas()};}
 // Rellena lo que falte en un guardado de esta misma versión
 function completarProgreso(g){const n=progresoNuevo();for(const k in n)if(g[k]===undefined)g[k]=n[k];return g;}
 let PROG=(()=>{
@@ -42,6 +42,22 @@ let PROG=(()=>{
   try{localStorage.setItem(KEY('progreso'),JSON.stringify(p));}catch(_){}
   return p;
 })();
+// Estadísticas: se suman al acabar cada combate (1 jugador, tutorial y 2 jugadores), desde el lado de este móvil
+function estNuevas(){return{jug:0,gan:0,per:0,racha:0,mejorRacha:0,modos:{},pj:{}};}
+function registrarEstadisticas(won){
+  if(!B||B.estReg)return;B.estReg=true;
+  const E=PROG.est=PROG.est||estNuevas();
+  E.jug++;if(won){E.gan++;E.racha++;E.mejorRacha=Math.max(E.mejorRacha,E.racha);}else{E.per++;E.racha=0;}
+  const modo=ONLINE?'online':B.tuto||(MODO&&MODO.tipo==='gira')?'gira':'rapido';
+  const M=E.modos[modo]=E.modos[modo]||{j:0,g:0};M.j++;if(won)M.g++;
+  for(const m of B.teams[ME]){
+    const P=E.pj[m.p.id]=E.pj[m.p.id]||{j:0,g:0,kos:0,caidas:0,dano:0,recib:0,sup:0,est:0,mov:{}};
+    P.j++;if(won)P.g++;
+    P.kos+=m.kos||0;if(m.hp<=0)P.caidas++;P.dano+=m.dealtTot||0;P.recib+=m.recib||0;P.sup+=m.supN||0;if(m.estUsada)P.est++;
+    for(const[k,v]of Object.entries(m.usados||{}))P.mov[k]=(P.mov[k]||0)+v;
+  }
+  guardarProgreso();
+}
 function guardarProgreso(){try{localStorage.setItem(KEY('progreso'),JSON.stringify(PROG));}catch(_){}}
 
 // En la sala de 2 jugadores no se bloquea ningún normal

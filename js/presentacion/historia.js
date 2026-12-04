@@ -20,7 +20,7 @@ const HIST=[
    // Al ganar el primer debate, Pablo te lía para fundar el partido (hace también de prólogo de la gira)
    despues:['«Tienes madera», dice Pablo Ex-Coletas. Y empieza a darte la chapa: que si hay que fundar un partido, que si esto es un momento histórico, que si hay que asaltar los cielos…',
       'A la hora y media le dices que sí, que fundáis un partido, a ver si así se calla.\nNo se calla.',
-      'Así que fundas un partido. Para llegar a La Moncloa vas a necesitar a los mejores, y no van a venir solos: tocará ir a buscarlos por toda España y convencerlos debate a debate.']},
+      'Así que fundas un partido.\nPara llegar a La Moncloa vas a necesitar a los mejores, y no van a venir solos: tocará ir a buscarlos por toda España y convencerlos debate a debate.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
       'Lo quieres en tu equipo porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
    despues:['Carapolla se apunta… cuando acabe la caña.','«Con Filomena esto no pasaba», dice. Nadie sabe qué significa, pero suena a experiencia de gestión.']},
