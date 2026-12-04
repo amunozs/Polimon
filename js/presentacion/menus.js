@@ -24,7 +24,7 @@ const GIRA=[
   {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'},
   // El debate final: en el plató de la tele, y al ganarlo aparece Felipe por sorpresa (ver final.js)
   // El rival no es fijo: cuando eliges a tus tres, te sacan a los que peor te vienen (ver equipoContra)
-  {fondo:null, lugar:'Debate final en Prime Time', e:'📺', jefe:'felipe', equipo:[], contra:true, ia:'listo', final:true}
+  {fondo:'prime', lugar:'Debate final en Prime Time', e:'📺', jefe:'felipe', equipo:[], contra:true, ia:'listo', final:true}
 ];
 // Paradas que se ven: el debate final no aparece hasta que ganas las 10 primeras (es sorpresa)
 const finalAbierto=()=>PROG.gira>=GIRA.length-1;

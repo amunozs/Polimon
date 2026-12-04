@@ -18,7 +18,9 @@ async function jefeFelipe(){
   try{
     $('#plate1').style.visibility='hidden';$('#sp1').style.opacity='0';
     SND.music(null);await say('Un momento…','Se apagan las luces del plató.');
-    $('#field').classList.add('apagon');await sleep(900);
+    $('#field').classList.add('apagon');await sleep(500);
+    ponerFondo('prime-felipe'); // el plató con las luces apagadas y un solo foco
+    await sleep(400);
     SND.sfx('rise');$('#sp1').style.opacity='';setSprite(1);renderPlates();$('#plate1').style.visibility='';$('#field').classList.remove('apagon');
     SND.cry('felipe');await legendIntro(1);updateMusic();
     await say('¡Felipe GALzález entra en el plató!',null,{bub:{s:1,m:active(1),line:'«Esto lo arreglo yo.»'}});
