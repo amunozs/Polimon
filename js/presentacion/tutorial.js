@@ -72,6 +72,7 @@ async function startTutorial(){
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   const myB=B;marcarVistos(['sanchez',TUTO_RIVAL]);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
+  $('#field').classList.add('situando'); // ocultos desde el primer instante, hasta que acabe el cartel del narrador
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
     // Nada de textos antes de jugar: plano de la facultad con rótulo de tele y a debatir

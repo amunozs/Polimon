@@ -156,6 +156,8 @@ async function startBattle(ids,opt={}){
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   ponerFondo(opt.fondo);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
+  // Con plano de situación, los políticos ya ocultos antes de enseñar la pantalla (si no, se ven un instante)
+  if(opt.lugar)$('#field').classList.add('situando');
   show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
   try{
     if(opt.lugar)await planoSituacion(opt.lugar);
