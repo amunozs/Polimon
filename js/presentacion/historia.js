@@ -74,18 +74,27 @@ function historia(q,alSeguir,alVolver){
       boton=p.final?'¡A las urnas! 🗳️':q.k===0&&!q.yaEstaba?'¡Arranca la furgoneta! 🚐':'¡Bienvenido al partido!';
     }
   }
+  // Con 3 párrafos o más, uno por página con «Siguiente» (un bloque gordo de texto no se lee)
+  const paginas=texto.length>=3;let pag=0;
   let el=$('#hist');
   if(!el){el=document.createElement('div');el.id='hist';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   el.className='hist '+q.cuando;
   el.innerHTML=`<div class="hcard">
     <div class="hcab"><span class="he">${e}</span><small>${cab}</small></div>
     ${cara}
-    <div class="htxt">${texto.map((t,i)=>`<p style="animation-delay:${.25+i*.55}s">${esc(t)}</p>`).join('')}</div>
-    <div class="hbtns">${q.cuando==='antes'?'<button class="btn ghost" type="button" id="hAtras">← Atrás</button>':''}<button class="btn" type="button" id="hSeguir">${boton}</button></div>
+    <div class="htxt">${(paginas?texto.slice(0,1):texto).map((t,i)=>`<p style="animation-delay:${.25+i*.55}s">${esc(t)}</p>`).join('')}</div>
+    <div class="hbtns">${q.cuando==='antes'?'<button class="btn ghost" type="button" id="hAtras">← Atrás</button>':''}<button class="btn" type="button" id="hSeguir">${paginas?'Siguiente ▶':boton}</button></div>
   </div>`;
+  // Que la carta no cambie de tamaño al pasar página: se reserva el alto del párrafo más largo
+  if(paginas){const tx=$('#hist .htxt'),pr=tx.innerHTML;let mx=0;
+    for(const t of texto){tx.innerHTML=`<p style="opacity:1;animation:none">${esc(t)}</p>`;mx=Math.max(mx,tx.offsetHeight);}
+    tx.innerHTML=pr;tx.style.minHeight=mx+'px';}
   void el.offsetWidth;el.classList.add('on');SND.sfx(q.cuando==='despues'?'fanfare':'flip');
   const cerrar=f=>{el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.innerHTML='';},250);if(f)f();};
-  $('#hSeguir').onclick=()=>{SND.sfx('blip');cerrar(alSeguir);};
+  $('#hSeguir').onclick=()=>{SND.sfx('blip');
+    if(paginas&&pag<texto.length-1){pag++;$('#hist .htxt').innerHTML=`<p style="animation-delay:.05s">${esc(texto[pag])}</p>`;
+      if(pag===texto.length-1)$('#hSeguir').textContent=boton;return;}
+    cerrar(alSeguir);};
   if($('#hAtras'))$('#hAtras').onclick=()=>{SND.sfx('blip');cerrar(alVolver);};
   $('#hSeguir').focus();
 }

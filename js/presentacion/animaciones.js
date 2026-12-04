@@ -82,7 +82,8 @@ async function koFly(s){
   const r=el.getBoundingClientRect(),fr=f.getBoundingClientRect(),x0=r.left-fr.left+r.width/2,y0=r.top-fr.top+r.height/2;
   const dir=s===1?1:-1,tx=(s===1?W*.82:W*.18)-x0,ty=18-y0;
   SND.sfx('whoosh');
-  await el.animate([{transform:'none'},{transform:`translate(${-dir*14}px,14px) scale(1.1,.8)`,offset:.15},{transform:`translate(${tx}px,${ty}px) rotate(${dir*1080}deg) scale(.08)`}],{duration:1000*FXS(),easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
+  // Se desvanece al llegar a la esquina, para que no se quede quieto en pequeñito mientras brilla la estrella
+  await el.animate([{transform:'none',opacity:1},{transform:`translate(${-dir*14}px,14px) scale(1.1,.8)`,opacity:1,offset:.15},{transform:`translate(${tx*.92}px,${ty*.92}px) rotate(${dir*990}deg) scale(.14)`,opacity:1,offset:.9},{transform:`translate(${tx}px,${ty}px) rotate(${dir*1080}deg) scale(.08)`,opacity:0}],{duration:1000*FXS(),easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
   SND.sfx('twinkle');
   await fxRun(c=>pop('✨',P(x0+tx,y0+ty),{size:30,d:700}),s);
   el.style.transition='none';el.getAnimations().forEach(a=>a.cancel());spriteOut(s);void el.offsetWidth;el.style.transition='';subirFila(s,false);
