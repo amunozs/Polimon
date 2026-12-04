@@ -60,6 +60,12 @@ jobs:
           version _site/pre/index.html "$(git -C pre rev-parse --short HEAD)"
           if [ -f _site/agil/index.html ]; then version _site/agil/index.html "$(git -C agil rev-parse --short HEAD)"; fi
           grep -c '?v=' _site/index.html _site/pre/index.html
+      - name: Nombre de la app instalable en preproducción
+        run: |
+          # Para no confundir en el móvil la app de pruebas con la de verdad
+          if [ -f _site/pre/manifest.webmanifest ]; then
+            sed -i 's/"name": "Polimón"/"name": "Polimón PRE"/; s/"short_name": "Polimón"/"short_name": "Polimón PRE"/' _site/pre/manifest.webmanifest
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

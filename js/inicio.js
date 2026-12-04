@@ -27,7 +27,7 @@ $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-heigh
   <li>Es un debate por turnos: cada turno eliges un argumento (un ataque). Gana quien deje al rival sin argumentos.</li>
   <li>Cada político y cada argumento tienen un <b>tipo</b>. Los botones marcan <b>×2</b> si le hace el doble al rival y <b>×½</b> si le hace la mitad. Abajo tienes la tabla.</li>
   <li>Cada político tiene un <b>⭐ momento estrella</b>: uno por combate.</li>
-  <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
+  <li>Puedes cambiar de político cuando quieras, pero cambiar gasta el turno.</li>
   <li>En la <b>🗺️ gira electoral</b> recorres España: cada parada que ganas, su protagonista se une a tu partido.</li>
   <li>Hay dos personajes legendarios escondidos.</li>
   <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
@@ -147,4 +147,27 @@ if(ANALITICA_ON){const g=document.createElement('script');g.async=true;g.src='ht
   const primero=()=>{activo=true;pedir();};
   document.addEventListener('pointerdown',primero,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pedir();});
+})();
+
+// ---------- App instalable (PWA) ----------
+// El service worker guarda el juego para abrirlo sin conexión y permite instalarlo como app.
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// Botón «📲 Instalar» en la portada: en Android/Chrome lanza la instalación; en iPhone explica cómo se hace.
+(()=>{
+  const instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(instalada)return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let aviso=null;
+  const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnInstalar';b.textContent='📲 Instalar app';b.hidden=true;
+  $('.tt-links').appendChild(b);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();aviso=e;b.hidden=false;});
+  addEventListener('appinstalled',()=>{b.hidden=true;aviso=null;evento('app-instalada');});
+  if(ios)b.hidden=false;
+  b.onclick=async()=>{SND.sfx('blip');
+    if(aviso){aviso.prompt();const r=await aviso.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')b.hidden=true;aviso=null;return;}
+    openSheet(`<h2>📲 Instalar Polimón</h2><p style="line-height:1.5;margin:10px 0 0">Así lo tendrás en la pantalla de inicio, a pantalla completa y sin conexión:</p>
+      <ol style="line-height:1.6;padding-left:20px;margin:8px 0 0">${ios
+        ?'<li>Abre el juego en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>«Añadir a pantalla de inicio»</b>.</li>'
+        :'<li>Abre el menú del navegador (los tres puntos).</li><li>Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</li>'}</ol>`);};
 })();
