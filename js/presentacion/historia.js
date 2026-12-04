@@ -15,7 +15,7 @@ const PROLOGO={
 
 const HIST=[
   {antes:['Primera parada: la facultad donde empezó todo. Allí sigue Pablo Ex-Coletas, dando una charla sobre la casta a doce alumnos y un bedel.',
-      'Lo necesitas en el partido porque explica la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.'],
+      'Lo necesitas en el partido porque es el único capaz de explicar la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.'],
    despues:['Pablo Ex-Coletas se une al partido. Eso sí: exige consultarlo con las bases.','Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
       'Necesitas a alguien que sepa ganar en Madrid… y que sepa quitar nieve con una pala si se complica la cosa.'],
@@ -24,7 +24,7 @@ const HIST=[
       'Tu partido necesita a alguien capaz de convertir cualquier pleno en un vídeo viral de 30 segundos.'],
    despues:['Rufi Impresoras se une al partido, pero avisa: dentro de 18 meses se va.','Lo lleva diciendo desde 2016.']},
   {antes:['Subes a Covadonga entre niebla y vacas. Lugar clave donde Don Pelayo se enfrentó al dominio musulmán de la península. Santi Reconquista ha llegado antes, a caballo, porque el aparcamiento estaba lleno.',
-      'Lo quieres porque es el mejor culpando a los moros, y eso viene muy a mano en los debates.'],
+      'Lo quieres porque es el mejor culpando a los moros, y eso funciona sorprendentemente bien en los debates.'],
    despues:['Santi Reconquista se une a la causa.','Se pone a gritar «¡Arriba España!» mientras se golpea el pecho. Os miráis desconcertados sin decir nada. Es un buen fichaje.']},
   {antes:['Fiesta mayor de Gràcia. Ada Okupau ha montado una acampada en la plaza para que no desalojen… la propia fiesta.',
       'Necesitas a alguien que sepa plantarse delante de lo que sea con una pancarta y no moverse de ahí.'],
@@ -41,7 +41,7 @@ const HIST=[
   {antes:['Puerta del Sol, kilómetro cero. Isabel Libertad lleva toda la tarde en una terraza defendiendo su derecho a tomarse otra.',
       'Dicen que si convences a Madrid convences a España. Lo dicen sobre todo en Madrid.'],
    despues:['Isabel Libertad se une al partido.','Primera medida: cañas gratis en todos los mítines. Segunda medida: no hay segunda medida, son las cañas.']},
-  {antes:['Penúltima parada: La Moncloa. Mariano Viva el Vino sigue allí, porque nadie le dijo que tenía que irse.',
+  {antes:['Última parada: La Moncloa. Mariano Viva el Vino sigue allí, porque nadie le dijo que tenía que irse.',
       'Él sabe cómo funciona esto. O al menos es el que más tiempo lleva sin explicarlo.'],
    despues:['Mariano Viva el Vino se une al partido con un discurso que nadie entiende, pero que suena a victoria.',
       'Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Solo queda una cosa: el debate final en la tele.']},
