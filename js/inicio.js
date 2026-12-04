@@ -81,17 +81,32 @@ function cambiarLegendario(id,abrir){
   if(!abrir)picked=picked.filter(x=>x!==id);
   SND.sfx(abrir?'fanfare':'lock');pintarPre();renderGrid();renderTitle();
 }
-function pintarPre(){for(const L of LEGENDS){const b=$('#btnPre-'+L.id);if(b)b.textContent=(UNL[L.id]?'🔒 Bloquear ':'🔓 Desbloquear ')+({felipe:'Felipe',azores:'Azores'}[L.id]||POLBY[L.id].short)+' (PRE)';}}
+function pintarPre(){for(const L of LEGENDS){const b=$('#btnPre-'+L.id);if(b)b.textContent=(UNL[L.id]?'🔒 Bloquear ':'🔓 Desbloquear ')+({felipe:'Felipe',azores:'Azores'}[L.id]||POLBY[L.id].short);}}
 if(ENTORNO==='pre'){
-  for(const L of LEGENDS){const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnPre-'+L.id;
-    b.onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);$('.sel-tools').appendChild(b);}
-  pintarPre();
-  // Progreso (votos y políticos): volver a empezar como un jugador nuevo, o darse votos para probar
-  const rp=document.createElement('button');rp.className='btn ghost';rp.type='button';rp.textContent='🔄 Empezar de cero (PRE)';
-  rp.onclick=()=>{PROG=progresoNuevo();guardarProgreso();picked=[];SND.sfx('lock');show('title');};
-  const mv=document.createElement('button');mv.className='btn ghost';mv.type='button';mv.textContent='🗳️ +1.000 votos (PRE)';
-  mv.onclick=()=>{PROG.votos+=1000;guardarProgreso();SND.sfx('fanfare');renderGrid();};
-  $('.sel-tools').append(rp,mv);
+  // Opciones de prueba: un botón debajo de «2 jugadores» que abre una hoja con todo
+  const op=document.createElement('button');op.className='btn ghost';op.type='button';op.id='btnPreOpc';op.textContent='🧪 Opciones de PRE';
+  $('.tt-links').appendChild(op);
+  op.onclick=()=>{
+    openSheet(`<h2>🧪 Opciones de PRE</h2><p style="margin:6px 0 12px;line-height:1.4">Solo existen en pruebas.</p>
+      <div class="preops">
+        <button class="btn" type="button" id="preGira">🗺️ Gira hecha hasta el debate final</button>
+        ${LEGENDS.map(L=>`<button class="btn ghost" type="button" id="btnPre-${L.id}"></button>`).join('')}
+        <button class="btn ghost" type="button" id="preVotos">🗳️ +1.000 votos</button>
+        <button class="btn ghost" type="button" id="preFinal">🏁 Ver el final del juego</button>
+        <button class="btn ghost" type="button" id="preCero">🔄 Empezar de cero</button>
+      </div>`);
+    pintarPre();
+    for(const L of LEGENDS)$('#btnPre-'+L.id).onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);
+    // Toda la gira ganada menos el debate final: tienes a todos los normales y estás en la parada 11
+    $('#preGira').onclick=()=>{
+      PROG.tuto=true;PROG.prologo=true;PROG.gira=GIRA.length-1;
+      for(const id of NORMALES())if(!PROG.tengo.includes(id))PROG.tengo.push(id);
+      for(const id of NORMALES())if(!PROG.vistos.includes(id))PROG.vistos.push(id);
+      guardarProgreso();SND.sfx('fanfare');closeSheet();abrirGira();};
+    $('#preVotos').onclick=()=>{PROG.votos+=1000;guardarProgreso();SND.sfx('fanfare');$('#preVotos').textContent='🗳️ +1.000 votos ✔';};
+    $('#preFinal').onclick=()=>{closeSheet();finalJuego();};
+    $('#preCero').onclick=()=>{PROG=progresoNuevo();guardarProgreso();picked=[];SND.sfx('lock');closeSheet();show('title');renderTitle();};
+  };
   // Ganar el combate al momento (para recorrer el juego deprisa y ver qué pasa después de cada combate)
   const gw=document.createElement('button');gw.className='btn ghost';gw.type='button';gw.id='btnGanar';gw.textContent='🏆';gw.title='Ganar este combate (PRE)';
   gw.onclick=()=>{
