@@ -18,7 +18,7 @@ const HIST=[
    // rotulo: el subtítulo de tele del primer debate (el tutorial), que se juega sin carta previa
    rotulo:'Pablo Ex-Coletas da una charla sobre la casta a doce alumnos y un bedel.',
    // Al ganar el primer debate, Pablo te lía para fundar el partido (hace también de prólogo de la gira)
-   despues:['«Tienes madera», dice Pablo Ex-Coletas. Y ya no se calla: que si hay que fundar un partido, que si esto es un momento histórico, que si hay que asaltar los cielos…',
+   despues:['«Tienes madera», dice Pablo Ex-Coletas. Y empieza a darte la chapa: que si hay que fundar un partido, que si esto es un momento histórico, que si hay que asaltar los cielos…',
       'A la hora y media le dices que sí, a ver si así se calla. No se calla.',
       'Así que fundas un partido. Para llegar a La Moncloa vas a necesitar a los mejores, y no van a venir solos: tocará ir a buscarlos por toda España y convencerlos debate a debate.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
