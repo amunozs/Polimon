@@ -32,6 +32,10 @@ async function jefeFelipe(){
 // ---------- La secuencia final ----------
 let FIN_SALTAR=false;
 const finEspera=ms=>FIN_SALTAR?Promise.resolve():sleep(ms);
+// Fotos que van pasando durante los créditos, como en las películas (img/final/creditos/)
+const FOTOS_CRED=['sanchez-falcon','ayuso-micros','rufian-impresora','almeida-atleti','yolanda-iglesias','rajoy-marca','puigdemont',
+  'feijoo-barco','iglesias-mitin','ayuso-feijoo','sanchez-iglesias','almeida-feijoo-futbol','rajoy-feijoo-palco'];
+const FOTO_MS=2800;
 function finImg(n){return new Promise(r=>{const i=new Image();i.onload=()=>r(i.src);i.onerror=()=>r(null);i.src=`img/final/${n}.webp`;});}
 
 async function finalJuego(){
@@ -43,6 +47,8 @@ async function finalJuego(){
   el.classList.add('on');
   $('#finSaltar').onclick=()=>{FIN_SALTAR=true;if(skipFn)skipFn();};
   const [noche,despacho,familia]=await Promise.all(['noche','despacho','familia'].map(finImg));
+  // Las fotos de los créditos se van cargando mientras pasan la noche electoral y la investidura
+  const fotos=FOTOS_CRED.map(n=>finImg('creditos/'+n));
   const esc_=$('#finEsc');
   const escena=(html,bg,cls='')=>{esc_.className='finesc '+cls;esc_.style.backgroundImage=bg?`url(${bg})`:'';esc_.innerHTML=html;};
   SND.music(null);
@@ -69,15 +75,20 @@ async function finalJuego(){
     // 3. Créditos
     if(!FIN_SALTAR){
       const tengo=[...NORMALES().map(x=>x.id||x).filter(id=>PROG.tengo.includes(id)),...LEGENDS.map(L=>L.id).filter(id=>UNL[id])];
-      escena(`<div class="fincred"><div class="rollo" id="finRollo"><h2>REPARTO</h2>
+      const fs=(await Promise.all(fotos)).filter(Boolean);if(familia)fs.push(familia);
+      escena(`<div class="fincred"><div class="finfotos" id="finFotos">${fs.map((s,i)=>`<img src="${s}" alt="" class="kb${i%4}">`).join('')}</div>
+        <div class="rollocaja" id="finCaja"><div class="rollo" id="finRollo"><h2>REPARTO</h2>
         ${tengo.map(id=>{const p=POLBY[id];return `<div class="cred"><img src="${IMG(id)}" alt=""><div><b>${esc(p.name)}</b><small>${esc((p.entry||'').replace(/[«»]/g,''))}</small></div></div>`;}).join('')}
         <div class="cred fin1"><div><b>Y tú</b><small>como Presidencia del Gobierno</small></div></div>
-        ${familia?`<img class="familia" src="${familia}" alt="Foto de familia del nuevo Gobierno"><p class="pie">Foto de familia del nuevo Gobierno</p>`:''}
-        <p class="pie">Parodia sin afiliación. Ningún político ha sido herido en la realización de este juego… salvo en su orgullo.</p></div></div>`,null,'creditos');
+        <p class="pie">Parodia sin afiliación. Ningún político ha sido herido en la realización de este juego… salvo en su orgullo.</p></div></div></div>`,null,'creditos');
       SND.music('title');
-      const rollo=$('#finRollo'),alto=rollo.scrollHeight+esc_.clientHeight,dur=Math.max(14000,tengo.length*1600);
-      const an=rollo.animate([{transform:`translateY(${Math.round(esc_.clientHeight*.55)}px)`},{transform:`translateY(${-rollo.scrollHeight}px)`}],{duration:dur,easing:'linear',fill:'forwards'});
+      // Las fotos van pasando una a una (la última, la foto de familia, se queda) mientras suben los nombres
+      const imgs=[...document.querySelectorAll('#finFotos img')];let fi=0;if(imgs[0])imgs[0].classList.add('on');
+      const paso=setInterval(()=>{if(fi>=imgs.length-1){clearInterval(paso);return;}imgs[fi].classList.remove('on');fi++;imgs[fi].classList.add('on');},FOTO_MS);
+      const rollo=$('#finRollo'),caja=$('#finCaja'),dur=Math.max(14000,tengo.length*1600,imgs.length*FOTO_MS+1500);
+      const an=rollo.animate([{transform:`translateY(${Math.round(caja.clientHeight*.5)}px)`},{transform:`translateY(${-rollo.scrollHeight}px)`}],{duration:dur,easing:'linear',fill:'forwards'});
       await Promise.race([an.finished.catch(()=>{}),new Promise(r=>{const t=setInterval(()=>{if(FIN_SALTAR){clearInterval(t);an.cancel();r();}},150);})]);
+      clearInterval(paso);
     }
   }catch(e){console.error(e);}
   // 4. FIN

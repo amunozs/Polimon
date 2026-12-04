@@ -322,7 +322,18 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .fininv .sillon{font-size:120px;margin-bottom:20px}
 .finlin{font:600 17px/1.4 system-ui,sans-serif;min-height:26px;text-shadow:0 2px 6px #000}
 .finlin.grande{font-family:var(--display);font-size:24px;color:#ffd23f;margin-top:10px;min-height:66px}
-.fincred{position:absolute;inset:0;overflow:hidden}
+.fincred{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:14px;padding:56px 14px 0}
+.finfotos{position:relative;width:100%;max-width:560px;aspect-ratio:3/2;max-height:44vh;flex:none;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 8px 30px #000a,0 0 0 3px #ffd23f55}
+.finfotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.finfotos img.on{opacity:1}
+.finfotos img.on.kb0{animation:kb0 4.2s ease-out both}.finfotos img.on.kb1{animation:kb1 4.2s ease-out both}
+.finfotos img.on.kb2{animation:kb2 4.2s ease-out both}.finfotos img.on.kb3{animation:kb3 4.2s ease-out both}
+@keyframes kb0{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-2%,-1%)}}
+@keyframes kb1{from{transform:scale(1.14) translate(3%,0)}to{transform:scale(1.03)}}
+@keyframes kb2{from{transform:scale(1.04) translate(0,2%)}to{transform:scale(1.13) translate(2%,-1%)}}
+@keyframes kb3{from{transform:scale(1.12) translate(-3%,1%)}to{transform:scale(1.02)}}
+.rollocaja{position:relative;flex:1;width:100%;max-width:560px;overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(#0000,#000 14%,#000 86%,#0000)}
+@media (orientation:landscape) and (min-width:700px){.fincred{flex-direction:row;align-items:center;padding:20px 30px}.finfotos{flex:1.3;max-height:80vh;width:auto}.rollocaja{flex:1;height:86vh}}
 .fincred .rollo{position:absolute;left:0;right:0;top:0;padding:0 26px;color:#fff;text-align:left}
 .fincred h2{font-family:var(--display);color:#ffd23f;text-align:center;font-size:28px;margin:0 0 20px}
 .fincred .cred{display:flex;align-items:center;gap:14px;margin:0 0 18px}
