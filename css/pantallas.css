@@ -422,10 +422,16 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .st-r span:last-child{text-align:right}
 .st-q{display:flex;align-items:center;gap:6px}.st-q img{width:26px;height:26px;object-fit:contain}
 .st-pjs{display:flex;flex-direction:column;gap:8px}
-.st-pj{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e5dcc6;border-radius:12px;padding:8px 10px}
+.st-pj{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e5dcc6;border-radius:12px;padding:8px 10px;text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
 .st-pj>img{width:56px;height:56px;object-fit:contain;flex:none}
 .st-pd{flex:1;min-width:0}.st-pd>b{display:block;font-size:14.5px}
 .st-n{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;opacity:.85;margin-top:2px}
 .st-mv{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .st-mv span{font-size:11.5px;background:#f3ecdb;border-radius:999px;padding:2px 8px}
 @media (max-width:360px){.st-g{grid-template-columns:repeat(2,1fr)}}
+.dex-tabs{display:flex;gap:6px;margin:0 0 12px;background:#0006;border-radius:12px;padding:4px}
+.dex-tabs button{flex:1;border:0;border-radius:9px;padding:9px 6px;background:transparent;color:#fff9;font:800 14px/1.2 system-ui,sans-serif;cursor:pointer}
+.dex-tabs button.on{background:var(--paper);color:var(--ink)}
+.ficha-st{margin:4px 0 2px;font-size:13px;opacity:.8}
+#dexBody .st-c,#dexBody .st-r,#dexBody .st-pj{color:var(--ink)}
+#dexBody .st-h{color:var(--paper)}

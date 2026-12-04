@@ -280,7 +280,8 @@ async function trunkEscape(s){
   await abilityBanner(s,'MALETERO',`${m.name} no piensa dar la cara`);
   await fxRun(c=>fxTrunk(c,true),s);
   spriteOut(s);$('#sp'+s).style.opacity='';
-  renderPlates(); // no recibe el golpe: se va con la vida que tenía y puede volver a salir más tarde
+  m.hp=Math.max(1,Math.round(m.hp/2)); // no recibe el golpe, pero el viaje en maletero cansa: vuelve con la mitad de la vida que tenía
+  renderPlates();
   await say(`¡${m.name} huye en un maletero rumbo a Waterloo!`,'🚗 Se salva del golpe y deja a otro dando la cara. Ya volverá cuando le convenga.');
   const idx=await pedirRelevo(s);
   await doSwitch(s,idx,true);active(s).vol.recienProx=true;

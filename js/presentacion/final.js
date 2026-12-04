@@ -36,7 +36,7 @@ let FIN_SALTAR=false;
 const finEspera=ms=>FIN_SALTAR?Promise.resolve():sleep(ms);
 // Fotos que van pasando durante los créditos, como en las películas (img/final/creditos/)
 const FOTOS_CRED=['sanchez-falcon','ayuso-micros','rufian-impresora','almeida-atleti','yolanda-iglesias','rajoy-marca','puigdemont',
-  'feijoo-barco','iglesias-mitin','ayuso-feijoo','sanchez-iglesias','almeida-feijoo-futbol','rajoy-feijoo-palco'];
+  'feijoo-barco','abascal-entrevista','iglesias-mitin','ayuso-feijoo','sanchez-iglesias','almeida-feijoo-futbol','rajoy-feijoo-palco'];
 const FOTO_MS=2800;
 function finImg(n){return new Promise(r=>{const i=new Image();i.onload=()=>r(i.src);i.onerror=()=>r(null);i.src=`img/final/${n}.webp`;});}
 
