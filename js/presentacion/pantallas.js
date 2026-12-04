@@ -11,6 +11,7 @@ function ponerFondo(n){
   if(!f){f=document.createElement('div');f.className='fondo';st.prepend(f);}
   if(n)f.style.backgroundImage=`url(img/fondos/${n}.webp)`;
   st.classList.toggle('confondo',!!n);st.classList.remove('suave');
+  $('#field').dataset.fondo=n||''; // algunos fondos (el plató) pintan luces bajo los personajes
 }
 // Plano de situación: el fondo entero y nítido con un rótulo de tele; luego se suaviza para jugar
 async function planoSituacion(lugar){
