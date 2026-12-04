@@ -4,12 +4,14 @@
    ===================================================================== */
 
 let picked=[];
+let TAM=3;   // políticos por equipo (la gira empieza con 1 y 2)
 // Fondo del plató (las paradas de la gira tienen el suyo; sin nombre, el plató de siempre)
 function ponerFondo(n){
   const st=$('#stage');let f=st.querySelector('.fondo');
   if(!f){f=document.createElement('div');f.className='fondo';st.prepend(f);}
   if(n)f.style.backgroundImage=`url(img/fondos/${n}.webp)`;
   st.classList.toggle('confondo',!!n);st.classList.remove('suave');
+  $('#field').dataset.fondo=n||''; // algunos fondos (el plató) pintan luces bajo los personajes
 }
 // Plano de situación: el fondo entero y nítido con un rótulo de tele; luego se suaviza para jugar
 async function planoSituacion(lugar){
@@ -37,9 +39,10 @@ function renderGrid(){
       <div class="meta">${ABIL[p.ability].n} · Total ${tot}</div>
       <button class="fx" type="button" data-ficha="${p.id}">Ver ficha</button>
     </div>`;}).join('');
-  $('#slots').innerHTML=[0,1,2].map(i=>{const p=POLBY[picked[i]];return p?`<div class="slot full" style="--c1:${c1(p)}"><img src="${IMG(p.id)}" alt="${esc(p.name)}"></div>`:'<div class="slot"></div>';}).join('');
+  $('#slots').innerHTML=[...Array(TAM).keys()].map(i=>{const p=POLBY[picked[i]];return p?`<div class="slot full" style="--c1:${c1(p)}"><img src="${IMG(p.id)}" alt="${esc(p.name)}"></div>`:'<div class="slot"></div>';}).join('');
   picked=picked.filter(id=>POLBY[id].legend||!isLocked(POLBY[id])); // fuera de la sala online, quita a los que no tienes
-  $('#btnGo').disabled=picked.length!==3;
+  $('#btnGo').disabled=picked.length!==TAM;
+  {const t=$('#scr-select .ol-modo');if(t)t.textContent=`ELIGE A ${TAM}`;}
   pintarVotos();
   if(typeof pintarSala==='function')pintarSala();
 }
@@ -49,16 +52,16 @@ function togglePick(id){
   if(isLocked(p)){SND.sfx('lock');openSheet(`<h2>🔒 Personaje legendario</h2><p style="line-height:1.5;margin:10px 0 0">${LEGENDS.find(L=>L.id===id).hoja}</p>${ENTORNO==='pre'?`<button class="btn" type="button" id="preUnl" style="margin-top:14px;width:100%">🔓 Desbloquear a ${esc(p.short)} (PRE)</button>`:''}`);const pu=$('#preUnl');if(pu)pu.onclick=()=>{closeSheet();cambiarLegendario(id,true);};return;}
   if(p.legend&&!picked.includes(id)){const other=picked.find(x=>POLBY[x].legend);if(other)picked.splice(picked.indexOf(other),1);}
   const i=picked.indexOf(id);
-  if(i>=0)picked.splice(i,1);else if(picked.length<3){picked.push(id);SND.cry(id);}else{picked.shift();picked.push(id);SND.cry(id);}
+  if(i>=0)picked.splice(i,1);else if(picked.length<TAM){picked.push(id);SND.cry(id);}else{picked.shift();picked.push(id);SND.cry(id);}
   renderGrid();
 }
 function renderTitle(){
   const one=POL.map(p=>`<div class="pc${isLocked(p)?' lock':p.legend?' leg':''}"><img src="${IMG(p.id)}" alt=""></div>`).join('');
   $('#parade').innerHTML=one+one;
-  if(!PROG.tuto){$('#ttNew').innerHTML='🆕 Empiezas con <b>Perro Sanxe</b>. Tu primer debate es un tutorial: aprende a jugar y consigue a tus dos primeros fichajes.';return;}
+  if(!PROG.tuto){$('#ttNew').innerHTML='🆕 Empiezas con <b>Perro Sanxe</b> y un partido recién fundado. El primer debate te enseña a jugar.';return;}
   const sig=LEGENDS.find(L=>!UNL[L.id]),ult=[...LEGENDS].reverse().find(L=>UNL[L.id]);
   const faltan=NORMALES().length-tengoNormales();
-  if(faltan>0||PROG.gira<GIRA.length){$('#ttNew').innerHTML=`📖 <b>${enDex()} de ${DEX().length}</b> en la Polidex · 🗺️ Gira: <b>${Math.min(PROG.gira,GIRA.length)} de ${GIRA.length}</b> · 🗳️ <b>${fmtVotos(PROG.votos)}</b>${PROG.trofeos?` · 🏆 ${PROG.trofeos}`:''}`;return;}
+  if(faltan>0||PROG.gira<GIRA.length){$('#ttNew').innerHTML=`📖 <b>${enDex()} de ${DEX().length}</b> en la Polidex · 🗺️ Gira: <b>${Math.min(PROG.gira,GV())} de ${GV()}</b> · 🗳️ <b>${fmtVotos(PROG.votos)}</b>${PROG.trofeos?` · 🏆 ${PROG.trofeos}`:''}`;return;}
   $('#ttNew').innerHTML=sig?(ult?`⭐ Ya tienes a <b>${esc(POLBY[ult.id].name)}</b>. 🆕 Queda otro <b>LEGENDARIO</b>: ${sig.pista.charAt(0).toLowerCase()+sig.pista.slice(1)}`:'🆕 Hay un político <b>LEGENDARIO</b> escondido. Gana un combate para desbloquearlo.'):'⭐ Tienes desbloqueados a todos los <b>LEGENDARIOS</b>. Llévalos al debate.';
 }
 function openSheet(html){alCerrarHoja=null;$('#pane').innerHTML=`<button class="x" type="button" id="sheetX">Cerrar</button>`+html;$('#sheet').classList.add('on');$('#sheetX').onclick=closeSheet;$('#sheetX').focus();}
@@ -142,8 +145,9 @@ async function startBattle(ids,opt={}){
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
   try{
-    if(opt.fondo&&opt.lugar)await planoSituacion(opt.lugar);
+    if(opt.lugar)await planoSituacion(opt.lugar);
     await say('¡Empieza el debate!',`Tu rival trae a ${B.teams[1].map(m=>m.name).join(', ')}.`);
+    if(opt.avisoCambio){PROG.avisoCambio=true;guardarProgreso();await say('Ahora llevas a 2 políticos.','Con «🔁 Cambiar» sacas al otro cuando quieras. Úsalo si el rival te tiene en desventaja de tipo.');}
     SND.cry(active(1).p.id);await say(`El rival saca a ${active(1).name}.`,null,{bub:{s:1,m:active(1),line:active(1).p.entry}});
     SND.cry(active(0).p.id);if(active(0).p.legend)await legendIntro(0);updateMusic();await say(`¡Adelante, ${active(0).name}!`,null,{bub:{s:0,m:active(0),line:active(0).p.entry}});
     await onEntry(1);await onEntry(0);await checkRivalry();
@@ -165,7 +169,7 @@ function headline(){
 }
 // Azores aparece por sorpresa al ganar con Felipe en el equipo: para desbloquearlo hay que ganarle
 // con lo que te quede (sin curarse). Si pierdes, el combate anterior sigue contando como ganado.
-const tocaJefe=won=>won&&!ONLINE&&!B.jefe&&!UNL.azores&&B.teams[0].some(m=>m.p.id==='felipe')&&B.teams[0].some(m=>m.hp>0);
+const tocaJefe=won=>won&&!ONLINE&&!B.jefe&&!B.jefeFelipe&&!(MODO&&MODO.tipo==='gira'&&GIRA[MODO.paso]&&GIRA[MODO.paso].final)&&!UNL.azores&&B.teams[0].some(m=>m.p.id==='felipe')&&B.teams[0].some(m=>m.hp>0);
 async function jefeAzores(){
   const prev=B;
   B={...prev,teams:[prev.teams[0],[makeMon('azores',1)]],act:[prev.act[0],0],over:false,acted:new Set(),resolve:null,lastKO:null,jefe:true,
@@ -186,6 +190,7 @@ async function jefeAzores(){
 function finish(won){
   if(B.tuto){finTutorial(won);return;}
   if(won)$('#stage').classList.remove('suave');
+  if(tocaFelipe(won)){evento('victoria');setTimeout(jefeFelipe,700*SPEED);return;}
   if(tocaJefe(won)){evento('victoria');evento('jefe-azores');setTimeout(jefeAzores,700*SPEED);return;}
   const jefe=B.jefe,huye=jefe&&!won;
   if(jefe)evento(won?'jefe-azores-ganado':'jefe-azores-perdido');else evento(won?'victoria':'derrota');
@@ -196,9 +201,9 @@ function finish(won){
   $('#endBox').innerHTML=(huye
     ?`<h2>¡VICTORIA!</h2><p>Ganaste el debate… pero José María Azores se ha ido a escribir sus memorias. Volverá la próxima vez que ganes con Felipe GALzález en tu equipo.</p>`
     :jefe
-    ?`<h2>¡HAS VENCIDO A AZORES!</h2><p>Le has ganado con ${left} de 3 en pie. Ni con bigote ni sin él.</p>`
+    ?`<h2>¡HAS VENCIDO A AZORES!</h2><p>Le has ganado con ${left} de ${B.teams[ME].length} en pie. Ni con bigote ni sin él.</p>`
     :won
-    ?`<h2>¡VICTORIA!</h2><p>Has ganado el debate con ${left} de 3 en pie. Según el CIS, por 99 puntos.</p>`
+    ?`<h2>¡VICTORIA!</h2><p>Has ganado el debate con ${left} de ${B.teams[ME].length} en pie. Según el CIS, por 99 puntos.</p>`
     :`<h2>DERROTA</h2><p>Te has quedado sin argumentos. Toca dimitir… o escribir un manual de resistencia.</p>`)+paper;
   $('#endBox').innerHTML+=`<button class="btn ghost" type="button" id="eCopy">📋 Copiar titular</button><button class="btn" type="button" id="eAgain">Revancha</button><button class="btn ghost" type="button" id="eNew">Cambiar de equipo</button>`;
   SND.jingle(won||huye);
@@ -212,7 +217,8 @@ function finish(won){
   const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq,B));
   if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}}
   const verFinal=()=>{if(nuevo)showUnlock(nuevo.id);else $('#end').classList.add('on');};
-  if(despues)setTimeout(()=>historia(despues,()=>rv.celebrar.length?celebrarNuevos(rv.celebrar,verFinal):verFinal()),1000*SPEED);
+  if(B.jefeFelipe&&won){setTimeout(()=>historia(despues||{k:GIRA.length-1,cuando:'despues'},()=>finalJuego(true)),1000*SPEED);}
+  else if(despues)setTimeout(()=>historia(despues,()=>rv.celebrar.length?celebrarNuevos(rv.celebrar,verFinal):verFinal()),1000*SPEED);
   else if(rv&&rv.celebrar.length)setTimeout(()=>celebrarNuevos(rv.celebrar,verFinal),1000*SPEED);
   else if(nuevo)setTimeout(verFinal,1200);
   else setTimeout(verFinal,900*SPEED);

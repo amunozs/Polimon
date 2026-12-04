@@ -8,8 +8,8 @@ $('#grid').addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c)togglePick(c.dataset.id);
 });
 $('#grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();togglePick(e.target.dataset.id);}});
-$('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===3)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
-$('#btnGo').onclick=()=>{if(picked.length===3)empezarModo(picked.slice());};
+$('#btnRandom').onclick=()=>{const pool=shuffle(POL.filter(p=>!isLocked(p)).map(p=>p.id));const out=[];for(const id of pool){if(out.length===TAM)break;if(POLBY[id].legend&&out.some(x=>POLBY[x].legend))continue;out.push(id);}picked=out;renderGrid();};
+$('#btnGo').onclick=()=>{if(picked.length===TAM)empezarModo(picked.slice());};
 $('#btnTypes').onclick=openTypeChart;
 $('#btnMenu').onclick=()=>{SND.sfx('blip');
   if(document.body.classList.contains('retado')&&typeof salirSala==='function'){salirSala();return;}
@@ -20,14 +20,14 @@ $('#giraVolver').onclick=$('#dexVolver').onclick=()=>{SND.sfx('blip');abrirHub()
 
 $('#btnStart').onclick=async()=>{SND.init();SND.sfx('start');const b=$('#btnStart');b.style.animation='none';b.style.background='#fff';b.style.color='var(--accent)';
   await new Promise(r=>setTimeout(r,350));b.style.cssText='';
-  // Primera vez: el primer debate es el tutorial (con Perro Sanxe)
-  if(!PROG.tuto||tengoNormales()<3){startTutorial();return;}
+  // Primera vez: el prólogo de la gira y la parada 1, que es el tutorial (Perro Sanxe contra Pablo, 1 contra 1)
+  if(!PROG.tuto){empezarDesdeCero();return;}
   abrirHub();};
 $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-height:1.55;padding-left:20px;margin:10px 0 0">
-  <li>Elige a 3 políticos para tu equipo.</li>
+  <li>Elige a tus políticos: en la mayoría de debates van 3 por equipo.</li>
   <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
   <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
-  <li>Gana quien deje al rival sin argumentos. Toca el cuadro de texto para avanzar más rápido.</li>
+  <li>Gana quien deje al rival sin argumentos. Toca la pantalla para avanzar más rápido.</li>
   <li>Empiezas con Perro Sanxe y el primer debate es un tutorial. Cada debate te da 🗳️ votos para fichar a más políticos, y cada uno tiene un reto que lo desbloquea gratis.</li>
   <li>Hay dos personajes legendarios escondidos con su propio desbloqueo.</li>
   <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
@@ -39,7 +39,8 @@ document.addEventListener('pointerdown',()=>{SND.init();if($('#scr-select').clas
 document.addEventListener('click',e=>{const b=e.target.closest('.sndbtn');if(b){SND.toggle();syncSoundBtns();}});
 
 // En el online el mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado)
-$('#msg').addEventListener('click',()=>{if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
+// Tocar en cualquier sitio del combate hace avanzar el texto (menos en botones y enlaces, que hacen lo suyo)
+$('#scr-battle').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea,label,.move,.swi'))return;if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
 $('#btnSpeed').onclick=()=>{if(ONLINE)return;MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 
@@ -81,17 +82,53 @@ function cambiarLegendario(id,abrir){
   if(!abrir)picked=picked.filter(x=>x!==id);
   SND.sfx(abrir?'fanfare':'lock');pintarPre();renderGrid();renderTitle();
 }
-function pintarPre(){for(const L of LEGENDS){const b=$('#btnPre-'+L.id);if(b)b.textContent=(UNL[L.id]?'🔒 Bloquear ':'🔓 Desbloquear ')+({felipe:'Felipe',azores:'Azores'}[L.id]||POLBY[L.id].short)+' (PRE)';}}
+function pintarPre(){for(const L of LEGENDS){const b=$('#btnPre-'+L.id);if(b)b.textContent=(UNL[L.id]?'🔒 Bloquear ':'🔓 Desbloquear ')+({felipe:'Felipe',azores:'Azores'}[L.id]||POLBY[L.id].short);}}
+// PRE: deja el progreso exactamente como si acabaras de llegar a la parada g de la gira (0 = tutorial, GIRA.length = gira completa)
+function preIrA(g){
+  const n=progresoNuevo(),hechas=GIRA.slice(0,g);
+  n.prologo=g>0;n.tuto=g>0;n.gira=g;n.ganadas=g;n.avisoCambio=g>1;n.finalVisto=false;
+  for(const q of hechas){if(!POLBY[q.jefe].legend&&!n.tengo.includes(q.jefe))n.tengo.push(q.jefe);
+    for(const id of q.equipo)if(!n.vistos.includes(id))n.vistos.push(id);}
+  for(const id of n.tengo)if(!n.vistos.includes(id))n.vistos.push(id);
+  n.votos=hechas.filter(q=>!q.final).reduce((t,q,k)=>t+premioGira(k),0);
+  PROG=n;guardarProgreso();picked=[];
+  for(const L of LEGENDS){const ab=L.id==='felipe'&&g>=GIRA.length;UNL[L.id]=ab;try{if(ab)localStorage.setItem(KEY('legend-'+L.id),'1');else localStorage.removeItem(KEY('legend-'+L.id));}catch(_){}}
+  SND.sfx('fanfare');closeSheet();
+  if(g===0)empezarDesdeCero();else abrirGira();
+}
 if(ENTORNO==='pre'){
-  for(const L of LEGENDS){const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnPre-'+L.id;
-    b.onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);$('.sel-tools').appendChild(b);}
-  pintarPre();
-  // Progreso (votos y políticos): volver a empezar como un jugador nuevo, o darse votos para probar
-  const rp=document.createElement('button');rp.className='btn ghost';rp.type='button';rp.textContent='🔄 Empezar de cero (PRE)';
-  rp.onclick=()=>{PROG=progresoNuevo();guardarProgreso();picked=[];SND.sfx('lock');show('title');};
-  const mv=document.createElement('button');mv.className='btn ghost';mv.type='button';mv.textContent='🗳️ +1.000 votos (PRE)';
-  mv.onclick=()=>{PROG.votos+=1000;guardarProgreso();SND.sfx('fanfare');renderGrid();};
-  $('.sel-tools').append(rp,mv);
+  // Opciones de prueba: un botón debajo de «2 jugadores» que abre una hoja con todo
+  const op=document.createElement('button');op.className='btn ghost';op.type='button';op.id='btnPreOpc';op.textContent='🧪 Opciones de PRE';
+  $('.tt-links').appendChild(op);
+  op.onclick=()=>{
+    openSheet(`<h2>🧪 Opciones de PRE</h2><p style="margin:6px 0 12px;line-height:1.4">Solo existen en pruebas.</p>
+      <div class="preops">
+        <b style="margin-top:2px">📍 Ir a un punto de la gira</b>
+        <small style="opacity:.8;margin:-4px 0 2px;line-height:1.3">Te deja con los políticos, votos y paradas que tendrías al llegar ahí. Los legendarios se bloquean (salvo Felipe en «Gira completa»).</small>
+        <div class="pregira">${GIRA.map((q,k)=>`<button class="btn ghost${PROG.tuto&&PROG.gira===k?' sel':''}" type="button" data-g="${k}"><b>${k+1}</b> ${q.e} ${esc(q.lugar)}${k===0?' <i>(tutorial)</i>':''}</button>`).join('')}
+          <button class="btn ghost${PROG.gira>=GIRA.length?' sel':''}" type="button" data-g="${GIRA.length}">✅ Gira completa (con Felipe)</button></div>
+        ${LEGENDS.map(L=>`<button class="btn ghost" type="button" id="btnPre-${L.id}"></button>`).join('')}
+        <button class="btn ghost" type="button" id="preVotos">🗳️ +1.000 votos</button>
+        <button class="btn ghost" type="button" id="preFinal">🏁 Ver el final del juego</button>
+        <button class="btn ghost" type="button" id="preCero">🔄 Empezar de cero</button>
+      </div>`);
+    pintarPre();
+    for(const L of LEGENDS)$('#btnPre-'+L.id).onclick=()=>cambiarLegendario(L.id,!UNL[L.id]);
+    document.querySelectorAll('.pregira [data-g]').forEach(b=>b.onclick=()=>preIrA(+b.dataset.g));
+    $('#preVotos').onclick=()=>{PROG.votos+=1000;guardarProgreso();SND.sfx('fanfare');$('#preVotos').textContent='🗳️ +1.000 votos ✔';};
+    $('#preFinal').onclick=()=>{closeSheet();finalJuego();};
+    $('#preCero').onclick=()=>{PROG=progresoNuevo();guardarProgreso();picked=[];SND.sfx('lock');closeSheet();show('title');renderTitle();};
+  };
+  // Ganar el combate al momento (para recorrer el juego deprisa y ver qué pasa después de cada combate)
+  const gw=document.createElement('button');gw.className='btn ghost';gw.type='button';gw.id='btnGanar';gw.textContent='🏆';gw.title='Ganar este combate (PRE)';
+  gw.onclick=()=>{
+    if(!B||B.over||ONLINE||SALAOL)return;
+    SND.sfx('fanfare');ABORT=true;if(skipFn)skipFn();closeSheet();$('#fx').innerHTML='';document.querySelectorAll('.bub,.tuto-circ').forEach(e=>e.remove());
+    if(B.tuto){B.ganadoTuto=true;B.over=true;evento('tutorial-ganado');setTimeout(()=>{ABORT=false;completarParada1();},60);return;}
+    B.teams[1].forEach(m=>{m.hp=0;m.fainted=true;});renderPlates();B.over=true;
+    setTimeout(()=>{ABORT=false;finish(true);},60);
+  };
+  $('#btnQuit').before(gw);
 }
 
 // Estadísticas anónimas (solo en producción, ver config.js)

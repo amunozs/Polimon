@@ -29,8 +29,9 @@ function focoEn(sel){quitarFoco();const el=typeof sel==='string'?$(sel):sel;if(e
 // Abajo, mientras el tutor habla: aviso de tocar el texto y botón para saltarse el tutorial
 function controlesTutor(){
   $('#controls').className='controls';
-  $('#controls').innerHTML='<p class="wait">Toca el cuadro de texto para seguir.</p><button class="btn ghost tuto-skip" type="button" id="tutoSkip">Saltar tutorial</button>';
-  $('#tutoSkip').onclick=()=>{ABORT=true;if(skipFn)skipFn();quitarFoco();elegirIniciales();};
+  $('#controls').innerHTML='<p class="wait">Toca la pantalla para seguir.</p><button class="btn ghost tuto-skip" type="button" id="tutoSkip">Saltar tutorial</button>';
+  // Saltar el tutorial: la parada 1 queda pendiente como un debate normal (1 contra 1)
+  $('#tutoSkip').onclick=()=>{ABORT=true;if(skipFn)skipFn();quitarFoco();if(B)B.over=true;PROG.tuto=true;guardarProgreso();evento('tutorial-saltado');setTimeout(()=>{ABORT=false;abrirGira();},60);};
 }
 // Mensaje del tutor: usa el cuadro de texto y espera siempre a que lo toques (aunque el ritmo esté en automático)
 // circ: lo que se rodea con un círculo rojo; conBotones: deja ver los ataques (sin poder tocarlos) para señalarlos
@@ -65,14 +66,14 @@ async function startTutorial(){
   const yo=makeMon('sanchez',0),el=makeMon(TUTO_RIVAL,1);
   // Rival flojito: menos vida y pega poco, para que el tutorial no se pueda perder
   el.max=el.hp=Math.round(el.max*.8);el.st.atk=Math.round(el.st.atk*.4);el.st.spa=Math.round(el.st.spa*.4);
-  ponerFondo(null);
+  ponerFondo('facultad');$('#stage').classList.add('suave');MODO={tipo:'gira',paso:0};
   B={teams:[[yo],[el]],act:[0,0],lastMove:null,over:false,acted:new Set(),resolve:null,rivSeen:new Set(),lastKO:null,tuto:true,ia:'facil',st:{sup:0,camb:0},
      field:{w:null,turns:0},sides:[{obras:0,caganer:false,publico:0,rescate:false},{obras:0,caganer:false,publico:0,rescate:false}],animating:false};
   const myB=B;marcarVistos(['sanchez',TUTO_RIVAL]);
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
-    await tutor('¡Bienvenido a Polimón! 👋','Esto es un debate entre políticos, por turnos. Toca este cuadro de texto para seguir.','#msg');
+    await tutor('¡Bienvenido a Polimón! 👋','Esto es un debate entre políticos, por turnos. Toca la pantalla para seguir.','#msg');
     await tutor('Este es tu político: Perro Sanxe.','Abajo tienes su ficha: nombre, tipo (el icono 🛡️) y su vida, la barra verde.',null,['#plate0 .chips .chip','#plate0 .hp']);
     SND.cry(el.p.id);await say(`Enfrente tienes a ${el.name}.`,null,{bub:{s:1,m:el,line:el.p.entry}});
     await tutor('Gana quien deje al rival sin vida.','Aquí lo llamamos dejarle «sin argumentos».',null,'#plate1 .hp');
@@ -99,10 +100,24 @@ async function startTutorial(){
     if(B!==myB)return;
     if(!B.ganadoTuto){await tutor('Vaya, esta vez no ha salido.','Vamos a intentarlo otra vez.');startTutorial();return;}
     SND.jingle(true);
-    await tutor('¡Has ganado tu primer debate! 🎉','En los debates de verdad llevarás a 3 políticos y podrás cambiar de uno a otro cuando quieras con «🔁 Cambiar».');
-    await tutor('Cada debate te da 🗳️ votos.','Con los votos fichas a más políticos. Y cada uno tiene un reto: si lo cumples, se une gratis.');
-    elegirIniciales();
+    await tutor('¡Has ganado tu primer debate! 🎉','Cada debate te da 🗳️ votos, y cada parada de la gira que ganes, alguien nuevo se une a tu partido.');
+    completarParada1();
   }catch(e){if(e!==ABORTERR)console.error(e);}
+}
+// Primera vez que juegas: el prólogo de la gira, la tarjeta de la parada 1 y el tutorial
+function empezarDesdeCero(){
+  const sigue=()=>historia({k:0,cuando:'antes'},()=>startTutorial(),()=>show('title'));
+  if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'},sigue);}else sigue();
+}
+// Ganar el tutorial es ganar la parada 1: Pablo se une al partido y sigue la gira
+function completarParada1(){
+  quitarFoco();ABORT=true;if(skipFn)skipFn();if(B)B.over=true;
+  const nuevo=!PROG.tengo.includes(TUTO_RIVAL);
+  PROG.tuto=true;PROG.ganadas=(PROG.ganadas||0)+1;
+  if(PROG.gira===0){PROG.gira=1;PROG.votos+=premioGira(0);}
+  if(nuevo)PROG.tengo.push(TUTO_RIVAL);
+  guardarProgreso();evento('tutorial-completado');
+  setTimeout(()=>{ABORT=false;historia({k:0,cuando:'despues',yaEstaba:!nuevo},()=>nuevo?showUnlockNormal(TUTO_RIVAL,'gira',()=>abrirGira()):abrirGira());},80);
 }
 // Lo llama finish() al acabar el combate del tutorial
 function finTutorial(won){B.ganadoTuto=won;evento(won?'tutorial-ganado':'tutorial-perdido');}
@@ -125,7 +140,7 @@ function elegirIniciales(){
       u.classList.remove('on');u.classList.remove('inisel');ABORT=true;if(skipFn)skipFn();if(B)B.over=true;
       picked=['sanchez',...sel];marcarVistos(INICIALES);abrirHub();SND.sfx('fanfare');
       setTimeout(()=>{focoEn('#mGira');const q=()=>{quitarFoco();$('#mGira').removeEventListener('click',q);};$('#mGira').addEventListener('click',q);},400);
-      openSheet(`<h2>¡Ya tienes equipo! 🎉</h2><p style="line-height:1.5;margin:10px 0 0">Te he regalado <b>100 votos</b> para empezar.</p><p style="line-height:1.5;margin:8px 0 0">Empieza la <b>🗺️ Gira electoral</b>: debate a debate por España. Cada parada que ganes, su protagonista se une a tu equipo.</p><p style="line-height:1.5;margin:8px 0 0">En la <b>📖 Polidex</b> verás a todos los que vas descubriendo, con su reto y su precio en votos.</p>`);};
+      openSheet(`<h2>¡Ya tienes equipo! 🎉</h2><p style="line-height:1.5;margin:10px 0 0">Te he regalado <b>100 votos</b> para empezar.</p><p style="line-height:1.5;margin:8px 0 0">Empieza la <b>🗺️ Gira electoral</b>: debate a debate por España. Cada parada que ganes, su protagonista se une a tu equipo.</p><p style="line-height:1.5;margin:8px 0 0">En la <b>📖 Polidex</b> verás a todos los que vas descubriendo y en qué parada se unen.</p>`);};
   };
   u.classList.add('on','inisel');pinta();SND.sfx('legend');
 }

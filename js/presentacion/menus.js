@@ -12,8 +12,8 @@ let MODO={tipo:'rapido'};
 
 // Las paradas de la gira. ia: 'facil', 'listo' o la probabilidad de que juegue el rival que calcula.
 const GIRA=[
-  {fondo:'facultad', lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias','yolanda','colau'],    ia:'facil'},
-  {fondo:'chamberi', lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso','feijoo'],      ia:'facil'},
+  {fondo:'facultad', lugar:'Asamblea de Facultad', e:'🏫', jefe:'iglesias',  equipo:['iglesias'],                    ia:'facil', n:1},   // es el tutorial
+  {fondo:'chamberi', lugar:'Terraza en Chamberí',  e:'🍺', jefe:'almeida',   equipo:['almeida','ayuso'],              ia:'facil', n:2},
   {fondo:'hemiciclo', lugar:'Hemiciclo del Congreso', e:'🎙️', jefe:'rufian',    equipo:['rufian','puigdemont','iglesias'],ia:.15},
   {fondo:'covadonga', lugar:'Covadonga',            e:'🐎', jefe:'abascal',   equipo:['abascal','puigdemont','ayuso'],  ia:.25},
   {fondo:'gracia', lugar:'Barrio de Gràcia',     e:'🏘️', jefe:'colau',     equipo:['colau','rufian','yolanda'],      ia:.35},
@@ -21,8 +21,34 @@ const GIRA=[
   {fondo:'waterloo', lugar:'Waterloo',             e:'🚗', jefe:'puigdemont',equipo:['puigdemont','rufian','colau'],   ia:.55},
   {fondo:'trabajo', lugar:'Ministerio de Trabajo',e:'📋', jefe:'yolanda',   equipo:['yolanda','iglesias','abascal'],  ia:.65},
   {fondo:'sol', lugar:'Puerta del Sol',       e:'☀️', jefe:'ayuso',     equipo:['ayuso','almeida','abascal'],     ia:.75},
-  {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'}
+  {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'},
+  // El debate final: en el plató de la tele, y al ganarlo aparece Felipe por sorpresa (ver final.js)
+  // El rival no es fijo: cuando eliges a tus tres, te sacan a los que peor te vienen (ver equipoContra)
+  {fondo:'prime', lugar:'Debate final en Prime Time', e:'📺', jefe:'felipe', equipo:[], contra:true, ia:'listo', final:true}
 ];
+// Paradas que se ven: el debate final no aparece hasta que ganas las 10 primeras (es sorpresa)
+const finalAbierto=()=>PROG.gira>=GIRA.length-1;
+const GV=()=>finalAbierto()?GIRA.length:GIRA.length-1;
+// ---- Debate final: el rival elige a los que peor le vienen a tu equipo, como el campeón de la Liga en Pokémon ----
+const efic=(t,tipos)=>tipos.reduce((m,d)=>m*((CHART[t]||{})[d]??1),1);
+// Lo mejor que le puede hacer «a» a «d» con un ataque (potencia × eficacia × mismo tipo)
+function mejorGolpe(a,d){let b=0;for(const k of POLBY[a].moves){const m=MOVES[k];if(!m||!m.power)continue;
+  b=Math.max(b,m.power*efic(m.type,POLBY[d].types)*(POLBY[a].types.includes(m.type)?1.5:1));}return b;}
+function equipoContra(mios){
+  const cand=NORMALES().filter(id=>!mios.includes(id));
+  // Cuánto le conviene cada candidato: lo que les pega a los tuyos menos lo que le pegan los tuyos, más sus stats
+  const val={};for(const c of cand){const tot=POLBY[c].base.reduce((a,b)=>a+b,0);
+    val[c]=mios.reduce((s,m)=>s+mejorGolpe(c,m)-mejorGolpe(m,c),0)/mios.length+tot*.15;}
+  const trios=[];for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++)for(let k=j+1;k<cand.length;k++){
+    const t=[cand[i],cand[j],cand[k]];
+    // Pequeño premio a que no sean los tres del mismo tipo (que no los barra uno solo)
+    const tipos=new Set(t.map(id=>POLBY[id].types[0]));trios.push({t,v:t.reduce((s,id)=>s+val[id],0)+tipos.size*8});}
+  trios.sort((a,b)=>b.v-a.v);
+  // Uno entre los cuatro mejores, para que no sea siempre el mismo trío (y quede margen para ganar)
+  const t=trios[Math.floor(Math.random()*Math.min(4,trios.length))].t.slice(0,mios.length);
+  return t.sort((a,b)=>val[b]-val[a]);
+}
+const rivalesDe=(p,ids)=>p.contra?equipoContra(ids):p.equipo;
 const premioGira=k=>150+25*k;           // votos al ganar la parada k (0..9) por primera vez
 const iaDe=x=>x==='facil'||x==='listo'?x:(Math.random()<x?'listo':'facil');
 
@@ -46,46 +72,73 @@ function abrirHub(){
     </div>
     <button class="modo gira" type="button" id="mGira">
       <span class="mi">🗺️</span><span class="mt"><b>GIRA ELECTORAL</b>
-      <small>${sig?`Parada ${g+1} de ${GIRA.length}: ${sig.e} ${esc(sig.lugar)}`:'¡Gira completada! Puedes repetir cualquier parada.'}</small>
-      ${barra(g,GIRA.length)}</span>${sig?`<span class="mr">${mini(sig.jefe,'grande')}</span>`:'<span class="mr">✅</span>'}</button>
-    <button class="modo rapido" type="button" id="mRapido">
-      <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>Contra un equipo al azar.</small></span></button>
+      <small>${sig?(sig.final?`¡Último paso! ${sig.e} ${esc(sig.lugar)}`:`Parada ${g+1} de ${GV()}: ${sig.e} ${esc(sig.lugar)}`):'¡Gira completada! Puedes repetir cualquier parada.'}</small>
+      ${barra(g,GV())}</span>${sig?`<span class="mr">${sig.final?'<span style="font-size:34px">📺</span>':mini(sig.jefe,'grande')}</span>`:'<span class="mr">✅</span>'}</button>
+    <button class="modo rapido" type="button" id="mRapido" ${POL.filter(p=>!isLocked(p)).length<3?'disabled':''}>
+      <span class="mi">⚡</span><span class="mt"><b>DEBATE RÁPIDO</b><small>${POL.filter(p=>!isLocked(p)).length<3?'🔒 Se desbloquea al ganar la parada 2 de la gira (necesitas 3 políticos).':'Contra un equipo al azar.'}</small></span></button>
     <button class="modo dex" type="button" id="mDex">
-      <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos · retos y fichajes</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>`;
+      <span class="mi">📖</span><span class="mt"><b>POLIDEX</b><small>${enDex()} de ${DEX().length} políticos</small>${barra(enDex(),DEX().length)}</span>${hayFichable()?'<span class="mr aviso">¡Nuevo fichaje!</span>':''}</button>
+    ${(PROG.salon||[]).length?`<button class="modo salon" type="button" id="mSalon">
+      <span class="mi">🏛️</span><span class="mt"><b>SALÓN DE LA FAMA</b><small>${PROG.salon.length===1?'1 equipo ganador':PROG.salon.length+' equipos ganadores'}</small></span>
+      <span class="mr sf-eq">${PROG.salon[PROG.salon.length-1].eq.map(id=>`<span class="mini"><img src="${IMG(id)}" alt=""></span>`).join('')}</span></button>`:''}`;
   $('#mGira').onclick=()=>{SND.sfx('blip');abrirGira();};
   $('#mRapido').onclick=()=>{SND.sfx('blip');MODO={tipo:'rapido'};elegirEquipo();};
   $('#mDex').onclick=()=>{SND.sfx('blip');abrirDex();};
+  if($('#mSalon'))$('#mSalon').onclick=()=>{SND.sfx('blip');hojaSalon();};
   show('hub');SND.music('title');
 }
-const hayFichable=()=>Object.keys(RETOS).some(id=>!PROG.tengo.includes(id)&&visto(id)&&PROG.votos>=RETOS[id].precio);
+const hayFichable=()=>false;   // ya no se ficha con votos: solo se unen en la gira
 
 // ---------- Gira ----------
 function abrirGira(){
   const g=PROG.gira;
   $('#giraBody').innerHTML=`<p class="gira-intro">Recorre España debate a debate. Gana cada parada y su protagonista <b>se une a tu equipo</b>.</p>
-    <div class="paradas">${GIRA.map((p,k)=>{const hecha=k<g,actual=k===g,cerrada=k>g;
-      return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
+    ${g>=GIRA.length?'<button class="btn" type="button" id="verFinal" style="width:100%;margin:0 0 8px">🏁 ¡Gira completada! Ver el final otra vez</button>':''}
+    ${(PROG.salon||[]).length?'<button class="btn ghost" type="button" id="verSalon" style="width:100%;margin:0 0 12px">🏛️ Salón de la fama</button>':''}
+    <div class="paradas">${GIRA.map((p,k)=>{if(p.final&&!finalAbierto())return '';const hecha=k<g,actual=k===g,cerrada=k>g,nueva=p.final&&!PROG.finalVisto;
+      return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}${p.final?' final':''}${nueva?' nueva':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
         <span class="pn">${hecha?'✔':k+1}</span>
-        <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`}</small></span>
-        <span class="pr">${p.equipo.map(id=>mini(id)).join('')}</span>
+        <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):(p.contra?'Rival: ???, ???, ???':`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`)}</small></span>
+        <span class="pr">${p.contra?'<span class="mini oculto"><b>?</b></span>'.repeat(3):p.equipo.map(id=>mini(id)).join('')}</span>
         ${actual?`<span class="ppremio">+${premioGira(k)} 🗳️${PROG.tengo.includes(p.jefe)?'':' y '+(visto(p.jefe)?esc(POLBY[p.jefe].name):'un fichaje')}</span>`:''}</button>`;}).join('')}</div>`;
   $('#giraBody').querySelectorAll('.parada:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');const k=+b.dataset.k;
     historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();});});
+  if(finalAbierto()&&!PROG.finalVisto){PROG.finalVisto=true;guardarProgreso();SND.sfx('bigfanfare');}
+  if($('#verFinal'))$('#verFinal').onclick=()=>{SND.sfx('blip');finalJuego();};
+  if($('#verSalon'))$('#verSalon').onclick=()=>{SND.sfx('blip');hojaSalon();};
   show('gira');
   if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'});}
   const act=$('#giraBody .parada.actual');if(act)act.scrollIntoView({block:'center'});
 }
 
+// Salón de la fama: cada vez que ganas el debate final y a Felipe, con qué equipo y cuándo
+function hojaSalon(){
+  const l=(PROG.salon||[]).map((x,i)=>({...x,n:i+1})).reverse();
+  const fecha=f=>new Date(f).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  openSheet(`<div class="salon-cab"><h2>🏛️ Salón de la fama</h2><p>Los equipos que te llevaron a La Moncloa.</p></div>
+    <div class="salonl">${l.map(x=>`<div class="salonf${x.n===l.length?' ultimo':''}">
+      <div class="sf-top"><span class="sf-n">#${x.n}</span><span class="sf-f">${fecha(x.f)}</span></div>
+      <div class="sf-pols">${x.eq.map(id=>`<div class="sf-p"><img src="${IMG(id)}" alt=""><b>${esc(POLBY[id].short||POLBY[id].name)}</b></div>`).join('')}</div>
+      <button class="btn ghost sf-ver" type="button" data-n="${x.n}">🏁 Ver el final con este equipo</button></div>`).join('')}</div>`);
+  document.querySelectorAll('.sf-ver').forEach(b=>b.onclick=()=>{SND.sfx('blip');closeSheet();finalJuego(false,PROG.salon[+b.dataset.n-1].eq);});
+}
 // ---------- Elegir equipo (pantalla de selección, adaptada al modo) ----------
+// ¿Habrá que elegir equipo en la parada k? Solo si tienes más políticos de los que caben
+const hayQueElegir=k=>POL.filter(p=>!isLocked(p)).length>(GIRA[k].n||3);
 function elegirEquipo(){
+  TAM=MODO.tipo==='gira'?(GIRA[MODO.paso].n||3):3;
+  picked=picked.filter(id=>!isLocked(POLBY[id])).slice(0,TAM);
+  // Si solo tienes los justos (al principio de la gira), no hay nada que elegir
+  const mios=POL.filter(p=>!isLocked(p)).map(p=>p.id);
+  if(mios.length<=TAM){empezarModo(['sanchez',...mios.filter(id=>id!=='sanchez')].slice(0,TAM));return;}
   const h=$('#modoBanner');
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.equipo.map(id=>mini(id)).join('')}</span>`;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];h.innerHTML=`<b>🗺️ Parada ${MODO.paso+1}: ${p.e} ${esc(p.lugar)}</b><span>Rival: ${p.contra?'<span class="mini oculto"><b>?</b></span>'.repeat(3):p.equipo.map(id=>mini(id)).join('')}</span>`;}
   else h.innerHTML='<b>⚡ Debate rápido</b><span>Rival al azar</span>';
   h.hidden=false;
   show('select');renderGrid();SND.music('title');
 }
 function empezarModo(ids){
-  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:p.equipo,ia:iaDe(p.ia),fondo:p.fondo,lugar:`${p.e} ${p.lugar}`});return;}
+  if(MODO.tipo==='gira'){const p=GIRA[MODO.paso];startBattle(ids,{foe:rivalesDe(p,ids),ia:iaDe(p.ia),fondo:p.fondo,lugar:`${p.e} ${p.lugar}`,avisoCambio:ids.length===2&&!PROG.avisoCambio});return;}
   startBattle(ids);
 }
 
@@ -110,7 +163,7 @@ function botonesFinal(won){
   if(MODO.tipo==='gira'){const sig=GIRA[MODO.paso+1];
     if(won&&sig&&MODO.paso+1<=PROG.gira){a.textContent=`Siguiente parada ${sig.e} ▶`;a.onclick=()=>{$('#end').classList.remove('on');const k=MODO.paso+1;historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();},()=>abrirGira());};}
     else if(won){a.textContent='Volver a la gira';a.onclick=()=>{$('#end').classList.remove('on');abrirGira();};}
-    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:GIRA[MODO.paso].equipo,ia:iaDe(GIRA[MODO.paso].ia),fondo:GIRA[MODO.paso].fondo,lugar:`${GIRA[MODO.paso].e} ${GIRA[MODO.paso].lugar}`});}
+    else{a.textContent='Reintentar la parada';a.onclick=()=>startBattle(lastTeam,{foe:rivalesDe(GIRA[MODO.paso],lastTeam),ia:iaDe(GIRA[MODO.paso].ia),fondo:GIRA[MODO.paso].fondo,lugar:`${GIRA[MODO.paso].e} ${GIRA[MODO.paso].lugar}`});}
     n.textContent='Volver a la gira';n.onclick=()=>{$('#end').classList.remove('on');abrirGira();};return;}
   a.textContent='Otro debate';a.onclick=()=>startBattle(lastTeam);
   n.textContent='Volver al menú';n.onclick=()=>{$('#end').classList.remove('on');abrirHub();};
@@ -120,10 +173,10 @@ function botonesFinal(won){
 function abrirDex(){
   const ids=DEX();
   $('#dexBody').innerHTML=`<div class="dex-top"><b>${enDex()} de ${ids.length}</b> conseguidos · ${ids.filter(visto).length} vistos ${barra(enDex(),ids.length)}</div>
-    <div class="dex">${ids.map((id,i)=>{const p=POLBY[id],tengo=PROG.tengo.includes(id)||(p.legend&&UNL[id]),v=visto(id),r=RETOS[id],fich=!tengo&&v&&r&&PROG.votos>=r.precio;
+    <div class="dex">${ids.map((id,i)=>{const p=POLBY[id],tengo=PROG.tengo.includes(id)||(p.legend&&UNL[id]),v=visto(id),k=GIRA.findIndex(x=>x.jefe===id),fich=false;
       const num='#'+String(i+1).padStart(3,'0');
       if(!v)return `<button class="dx oculto${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>???</b><small>${p.legend?'Legendario':'Sin descubrir'}</small></button>`;
-      return `<button class="dx${tengo?' tuyo':' visto'}${fich?' fich':''}${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>${esc(p.name)}</b><small>${tengo?`🏅 ${(PROG.usos&&PROG.usos[id])||0} victorias`:fich?'¡Puedes ficharlo!':r?`🔒 ${fmtVotos(r.precio)} votos o reto`:'🔒 Legendario'}</small></button>`;}).join('')}</div>`;
+      return `<button class="dx${tengo?' tuyo':' visto'}${fich?' fich':''}${p.legend?' leg':''}" type="button" data-id="${id}"><span class="dn">${num}</span><span class="di"><img src="${IMG(id)}" alt=""></span><b>${esc(p.name)}</b><small>${tengo?`🏅 ${(PROG.usos&&PROG.usos[id])||0} victorias`:k>=0?`🔒 Gira · parada ${k+1}`:'🔒 Legendario'}</small></button>`;}).join('')}</div>`;
   $('#dexBody').querySelectorAll('.dx').forEach(b=>b.onclick=()=>{const id=b.dataset.id,p=POLBY[id];SND.sfx('blip');
     if(PROG.tengo.includes(id)||(p.legend&&UNL[id])){openFicha(p);return;}
     if(!visto(id)){const L=LEGENDS.find(x=>x.id===id);

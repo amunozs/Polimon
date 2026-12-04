@@ -107,7 +107,7 @@ function setSprite(s){const m=active(s),el=$('#sp'+s);try{el.closest('.pod').sty
 function flash(s){const el=$('#sp'+s);el.classList.remove('hit','in');void el.offsetWidth;el.classList.add('hit');}
 function spriteOut(s){const el=$('#sp'+s);el.classList.remove('gone','subbed','vased','clan','legend','f82','playa','estrellado');el.classList.add('out');}
 
-function waitControls(){$('#controls').className='controls';$('#controls').innerHTML='<p class="wait">Toca el cuadro de texto para avanzar.</p>';}
+function waitControls(){$('#controls').className='controls';$('#controls').innerHTML='<p class="wait">Toca la pantalla para avanzar.</p>';}
 function getPlayerAction(){
   const m=active(ME);
   if(isAway(m))return Promise.resolve({type:'move',away:true});

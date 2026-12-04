@@ -15,36 +15,39 @@ const PROLOGO={
 
 const HIST=[
   {antes:['Primera parada: la facultad donde empezó todo. Allí sigue Pablo Ex-Coletas, dando una charla sobre la casta a doce alumnos y un bedel.',
-      'Lo quieres en el partido porque nadie monta una asamblea como él. Aunque dure seis horas y acabe votando si hay que votar.'],
+      'Lo necesitas en el partido porque es el único capaz de explicar la lucha de clases en una servilleta. Por detrás viene apuntado su número de teléfono, por si acaso.'],
    despues:['Pablo Ex-Coletas se une al partido. Eso sí: exige consultarlo con las bases.','Las bases sois tú y un perro con traje. Aprobado por unanimidad.']},
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
-      'Necesitas a alguien que sepa ganar en Madrid… y que sepa quitar nieve con una pala si se complica la cosa.'],
+      'Lo quieres porque sabe repetir lo mismo que sus jefes, pero en gracioso.'],
    despues:['Carapolla se apunta… cuando acabe la caña.','«Con Filomena esto no pasaba», dice. Nadie sabe qué significa, pero suena a experiencia de gestión.']},
-  {antes:['Toca pisar moqueta. En el Hemiciclo, Rufi Impresoras ensaya su próxima intervención con una impresora debajo del brazo.',
+  {antes:['Toca pisar moqueta. En el Hemiciclo, Rufi Impresoras ensaya su próxima intervención delante del espejo del baño, con el móvil grabando.',
       'Tu partido necesita a alguien capaz de convertir cualquier pleno en un vídeo viral de 30 segundos.'],
    despues:['Rufi Impresoras se une al partido, pero avisa: dentro de 18 meses se va.','Lo lleva diciendo desde 2016.']},
-  {antes:['Subes a Covadonga entre niebla y vacas. Santi Reconquista ha llegado antes, a caballo, porque el aparcamiento estaba lleno.',
-      'Lo quieres porque nadie llena una explanada como él. Y porque el caballo sale muy bien en las fotos.'],
-   despues:['Santi Reconquista se une a la causa.','El caballo también. Y pide más sueldo que él.']},
+  {antes:['Subes a Covadonga entre niebla y vacas. Lugar clave donde Don Pelayo se enfrentó al dominio musulmán de la península. Santi Reconquista ha llegado antes, a caballo, porque el aparcamiento estaba lleno.',
+      'Lo quieres porque es el mejor culpando a los moros, y eso funciona sorprendentemente bien en los debates.'],
+   despues:['Santi Reconquista se une a la causa.','Se pone a gritar «¡Arriba España!» mientras se golpea el pecho. Os miráis desconcertados sin decir nada. Es un buen fichaje.']},
   {antes:['Fiesta mayor de Gràcia. Ada Okupau ha montado una acampada en la plaza para que no desalojen… la propia fiesta.',
       'Necesitas a alguien que sepa plantarse delante de lo que sea con una pancarta y no moverse de ahí.'],
-   despues:['Ada Okupau se une al partido. Lo primero que hace es okupar tu despacho.','«Es por una buena causa», dice. Y tiene razón: el despacho estaba vacío.']},
+   despues:['Ada Okupau se une al partido, pero solo si la sede es una asamblea abierta.','Primera decisión del partido: votar si se vota. Llevamos tres horas.']},
   {antes:['Llueve en Galicia (noticia de última hora). Núñez Fariña te espera en el puerto, muy tranquilo, contando escaños con los dedos.',
       'Quieres a alguien que sepa ganar elecciones. A ver si esta vez, además, gobierna.'],
-   despues:['Núñez Fariña se une al partido.','Asegura que la parada la ha ganado él. Técnicamente ha perdido, pero ha sido la lista más votada.']},
+   despues:['Núñez Fariña se une al partido.','Sale al balcón a celebrarlo con los brazos en alto. Debajo no hay nadie, pero él saluda igual.']},
   {antes:['Para encontrar a Puchi Esteladas hay que salir de España, cosa que él ya hizo hace tiempo.',
       'Te espera en su chalet de Waterloo con el maletero abierto, por si acaso. Lo necesitas: nadie desaparece y reaparece en campaña como él.'],
    despues:['Puchi Esteladas se une al partido… por videollamada desde Waterloo.','Promete venir en persona al próximo mitin. Nadie se lo cree, pero queda bien en el cartel.']},
   {antes:['En el Ministerio de Trabajo, Yoli Sonrisas está en una reunión para preparar la reunión de mañana.',
       'Quieres a alguien capaz de sumar a quien sea. Incluso a ti.'],
-   despues:['Yoli Sonrisas se une al partido con una sonrisa de oreja a oreja.','«No es fichar, es sumar», te corrige. Y de paso te reduce la jornada.']},
+   despues:['Yoli Sonrisas se une al partido con una sonrisa de oreja a oreja.','«No es fichar, es sumar», te corrige. Exige que su jornada sea de 20 h. Aceptas.']},
   {antes:['Puerta del Sol, kilómetro cero. Isabel Libertad lleva toda la tarde en una terraza defendiendo su derecho a tomarse otra.',
       'Dicen que si convences a Madrid convences a España. Lo dicen sobre todo en Madrid.'],
-   despues:['Isabel Libertad se une al partido, pero a su manera: sin horarios y sin restricciones.','Primera medida: todos los mítines, en terraza.']},
+   despues:['Isabel Libertad se une al partido.','Primera medida: cañas gratis en todos los mítines. Segunda medida: no hay segunda medida, son las cañas.']},
   {antes:['Última parada: La Moncloa. Mariano Viva el Vino sigue allí, porque nadie le dijo que tenía que irse.',
       'Él sabe cómo funciona esto. O al menos es el que más tiempo lleva sin explicarlo.'],
    despues:['Mariano Viva el Vino se une al partido con un discurso que nadie entiende, pero que suena a victoria.',
-      '🏁 ¡Gira completada! Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Ahora solo falta que alguien os vote.']}
+      'Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Solo queda una cosa: el debate final en la tele.']},
+  {antes:['Debate final en Prime Time. Lo ven millones de personas. Y tu madre.',
+      'Tus rivales llevan toda la gira estudiándote. Por una vez están de acuerdo en algo: en que tú no ganes.'],
+   despues:['Felipe GALzález se quita la chaqueta de pana, te da la mano y se une al partido.','«Lo que hace falta es un cambio», dice. Y el cambio, esta vez, eres tú. Las urnas te esperan.']}
 ];
 
 // Muestra la tarjeta de historia. q={cuando:'prologo'|'antes'|'despues', k, yaEstaba}
@@ -54,15 +57,17 @@ function historia(q,alSeguir,alVolver){
   if(q.cuando==='prologo'){e=PROLOGO.e;cab=PROLOGO.titulo;texto=PROLOGO.texto;boton=PROLOGO.boton;}
   else{
     const p=GIRA[q.k],h=HIST[q.k],jefe=POLBY[p.jefe];
-    e=p.e;cab=`Parada ${q.k+1} de ${GIRA.length} · ${esc(p.lugar)}`;
-    cara=`<div class="hcara" style="background-image:url(img/fondos/${p.fondo}.webp)"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
+    e=p.e;cab=p.final?`Último paso · ${esc(p.lugar)}`:`Parada ${q.k+1} de ${GV()} · ${esc(p.lugar)}`;
+    cara=p.final&&q.cuando==='antes'
+      ?`<div class="hcara trio incog"><span>?</span><span>?</span><span>?</span><b>Te están estudiando</b></div>`
+      :`<div class="hcara" style="${p.fondo?`background-image:url(img/fondos/${p.fondo}.webp)`:''}"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
     if(q.cuando==='antes'){
       texto=[...h.antes];
       if(PROG.tengo.includes(p.jefe)&&PROG.gira<=q.k)texto[1]=`${jefe.name} ya está en tu partido, pero aquí juega en casa y su gente quiere ver de qué pasta estás hecho.`;
-      boton='Elegir equipo ▶';marcarVistos([p.jefe]);
+      boton=hayQueElegir(q.k)?'Elegir equipo ▶':'¡Al debate! ▶';marcarVistos(p.final?p.equipo:[p.jefe]);
     }else{
       texto=q.yaEstaba?[`Parada ganada. ${jefe.name}, que ya estaba en el partido, va diciendo por ahí que te convenció él.`,...h.despues.slice(-1).filter(()=>q.k===GIRA.length-1)]:[...h.despues];
-      boton='¡Bienvenido al partido!';
+      boton=p.final?'¡A las urnas! 🗳️':'¡Bienvenido al partido!';
     }
   }
   let el=$('#hist');
