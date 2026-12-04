@@ -4,7 +4,7 @@
    suelta su momento. Cada uno es:
      · una escena propia (ver presentacion/escenas.js), más larga que un ataque;
      · un efecto que se salta las reglas normales del combate (no es «un ataque más»);
-     · una marca que se queda en el político el resto del combate (m.marca).
+     · una marca (m.marca) solo mientras dura su efecto, si lo tiene (Ayuso y sus terrazas).
    Va antes que los ataques normales y gasta el turno.
    - Los legendarios ya tenían el suyo: Felipe (chaqueta de pana) y Azores (afeitar el bigote).
    - B.estrella[s] = true cuando el equipo s ya lo ha gastado.
@@ -12,27 +12,27 @@
    ===================================================================== */
 
 const ESTRELLAS={
-  sanchez:   {n:'Cinco días de reflexión',e:'✉️',marca:'🕶️',c:'#ff4a3d',frase:'«He decidido seguir. Con más fuerza si cabe.»',
+  sanchez:   {n:'Cinco días de reflexión',e:'✉️',c:'#ff4a3d',frase:'«He decidido seguir. Con más fuerza si cabe.»',
     d:'Cinco días de reflexión y vuelve con las gafas de sol y <b>con más fuerza si cabe</b>: recupera <b>toda la vida</b> y sus ataques <b>pegan el doble</b> durante 3 turnos.'},
-  feijoo:    {n:'Mayoría absoluta',e:'🗳️',marca:'🏆',c:'#4aa3ff',frase:'«Hemos ganado las elecciones.»',
+  feijoo:    {n:'Mayoría absoluta',e:'🗳️',c:'#4aa3ff',frase:'«Hemos ganado las elecciones.»',
     d:'Se imagina con mayoría absoluta y aplica el rodillo: los <b>3 turnos siguientes cada ataque suyo se aprueba dos veces</b> (ataca dos veces por turno).'},
-  ayuso:     {n:'Libertad',e:'🍻',marca:'🍻',c:'#ffc93d',frase:'«Comunismo o libertad.»',
+  ayuso:     {n:'Libertad',e:'🍻',marca:'🍻',mientras:'libertad',c:'#ffc93d',frase:'«Comunismo o libertad.»',
     d:'Madrid se va de cañas: durante <b>4 turnos</b> su equipo <b>habla siempre primero</b>, <b>no falla</b> y <b>nada le afecta</b> (ni bloqueos, ni quemaduras, ni líos). Además se les quitan los estados que tengan.'},
-  almeida:   {n:'Filomena',e:'❄️',marca:'🧣',c:'#9fd8ff',frase:'«Que nadie coja el coche.»',
+  almeida:   {n:'Filomena',e:'❄️',c:'#9fd8ff',frase:'«Que nadie coja el coche.»',
     d:'Cae la gran nevada en el lado rival durante <b>3 turnos</b>: el rival se queda <b>de piedra</b> (aunque sea Épico) y <b>todo el que salga</b> llega congelado. Cuando para de nevar, deshielo.'},
-  abascal:   {n:'Reconquista',e:'🐎',marca:'🛡️',c:'#3fa34d',frase:'«¡Santiago y cierra España!»',
+  abascal:   {n:'Reconquista',e:'🐎',c:'#3fa34d',frase:'«¡Santiago y cierra España!»',
     d:'Cruza el plató a caballo: arrolla al rival (Épico, potencia 90) y a <b>todo su banquillo</b>, que pierde un 15% de la vida.'},
-  iglesias:  {n:'Asaltar los cielos',e:'✊',marca:'✊',c:'#a56bff',frase:'«El cielo se toma por asalto.»',
+  iglesias:  {n:'Asaltar los cielos',e:'✊',c:'#a56bff',frase:'«El cielo se toma por asalto.»',
     d:'El plató sube a los cielos durante <b>4 turnos</b>: los ataques ✊ Asamblea de su equipo <b>siempre son súper eficaces</b> (contra cualquiera) y <b>nunca fallan</b>.'},
-  yolanda:   {n:'Sumar',e:'💞',marca:'💞',c:'#ff6fae',frase:'«Sumamos, no restamos.»',
+  yolanda:   {n:'Sumar',e:'💞',c:'#ff6fae',frase:'«Sumamos, no restamos.»',
     d:'Suma a <b>todo su equipo</b>, también a los que ya han caído: <b>cada uno suelta uno de sus ataques al azar</b> contra el rival, todo en el mismo turno.'},
-  puigdemont:{n:'Operación Jaula',e:'🚗',marca:'🥸',c:'#ffcf3d',frase:'«Visca… ¿y ahora dónde estoy?»',
+  puigdemont:{n:'Operación Jaula',e:'🚗',c:'#ffcf3d',frase:'«Visca… ¿y ahora dónde estoy?»',
     d:'Aparece por sorpresa, ataca con un <b>crítico seguro</b> (Épico, potencia 90) y se esfuma: entra un compañero y <b>este turno nadie le encuentra</b> (el rival registra el coche equivocado).'},
-  rufian:    {n:'Hilo viral',e:'🧵',marca:'📱',c:'#3fc1ff',frase:'Hilo 🧵 1/3',
+  rufian:    {n:'Hilo viral',e:'🧵',c:'#3fc1ff',frase:'Hilo 🧵 1/3',
     d:'Un hilo que se hace viral: primer tuit súper eficaz y crítico (Asamblea, potencia 60), y <b>los 2 turnos siguientes publica solo el 2/3 y el 3/3</b>, que quitan vida al rival sin gastar turno.'},
-  rajoy:     {n:'Sobremesa en el Arahy',e:'🥃',marca:'🥃',c:'#e0a040',frase:'«Y ahora, vamos a lo importante.»',
+  rajoy:     {n:'Sobremesa en el Arahy',e:'🥃',c:'#e0a040',frase:'«Y ahora, vamos a lo importante.»',
     d:'En plena moción de censura se va al bar y no hace ni caso: durante <b>3 turnos</b>, al final de cada turno <b>recupera todo lo que le hayan quitado en ese turno</b>. Solo cae si le tumban de golpe.'},
-  colau:     {n:'Stop desahucios',e:'🪧',marca:'🪧',c:'#57c46b',frase:'«¡Sí se puede!»',
+  colau:     {n:'Stop desahucios',e:'🪧',c:'#57c46b',frase:'«¡Sí se puede!»',
     d:'Acampada en el plató: su equipo se cura un 20% de la vida y durante <b>2 turnos nadie de su equipo puede caer</b> (se quedan con 1 PS).'},
   felipe:    {n:'Chaqueta de pana',e:'🧥',d:'Se pone la pana y vuelve a 1982.',frase:'«Por el cambio.»',mov:'pana'},
   azores:    {n:'Afeitar el bigote',e:'🪒',d:'Se afeita el bigote y se convierte en Rompecorazones.',frase:'«España va bien.»',mov:'afeitar'}
@@ -65,8 +65,8 @@ function estrellaDisponible(s){
   return true;
 }
 
-// La marca que se queda el resto del combate
-function marcar(u){const E=ESTRELLAS[u.p.id];if(!E||!E.marca)return;u.marca={e:E.marca,c:E.c};pintaMarca(u.side);renderPlates();}
+// La marca: solo la llevan los que tienen un efecto que dura (Ayuso), y se va cuando acaba
+function marcar(u){const E=ESTRELLAS[u.p.id];if(!E||!E.marca)return;u.marca={e:E.marca,c:E.c,mientras:E.mientras};pintaMarca(u.side);renderPlates();}
 
 // El momento estrella del equipo s (va como su acción del turno)
 async function momentoEstrella(s){

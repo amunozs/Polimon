@@ -319,7 +319,7 @@ Object.assign(FX,{
 function pintaMarca(s){
   if(!B)return;const m=active(s),el=$('#sp'+s);if(!el)return;
   let mk_=el.querySelector('.marca');if(!mk_){mk_=document.createElement('span');mk_.className='marca';el.appendChild(mk_);}
-  const on=!!(m.marca&&m.hp>0);el.classList.toggle('estrellado',on);
+  const on=!!(m.marca&&m.hp>0&&(!m.marca.mientras||(B.efe&&efe(s)[m.marca.mientras]>0)));el.classList.toggle('estrellado',on);
   if(on){if(mk_.textContent!==m.marca.e)mk_.textContent=m.marca.e;el.style.setProperty('--ac',m.marca.c);}
 }
 // Decoración del plató mientras duran los efectos (por lado) y el cielo de Iglesias
