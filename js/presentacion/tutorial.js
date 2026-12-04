@@ -29,7 +29,7 @@ function focoEn(sel){quitarFoco();const el=typeof sel==='string'?$(sel):sel;if(e
 // Abajo, mientras el tutor habla: aviso de tocar el texto y botón para saltarse el tutorial
 function controlesTutor(){
   $('#controls').className='controls';
-  $('#controls').innerHTML='<p class="wait">Toca el cuadro de texto para seguir.</p><button class="btn ghost tuto-skip" type="button" id="tutoSkip">Saltar tutorial</button>';
+  $('#controls').innerHTML='<p class="wait">Toca la pantalla para seguir.</p><button class="btn ghost tuto-skip" type="button" id="tutoSkip">Saltar tutorial</button>';
   // Saltar el tutorial: la parada 1 queda pendiente como un debate normal (1 contra 1)
   $('#tutoSkip').onclick=()=>{ABORT=true;if(skipFn)skipFn();quitarFoco();if(B)B.over=true;PROG.tuto=true;guardarProgreso();evento('tutorial-saltado');setTimeout(()=>{ABORT=false;abrirGira();},60);};
 }
@@ -73,7 +73,7 @@ async function startTutorial(){
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');controlesTutor();setSprite(0);setSprite(1);renderPlates();
   try{
-    await tutor('¡Bienvenido a Polimón! 👋','Esto es un debate entre políticos, por turnos. Toca este cuadro de texto para seguir.','#msg');
+    await tutor('¡Bienvenido a Polimón! 👋','Esto es un debate entre políticos, por turnos. Toca la pantalla para seguir.','#msg');
     await tutor('Este es tu político: Perro Sanxe.','Abajo tienes su ficha: nombre, tipo (el icono 🛡️) y su vida, la barra verde.',null,['#plate0 .chips .chip','#plate0 .hp']);
     SND.cry(el.p.id);await say(`Enfrente tienes a ${el.name}.`,null,{bub:{s:1,m:el,line:el.p.entry}});
     await tutor('Gana quien deje al rival sin vida.','Aquí lo llamamos dejarle «sin argumentos».',null,'#plate1 .hp');

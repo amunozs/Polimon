@@ -27,7 +27,7 @@ $('#btnHow').onclick=()=>openSheet(`<h2>Cómo se juega</h2><ol style="line-heigh
   <li>Elige a tus políticos: en la mayoría de debates van 3 por equipo.</li>
   <li>Cada turno, elige un argumento. Los botones marcan ×2 si es súper eficaz contra el rival.</li>
   <li>Puedes cambiar de político cuando quieras, como en Pokémon.</li>
-  <li>Gana quien deje al rival sin argumentos. Toca el cuadro de texto para avanzar más rápido.</li>
+  <li>Gana quien deje al rival sin argumentos. Toca la pantalla para avanzar más rápido.</li>
   <li>Empiezas con Perro Sanxe y el primer debate es un tutorial. Cada debate te da 🗳️ votos para fichar a más políticos, y cada uno tiene un reto que lo desbloquea gratis.</li>
   <li>Hay dos personajes legendarios escondidos con su propio desbloqueo.</li>
   <li>Con <b>2 jugadores</b> retas a un amigo: escanea tu QR o abre tu enlace, acepta el reto y elegís equipo los dos.</li></ol>
@@ -39,7 +39,8 @@ document.addEventListener('pointerdown',()=>{SND.init();if($('#scr-select').clas
 document.addEventListener('click',e=>{const b=e.target.closest('.sndbtn');if(b){SND.toggle();syncSoundBtns();}});
 
 // En el online el mensaje solo se salta cuando tocan los dos (cada uno ve si el otro ya ha tocado)
-$('#msg').addEventListener('click',()=>{if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
+// Tocar en cualquier sitio del combate hace avanzar el texto (menos en botones y enlaces, que hacen lo suyo)
+$('#scr-battle').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea,label,.move,.swi'))return;if(ONLINE){if(ONLINE.pedirSalto)ONLINE.pedirSalto();return;}if(skipFn)skipFn();});
 $('#btnSpeed').onclick=()=>{if(ONLINE)return;MODE=MODE==='normal'?'fast':MODE==='fast'?'tap':'normal';setModeLabel();try{localStorage.setItem(KEY('ritmo'),MODE);}catch(_){}};
 setModeLabel();
 
