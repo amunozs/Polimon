@@ -133,3 +133,15 @@ if(ENTORNO==='pre'){
 
 // Estadísticas anónimas (solo en producción, ver config.js)
 if(ANALITICA_ON){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=`https://${CONFIG.analitica.codigo}.goatcounter.com/count`;document.head.appendChild(g);}
+
+// Que la pantalla no se apague mientras juegas (Wake Lock). Se pide al primer toque y cada vez que vuelves a la pestaña,
+// porque el navegador lo suelta al cambiar de app. Si el navegador no lo admite, no pasa nada.
+(()=>{
+  if(!('wakeLock' in navigator))return;
+  let lock=null,activo=false;
+  const pedir=async()=>{if(!activo||document.visibilityState!=='visible'||lock)return;
+    try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;});}catch(_){lock=null;}};
+  const primero=()=>{activo=true;pedir();};
+  document.addEventListener('pointerdown',primero,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pedir();});
+})();

@@ -14,6 +14,11 @@
 /* Layout: consola de una sola pantalla. Arriba el plató del debate, abajo la papeleta de órdenes. */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--stage);color:var(--paper);font-family:var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+/* Es un juego: nada de seleccionar texto ni menús de «copiar/traducir» al mantener pulsado (salvo donde se escribe o se copia un enlace) */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-drag:none}
+input,textarea,[contenteditable],.olink{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.olink{-webkit-user-select:all;user-select:all}
 button{font:inherit;cursor:pointer}
 button:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
