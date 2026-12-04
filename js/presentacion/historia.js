@@ -20,7 +20,7 @@ const HIST=[
   {antes:['Terraza en Chamberí, siete de la tarde. Carapolla lleva tres cañas y dos chistes del Atleti.',
       'Necesitas a alguien que sepa ganar en Madrid… y que sepa quitar nieve con una pala si se complica la cosa.'],
    despues:['Carapolla se apunta… cuando acabe la caña.','«Con Filomena esto no pasaba», dice. Nadie sabe qué significa, pero suena a experiencia de gestión.']},
-  {antes:['Toca pisar moqueta. En el Hemiciclo, Rufi Impresoras ensaya su próxima intervención con una impresora debajo del brazo.',
+  {antes:['Toca pisar moqueta. En el Hemiciclo, Rufi Impresoras ensaya su próxima intervención delante del espejo del baño, con el móvil grabando.',
       'Tu partido necesita a alguien capaz de convertir cualquier pleno en un vídeo viral de 30 segundos.'],
    despues:['Rufi Impresoras se une al partido, pero avisa: dentro de 18 meses se va.','Lo lleva diciendo desde 2016.']},
   {antes:['Subes a Covadonga entre niebla y vacas. Lugar clave donde Don Pelayo se enfrentó al dominio musulmán de la península. Santi Reconquista ha llegado antes, a caballo, porque el aparcamiento estaba lleno.',
