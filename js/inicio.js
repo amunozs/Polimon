@@ -148,3 +148,26 @@ if(ANALITICA_ON){const g=document.createElement('script');g.async=true;g.src='ht
   document.addEventListener('pointerdown',primero,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pedir();});
 })();
+
+// ---------- App instalable (PWA) ----------
+// El service worker guarda el juego para abrirlo sin conexión y permite instalarlo como app.
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// Botón «📲 Instalar» en la portada: en Android/Chrome lanza la instalación; en iPhone explica cómo se hace.
+(()=>{
+  const instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(instalada)return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let aviso=null;
+  const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='btnInstalar';b.textContent='📲 Instalar app';b.hidden=true;
+  $('.tt-links').appendChild(b);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();aviso=e;b.hidden=false;});
+  addEventListener('appinstalled',()=>{b.hidden=true;aviso=null;evento('app-instalada');});
+  if(ios)b.hidden=false;
+  b.onclick=async()=>{SND.sfx('blip');
+    if(aviso){aviso.prompt();const r=await aviso.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')b.hidden=true;aviso=null;return;}
+    openSheet(`<h2>📲 Instalar Polimón</h2><p style="line-height:1.5;margin:10px 0 0">Así lo tendrás en la pantalla de inicio, a pantalla completa y sin conexión:</p>
+      <ol style="line-height:1.6;padding-left:20px;margin:8px 0 0">${ios
+        ?'<li>Abre el juego en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>«Añadir a pantalla de inicio»</b>.</li>'
+        :'<li>Abre el menú del navegador (los tres puntos).</li><li>Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</li>'}</ol>`);};
+})();
