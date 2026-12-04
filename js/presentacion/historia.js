@@ -41,10 +41,13 @@ const HIST=[
   {antes:['Puerta del Sol, kilómetro cero. Isabel Libertad lleva toda la tarde en una terraza defendiendo su derecho a tomarse otra.',
       'Dicen que si convences a Madrid convences a España. Lo dicen sobre todo en Madrid.'],
    despues:['Isabel Libertad se une al partido.','Primera medida: cañas gratis en todos los mítines. Segunda medida: no hay segunda medida, son las cañas.']},
-  {antes:['Última parada: La Moncloa. Mariano Viva el Vino sigue allí, porque nadie le dijo que tenía que irse.',
+  {antes:['Penúltima parada: La Moncloa. Mariano Viva el Vino sigue allí, porque nadie le dijo que tenía que irse.',
       'Él sabe cómo funciona esto. O al menos es el que más tiempo lleva sin explicarlo.'],
    despues:['Mariano Viva el Vino se une al partido con un discurso que nadie entiende, pero que suena a victoria.',
-      '🏁 ¡Gira completada! Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Ahora solo falta que alguien os vote.']}
+      'Tu partido tiene ya más políticos que ideas, que es justo como funcionan todos. Solo queda una cosa: el debate final en la tele.']},
+  {antes:['Debate final en Prime Time. Lo ven millones de personas. Y tu madre.',
+      'Te esperan Isabel Libertad, Santi Reconquista y Pablo Ex-Coletas, que por una vez están de acuerdo en algo: en que tú no ganes.'],
+   despues:['Felipe GALzález se quita la chaqueta de pana, te da la mano y se une al partido.','«Lo que hace falta es un cambio», dice. Y el cambio, esta vez, eres tú. Las urnas te esperan.']}
 ];
 
 // Muestra la tarjeta de historia. q={cuando:'prologo'|'antes'|'despues', k, yaEstaba}
@@ -55,14 +58,16 @@ function historia(q,alSeguir,alVolver){
   else{
     const p=GIRA[q.k],h=HIST[q.k],jefe=POLBY[p.jefe];
     e=p.e;cab=`Parada ${q.k+1} de ${GIRA.length} · ${esc(p.lugar)}`;
-    cara=`<div class="hcara" style="background-image:url(img/fondos/${p.fondo}.webp)"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
+    cara=p.final&&q.cuando==='antes'
+      ?`<div class="hcara trio">${p.equipo.map(id=>`<img src="${IMG(id)}" alt="">`).join('')}<b>Los de siempre</b></div>`
+      :`<div class="hcara" style="${p.fondo?`background-image:url(img/fondos/${p.fondo}.webp)`:''}"><img src="${IMG(p.jefe)}" alt=""><b>${esc(jefe.name)}</b></div>`;
     if(q.cuando==='antes'){
       texto=[...h.antes];
       if(PROG.tengo.includes(p.jefe)&&PROG.gira<=q.k)texto[1]=`${jefe.name} ya está en tu partido, pero aquí juega en casa y su gente quiere ver de qué pasta estás hecho.`;
-      boton='Elegir equipo ▶';marcarVistos([p.jefe]);
+      boton='Elegir equipo ▶';marcarVistos(p.final?p.equipo:[p.jefe]);
     }else{
       texto=q.yaEstaba?[`Parada ganada. ${jefe.name}, que ya estaba en el partido, va diciendo por ahí que te convenció él.`,...h.despues.slice(-1).filter(()=>q.k===GIRA.length-1)]:[...h.despues];
-      boton='¡Bienvenido al partido!';
+      boton=p.final?'¡A las urnas! 🗳️':'¡Bienvenido al partido!';
     }
   }
   let el=$('#hist');

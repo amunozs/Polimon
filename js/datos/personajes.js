@@ -227,8 +227,8 @@ const PLAYA={mesa:'abdominales',catalan:'espana',adm:'euro'}; // ataques que cam
 // Legendarios: cómo se desbloquea cada uno (en este orden)
 //   pista: lo que se ve en la carta bloqueada · gana(equipo): ¿esta victoria lo desbloquea?
 const LEGENDS=[
-  {id:'felipe',pista:'Consigue 8 políticos y gana un combate.',gana:eq=>tengoNormales()>=8,
-    hoja:'Hay un expresidente esperando su momento. <b>Consigue 8 políticos y gana un combate</b> para desbloquearlo… y prepárate para algo muy distinto.',
+  {id:'felipe',pista:'Llega al debate final de la gira… y prepárate para una sorpresa.',gana:(eq,B)=>!!(B&&B.jefeFelipe),
+    hoja:'Hay un expresidente esperando su momento. <b>Llega al debate final de la gira</b> y gánale cuando aparezca… porque va a aparecer.',
     nuevo:'Jarrón chino, OTAN, Isidoro… y una chaqueta de pana que lo cambia todo.'},
   {id:'azores',pista:'Gana un combate con Felipe GALzález en tu equipo… y prepárate para lo que venga después.',gana:(eq,B)=>!!(B&&B.jefe),
     hoja:'Otro expresidente espera su turno, y solo sale si le provocan. <b>Gana un combate con Felipe GALzález en tu equipo</b>… y prepárate para lo que venga después. Para desbloquearlo tendrás que ganarle con lo que te quede.',

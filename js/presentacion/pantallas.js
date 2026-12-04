@@ -142,7 +142,7 @@ async function startBattle(ids,opt={}){
   $('#end').classList.remove('on');$('#fx').innerHTML='';$('#field').classList.remove('dizzy');document.querySelectorAll('.bub').forEach(e=>e.remove());
   show('battle');SND.init();SND.music('battle');waitControls();setSprite(0);setSprite(1);renderPlates();
   try{
-    if(opt.fondo&&opt.lugar)await planoSituacion(opt.lugar);
+    if(opt.lugar)await planoSituacion(opt.lugar);
     await say('¡Empieza el debate!',`Tu rival trae a ${B.teams[1].map(m=>m.name).join(', ')}.`);
     SND.cry(active(1).p.id);await say(`El rival saca a ${active(1).name}.`,null,{bub:{s:1,m:active(1),line:active(1).p.entry}});
     SND.cry(active(0).p.id);if(active(0).p.legend)await legendIntro(0);updateMusic();await say(`¡Adelante, ${active(0).name}!`,null,{bub:{s:0,m:active(0),line:active(0).p.entry}});
@@ -165,7 +165,7 @@ function headline(){
 }
 // Azores aparece por sorpresa al ganar con Felipe en el equipo: para desbloquearlo hay que ganarle
 // con lo que te quede (sin curarse). Si pierdes, el combate anterior sigue contando como ganado.
-const tocaJefe=won=>won&&!ONLINE&&!B.jefe&&!UNL.azores&&B.teams[0].some(m=>m.p.id==='felipe')&&B.teams[0].some(m=>m.hp>0);
+const tocaJefe=won=>won&&!ONLINE&&!B.jefe&&!B.jefeFelipe&&!(MODO&&MODO.tipo==='gira'&&GIRA[MODO.paso]&&GIRA[MODO.paso].final)&&!UNL.azores&&B.teams[0].some(m=>m.p.id==='felipe')&&B.teams[0].some(m=>m.hp>0);
 async function jefeAzores(){
   const prev=B;
   B={...prev,teams:[prev.teams[0],[makeMon('azores',1)]],act:[prev.act[0],0],over:false,acted:new Set(),resolve:null,lastKO:null,jefe:true,
@@ -186,6 +186,7 @@ async function jefeAzores(){
 function finish(won){
   if(B.tuto){finTutorial(won);return;}
   if(won)$('#stage').classList.remove('suave');
+  if(tocaFelipe(won)){evento('victoria');setTimeout(jefeFelipe,700*SPEED);return;}
   if(tocaJefe(won)){evento('victoria');evento('jefe-azores');setTimeout(jefeAzores,700*SPEED);return;}
   const jefe=B.jefe,huye=jefe&&!won;
   if(jefe)evento(won?'jefe-azores-ganado':'jefe-azores-perdido');else evento(won?'victoria':'derrota');
@@ -212,7 +213,8 @@ function finish(won){
   const eq=B.teams[ME].map(m=>m.p.id),nuevo=won&&LEGENDS.find(L=>!UNL[L.id]&&L.gana(eq,B));
   if(nuevo){UNL[nuevo.id]=true;try{localStorage.setItem(KEY('legend-'+nuevo.id),'1');}catch(_){}}
   const verFinal=()=>{if(nuevo)showUnlock(nuevo.id);else $('#end').classList.add('on');};
-  if(despues)setTimeout(()=>historia(despues,()=>rv.celebrar.length?celebrarNuevos(rv.celebrar,verFinal):verFinal()),1000*SPEED);
+  if(B.jefeFelipe&&won){setTimeout(()=>historia(despues||{k:GIRA.length-1,cuando:'despues'},()=>finalJuego()),1000*SPEED);}
+  else if(despues)setTimeout(()=>historia(despues,()=>rv.celebrar.length?celebrarNuevos(rv.celebrar,verFinal):verFinal()),1000*SPEED);
   else if(rv&&rv.celebrar.length)setTimeout(()=>celebrarNuevos(rv.celebrar,verFinal),1000*SPEED);
   else if(nuevo)setTimeout(verFinal,1200);
   else setTimeout(verFinal,900*SPEED);

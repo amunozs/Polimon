@@ -21,7 +21,9 @@ const GIRA=[
   {fondo:'waterloo', lugar:'Waterloo',             e:'🚗', jefe:'puigdemont',equipo:['puigdemont','rufian','colau'],   ia:.55},
   {fondo:'trabajo', lugar:'Ministerio de Trabajo',e:'📋', jefe:'yolanda',   equipo:['yolanda','iglesias','abascal'],  ia:.65},
   {fondo:'sol', lugar:'Puerta del Sol',       e:'☀️', jefe:'ayuso',     equipo:['ayuso','almeida','abascal'],     ia:.75},
-  {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'}
+  {fondo:'moncloa', lugar:'La Moncloa',           e:'🏛️', jefe:'rajoy',     equipo:['rajoy','feijoo','ayuso'],        ia:'listo'},
+  // El debate final: en el plató de la tele, y al ganarlo aparece Felipe por sorpresa (ver final.js)
+  {fondo:null, lugar:'Debate final en Prime Time', e:'📺', jefe:'felipe', equipo:['ayuso','abascal','iglesias'], ia:'listo', final:true}
 ];
 const premioGira=k=>150+25*k;           // votos al ganar la parada k (0..9) por primera vez
 const iaDe=x=>x==='facil'||x==='listo'?x:(Math.random()<x?'listo':'facil');
@@ -63,14 +65,16 @@ const hayFichable=()=>false;   // ya no se ficha con votos: solo se unen en la g
 function abrirGira(){
   const g=PROG.gira;
   $('#giraBody').innerHTML=`<p class="gira-intro">Recorre España debate a debate. Gana cada parada y su protagonista <b>se une a tu equipo</b>.</p>
+    ${g>=GIRA.length?'<button class="btn" type="button" id="verFinal" style="width:100%;margin:0 0 12px">🏁 ¡Gira completada! Ver el final otra vez</button>':''}
     <div class="paradas">${GIRA.map((p,k)=>{const hecha=k<g,actual=k===g,cerrada=k>g;
-      return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
+      return `<button class="parada${hecha?' hecha':''}${actual?' actual':''}${cerrada?' cerrada':''}${p.final?' final':''}" type="button" data-k="${k}" ${cerrada?'disabled':''}>
         <span class="pn">${hecha?'✔':k+1}</span>
         <span class="pt"><b>${p.e} ${esc(p.lugar)}</b><small>${cerrada?'🔒 Gana la parada anterior':hecha?'Ganada · se unió '+esc(POLBY[p.jefe].name):`Rival: ${p.equipo.map(id=>visto(id)?esc(POLBY[id].name):'???').join(', ')}`}</small></span>
         <span class="pr">${p.equipo.map(id=>mini(id)).join('')}</span>
         ${actual?`<span class="ppremio">+${premioGira(k)} 🗳️${PROG.tengo.includes(p.jefe)?'':' y '+(visto(p.jefe)?esc(POLBY[p.jefe].name):'un fichaje')}</span>`:''}</button>`;}).join('')}</div>`;
   $('#giraBody').querySelectorAll('.parada:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');const k=+b.dataset.k;
     historia({k,cuando:'antes'},()=>{MODO={tipo:'gira',paso:k};elegirEquipo();});});
+  if($('#verFinal'))$('#verFinal').onclick=()=>{SND.sfx('blip');finalJuego();};
   show('gira');
   if(!PROG.prologo){PROG.prologo=true;guardarProgreso();historia({cuando:'prologo'});}
   const act=$('#giraBody .parada.actual');if(act)act.scrollIntoView({block:'center'});

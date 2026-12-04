@@ -289,3 +289,56 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .hist.despues .hcab{border-color:#2f9a4f55}
 .hist.prologo .hcab .he{font-size:40px}
 .hist .btn.ghost{color:var(--ink);background:transparent;border:2px solid #1c1a2440;box-shadow:none}
+
+/* ---------- Gira: el debate final ---------- */
+.parada.final{border-color:#ffd23f99;background:linear-gradient(135deg,#3a2a08,#1c1a24)}
+.parada.final .pn{background:#ffd23f;color:#1c1a24}
+.hist .hcara.trio{flex-direction:row;flex-wrap:wrap;justify-content:center;background:linear-gradient(#1b2a5a,#0d1430)}
+.hist .hcara.trio img{width:84px;height:84px}
+.hist .hcara.trio b{width:100%;text-align:center;margin-top:4px}
+
+/* ---------- El final del juego ---------- */
+.finjuego{position:fixed;inset:0;z-index:35;background:#050814;display:none}
+.finjuego.on{display:block}
+.finsaltar{position:absolute;top:12px;right:12px;z-index:3}
+.finesc{position:absolute;inset:0;overflow:hidden;background:center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.finesc.noche{background-color:#0a1430}
+.finesc.noche::before{content:'';position:absolute;inset:0;background:#0007}
+.fintv{position:relative;width:88%;max-width:360px;background:#0a1a3d;border:3px solid #ffd23f;border-radius:12px;padding:12px 14px 14px;color:#fff;box-shadow:0 0 30px #ffd23f55;font-family:var(--display)}
+.fintv .cab{font:800 11.5px/1.2 system-ui,sans-serif;letter-spacing:1px;color:#ffe58a}
+.fintv .num{display:flex;align-items:center;gap:10px;margin:6px 0}
+.fintv .num b{font-size:62px;line-height:1;color:#ffd23f;text-shadow:3px 3px 0 #000}
+.fintv .num small{font:800 13px/1.2 system-ui,sans-serif;color:#fff}
+.fintv .barra{position:relative;height:18px;background:#1c2f5c;border-radius:9px;margin:6px 0 20px}
+.fintv .barra i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(90deg,#e0a800,#ffd23f);transition:width .08s linear}
+.fintv .barra u{position:absolute;left:88%;top:-5px;bottom:-5px;width:3px;background:#fff}
+.fintv .barra em{position:absolute;left:88%;top:22px;transform:translateX(-50%);font:800 10px/1 system-ui,sans-serif;font-style:normal;color:#fff;white-space:nowrap}
+.finrot{position:absolute;left:0;right:0;top:12%;text-align:center}
+.finrot .sello{display:inline-block;font-family:var(--display);font-size:30px;color:#ffd23f;border:4px solid #ffd23f;border-radius:10px;padding:6px 14px;transform:rotate(-6deg);background:#000a;animation:sello .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sello{from{transform:rotate(-20deg) scale(2.4);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.finesc.investidura{background-color:#2a1a10}
+.finesc.investidura::before{content:'';position:absolute;inset:0;background:linear-gradient(#0000 40%,#000c)}
+.fininv{position:relative;align-self:flex-end;width:100%;padding:0 22px 60px;text-align:center;color:#fff}
+.fininv .sillon{font-size:120px;margin-bottom:20px}
+.finlin{font:600 17px/1.4 system-ui,sans-serif;min-height:26px;text-shadow:0 2px 6px #000}
+.finlin.grande{font-family:var(--display);font-size:24px;color:#ffd23f;margin-top:10px;min-height:66px}
+.fincred{position:absolute;inset:0;overflow:hidden}
+.fincred .rollo{position:absolute;left:0;right:0;top:0;padding:0 26px;color:#fff;text-align:left}
+.fincred h2{font-family:var(--display);color:#ffd23f;text-align:center;font-size:28px;margin:0 0 20px}
+.fincred .cred{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.fincred .cred img{width:64px;height:64px;object-fit:contain}
+.fincred .cred b{display:block;font-size:18px}
+.fincred .cred small{display:block;color:#c9c3d6;font-size:14px;font-style:italic}
+.fincred .cred.fin1{justify-content:center;text-align:center;margin-top:28px}
+.fincred .cred.fin1 b{color:#ffd23f;font-family:var(--display);font-size:24px}
+.fincred .familia{width:100%;border-radius:10px;margin-top:26px}
+.fincred .pie{text-align:center;color:#9a93ab;font-size:13px;margin:10px 0 0}
+.fintxt{text-align:center;color:#fff;padding:24px;max-width:380px}
+.fintxt h1{font-family:var(--display);font-size:88px;color:#ffd23f;margin:0;text-shadow:5px 5px 0 #000;animation:sello .6s cubic-bezier(.2,1.6,.4,1)}
+.fintxt .sub{font-size:18px;margin:6px 0 16px}
+.finstats{display:flex;flex-direction:column;gap:6px;background:#ffffff12;border-radius:12px;padding:12px;margin-bottom:14px;font-size:15px}
+.fintxt .pista{color:#c9c3d6;font-size:14px;line-height:1.45;font-style:italic;margin:0 0 16px}
+.fintxt .btn{width:100%}
+.confeti{position:absolute;top:-30px;animation:confeti 2.6s linear forwards;pointer-events:none}
+@keyframes confeti{to{transform:translateY(110vh) rotate(540deg)}}
+.field.apagon{filter:brightness(.15);transition:filter .5s}
