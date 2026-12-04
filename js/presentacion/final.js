@@ -50,7 +50,8 @@ function finEncaja(host,el,[x1,y1,x2,y2]){const{s,ox}=finEscala(host);Object.ass
 function finEquipo(host,eq,pies,tope,cls=''){
   const{w,h,s}=finEscala(host),d=document.createElement('div');d.className='finequipo '+cls;
   const orden=eq.length===3?[eq[1],eq[0],eq[2]]:eq; // el primero, en el centro
-  const tam=Math.round(Math.min(w*.36,h*.3,260));
+  // Más grandes cuantos menos sean (con uno o dos, no tiene sentido que queden enanos)
+  const tam=Math.round(Math.min(w*(orden.length===1?.62:orden.length===2?.5:.45),h*(orden.length===1?.36:.3),orden.length===1?340:280));
   d.innerHTML=orden.map((id,i)=>`<div class="fe${orden.length===3&&i===1?' centro':''}" style="--d:${i*.13}s"><img src="${IMG(id)}" alt="${esc(POLBY[id].name)}" style="width:${tam}px;height:${tam}px"><b></b></div>`).join('');
   d.style.bottom=Math.max(tope,h-pies*s)+'px';host.appendChild(d);return d;
 }
@@ -107,8 +108,9 @@ async function finalJuego(nuevo=false,equipo=null){
     }
     // 3. Salón de la fama, como al ganar la Liga en Pokémon: salen de uno en uno con los flashes
     if(!FIN_SALTAR){
-      escena(`<div class="finsalon"><h2 id="finSalT">SALÓN DE LA FAMA</h2></div><div class="finflash" id="finFlash"></div>`,salon,'salon');
-      const fe=finEquipo(esc_,eq,vh(800,1180),120,'espera');
+      escena(`<div class="finsalon"><div class="placa"><h2 id="finSalT">🏛️ SALÓN DE LA FAMA</h2></div></div><div class="finflash" id="finFlash"></div>`,salon,'salon');
+      // De pie al pie de la escalinata, delante del telón (no abajo del todo, que deja el centro vacío)
+      const fe=finEquipo(esc_,eq,vh(760,1000),120,'espera');
       const flash=()=>{const f=$('#finFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');SND.sfx('pop');};
       SND.sfx('chime');await finEspera(900);
       const huecos=[...fe.querySelectorAll('.fe')],orden=eq.length===3?[1,0,2]:eq.map((_,i)=>i);
