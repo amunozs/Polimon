@@ -566,7 +566,7 @@ const MOVES = {
     pp: 10,
     target: 'self',
     eff: {kind:'cap'},
-    desc: 'Durante 3 turnos, ningún golpe le quita más de 1/4 de su vida de una vez.',
+    desc: 'Durante 3 turnos, ningún golpe le quita más de 1/5 de su vida de una vez.',
     quip: 'Pone un tope a lo que le pueden cobrar.'
   },
 

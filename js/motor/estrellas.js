@@ -32,8 +32,8 @@ const ESTRELLAS={
     d:'Un hilo que se hace viral: primer tuit súper eficaz y crítico (Asamblea, potencia 60), y <b>los 2 turnos siguientes publica solo el 2/3 y el 3/3</b>, que quitan vida al rival sin gastar turno.'},
   rajoy:     {n:'Sobremesa en el Arahy',e:'🥃',c:'#e0a040',frase:'«Y ahora, vamos a lo importante.»',
     d:'En plena moción de censura se va al bar y no hace ni caso: durante <b>3 turnos</b>, al final de cada turno <b>recupera todo lo que le hayan quitado en ese turno</b>. Solo cae si le tumban de golpe.'},
-  colau:     {n:'Stop desahucios',e:'🪧',c:'#57c46b',frase:'«¡Sí se puede!»',
-    d:'Acampada en el plató: su equipo se cura un 20% de la vida y durante <b>2 turnos nadie de su equipo puede caer</b> (se quedan con 1 PS).'},
+  colau:     {n:'Expropiación',e:'🔑',c:'#57c46b',frase:'«¡Esto ahora es de todos!»',
+    d:'Elige un argumento del rival y se lo <b>expropia</b>: el rival <b>ya no puede usarlo en todo el combate</b>, y durante <b>3 turnos</b> ese argumento <b>ataca solo</b> al rival al final de cada turno, con la fuerza de su antiguo dueño. Aunque Ada ya no esté en el plató: ahora es del partido.'},
   felipe:    {n:'Chaqueta de pana',e:'🧥',d:'Se pone la pana y vuelve a 1982.',frase:'«Por el cambio.»',mov:'pana'},
   azores:    {n:'Afeitar el bigote',e:'🪒',d:'Se afeita el bigote y se convierte en Rompecorazones.',frase:'«España va bien.»',mov:'afeitar'}
 };
@@ -69,7 +69,7 @@ function estrellaDisponible(s){
 function marcar(u){const E=ESTRELLAS[u.p.id];if(!E||!E.marca)return;u.marca={e:E.marca,c:E.c,mientras:E.mientras};pintaMarca(u.side);renderPlates();}
 
 // El momento estrella del equipo s (va como su acción del turno)
-async function momentoEstrella(s){
+async function momentoEstrella(s,accion){
   const u=active(s),t=active(1-s),E=ESTRELLAS[u.p.id];
   B.estrella=B.estrella||[false,false];B.estrella[s]=true;evento('estrella/'+u.p.id);u.estUsada=true;
   if(E.mov){await execMove(s,E.mov,false);return;}           // legendarios: su transformación de siempre
@@ -145,16 +145,45 @@ async function momentoEstrella(s){
       u.vol.nicaso=3;u.vol.dt=0;marcar(u);renderPlates();
       await say(`${label(u)} se va al bar en plena moción de censura.`,'3 turnos sin hacer ni caso: al final de cada turno recupera lo que le hayan quitado.');
       break;
-    case 'colau':
-      await escena(s,'colau');
-      for(const m of equipo)heal(m,Math.floor(m.max/5));
-      ponEfe(s,'desahucio',2);marcar(u);numFlot(s,'+'+Math.floor(u.max/5),'cura');
-      await say('Su equipo se cura un 20% de la vida.','Y durante 2 turnos nadie de su equipo se va: aguantan con 1 PS.');
-      break;
+    case 'colau':{
+      // El argumento que ha elegido el jugador (o el mejor, si es la máquina o ya no está)
+      // Se expropia a quien se eligió aunque el rival lo haya retirado este turno (el cambio va antes)
+      let dueno=accion&&B.teams[1-s][accion.expDe];if(!dueno||dueno.hp<=0)dueno=t;
+      let id=accion&&accion.exp,slot=dueno.moves.find(x=>x.id===id&&expropiable(x));
+      if(!slot){dueno=t;id=expMejor(s);slot=t.moves.find(x=>x.id===id);}
+      if(!slot){await say('No hay nada que expropiar.','El rival no tiene argumentos que se puedan expropiar.');break;}
+      await escena(s,'colau',{id,dueno});
+      slot.pp=0;slot.exp=true;
+      B.okupa=B.okupa||[null,null];B.okupa[s]={id,dueno,n:3};
+      renderPlates();
+      await say(`¡«${MOVES[id].name}» queda expropiado!`,`${label(dueno)} ya no puede usarlo. Y durante 3 turnos atacará solo, desde este lado del plató.`);
+      break;}
   }
   renderPlates();
 }
 
+// Expropiación (Ada Okupau): qué argumentos se pueden okupar y cuál le conviene a la máquina
+const expropiable=x=>{const mv=MOVES[x.id];return !!mv&&!x.exp&&x.pp>0&&mv.cat!=='X'&&mv.power>0;};
+function expMejor(s){const u=active(s),t=active(1-s);const l=t.moves.filter(expropiable);if(!l.length)return null;
+  // El que más le duele a quien lo expropia (el que el rival usaría contra él)
+  return l.map(x=>({id:x.id,v:estDmg(t,u,x.id)})).sort((a,b)=>b.v-a.v)[0].id;}
+// Al final del turno, el argumento okupado ataca solo (con la fuerza de su antiguo dueño), esté quien esté en el plató
+async function okupaAtaca(s){
+  const O=B.okupa&&B.okupa[s];if(!O||!(O.n>0)||B.over)return;
+  const t=active(1-s),mv=MOVES[O.id];O.n--;
+  if(t&&t.hp>0&&!isAway(t)&&!(t.vol.vase>0)&&!t.vol.reflexion&&!t.vol.escondido){
+    // Los argumentos de dos turnos o con mecánicas raras pegan como uno normal y fuerte (tope 100)
+    const golpe={...mv,power:Math.min(mv.power,100),charge:false,multi:false};
+    const d=Math.max(1,Math.min(t.hp,Math.floor(calcDamage(O.dueno,t,golpe,false,.85+azar()*.15)*OKUPA_FUERZA)));
+    await fxRun(c=>fxOkupa(c,O.id),s);
+    hurt(t,d);flash(1-s);renderPlates();numFlot(1-s,'-'+d,eff(mv.type,t.types)>1?'super':'dano');
+    if(t.hp<=0)B.lastKO={by:active(s),victim:t,move:mv.name};
+    await say(`🔑 El argumento expropiado ataca: «${mv.name}».`,`${t===O.dueno?`¡${label(t)} recibe su propio argumento!`:`${label(t)} lo sufre`} · ${d} PS.`);
+    await resistCheck();
+  }
+  if(!(O.n>0)){B.okupa[s]=null;renderPlates();if(!B.over)await say('Se acaba la expropiación.','El argumento deja de atacar (pero su dueño sigue sin poder usarlo).');}
+}
+const OKUPA_FUERZA=1.3; // un poco más fuerte que el original: es un golpe extra por turno que además no se puede esquivar
 // Sumar: ataques que se pueden sumar (golpes normales, sin mecánicas raras)
 const sumable=id=>{const mv=MOVES[id];return mv&&mv.cat!=='X'&&!mv.legend&&!mv.multi&&!mv.coin&&!mv.bulo&&!mv.veto&&!mv.adm&&!mv.intercept&&!mv.eruption&&!mv.racha&&!mv.vayase&&!mv.pacto&&mv.power>0;};
 const SUMAR_PARTE=.6;   // cada golpe pega un 60% de lo normal
@@ -222,6 +251,7 @@ async function finTurnoEstrellas(){
     if(u.vol.fuerza>0&&!EFE_HOY.has(s+'fuerza')){u.vol.fuerza--;if(!u.vol.fuerza){delete u.vol.fuerza;renderPlates();await say(`A ${label(u)} se le acaba el subidón.`,'Sus ataques vuelven a pegar normal.');}}
     if(u.vol.rodillo>0&&!EFE_HOY.has(s+'rodillo')){u.vol.rodillo--;if(!u.vol.rodillo){delete u.vol.rodillo;renderPlates();await say('Se acaba la mayoría absoluta.','Vuelta a la realidad: 137 escaños.');}}
   }
+  for(const s of [0,1])await okupaAtaca(s);
   for(const s of [0,1]){const E=efe(s);
     // Hilo viral: el 2/3 y el 3/3 se publican solos
     if(E.hilo>0&&!EFE_HOY.has(s+'hilo')){const t=active(1-s);const n=4-E.hilo;

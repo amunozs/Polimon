@@ -207,7 +207,7 @@ const POL = [
     name: 'Ada Okupau',
     short: 'Ada Okupau',
     types: ['asa'],
-    base: [100,98,131,54,116,20],
+    base: [106,108,131,54,116,20],
     ability: 'sindicalismo',
     moves: ['desahucios','lucha','alquiler','flotilla'],
     entry: '«Esta casa ahora es mía.»',

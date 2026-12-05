@@ -110,7 +110,7 @@ async function runTurn(acts){
   for(const s of movers){
     if(dead())return;const u=active(s);if(u.hp<=0||u!==start[s])continue;
     await encuentro();if(dead())return;
-    if(acts[s].estrella){active(s).actuo=true;await momentoEstrella(s);B.acted.add(s);await faintCheck();if(dead())return;continue;}
+    if(acts[s].estrella){active(s).actuo=true;await momentoEstrella(s,acts[s]);B.acted.add(s);await faintCheck();if(dead())return;continue;}
     if(B.enVilo===s){await fxRun(c=>all(pop('⏳',up(c.a,60),{size:40,d:1200}),word('EN VILO',up(c.a,96),{color:'#ff6b5a',size:20,d:1200})),s);await say(`${label(u)} sigue esperando a ver qué decide Perro Sanxe…`,'Pierde el turno.');B.acted.add(s);continue;}
     if(s===habla&&u.vol.recien&&!(MOVES[u.moves[acts[s].idx]?.id]?.prio>0))numFlot(s,'🎙️ ¡Tiene la palabra!','palabra');
     delete u.vol.hizo;await useMove(s,acts[s]);B.acted.add(s);
@@ -233,7 +233,7 @@ async function attack(s,mv,id){
     }else{
       // Quien aún no ha podido actuar desde que entró no cae de un golpe: aguanta con 1 PS
       if(!t.actuo&&dmg>=t.hp&&t.hp>1){dmg=t.hp-1;t.aguanteNuevo=true;}
-      if(t.vol.cap>0&&dmg>Math.floor(t.max/4)){dmg=Math.floor(t.max/4);capped=true;}
+      if(t.vol.cap>0&&dmg>Math.floor(t.max/5)){dmg=Math.floor(t.max/5);capped=true;}
       if(t.p.ability==='jarron'&&!t.vased&&dmg>=t.hp){dmg=t.hp-1;vaseNow=true;}
       if(t.p.ability==='maletero'&&!t.trunkUsed&&dmg>=t.hp&&t.hp>0){t.trunkUsed=true;if(B.teams[1-s].some(m=>m!==t&&m.hp>0)){escaped=true;break;}await abilityBanner(1-s,'MALETERO',`${t.name} intenta huir…`);await fxRun(c=>fxTrunk(c,false),1-s);await say('¡La policía para el coche antes de que arranque!',`Ya no le queda nadie que dé la cara por él: a ${t.name} le toca aguantar el golpe.`);}
       SND.hit(mv.cat==='P',eff(mv.type,t.types),crit);
@@ -314,7 +314,7 @@ async function statusMove(s,mv,id){
       if(dead.length){const r=dead[0];r.hp=Math.floor(r.max/3);r.fainted=false;r.status=null;r.vol={};renderPlates();await say(`¡${r.name} vuelve a estar disponible con un tercio de los PS!`,'Línea de crédito en condiciones muy favorables.');}
       else{if(u.hp>=u.max){await say('No hay nadie a quien rescatar… y él está perfecto.');return;}heal(u,Math.floor(u.max/2));await say(`No hay nadie a quien rescatar, así que ${label(u)} se rescata a sí mismo.`,'Recupera la mitad de los PS.');}
       return;}
-    if(k==='cap'){if(u.vol.cap>0){await say('¡Ya tiene los alquileres limitados!');return;}await playFX(id,s);u.vol.cap=3;renderPlates();await say(`${label(u)} limita los alquileres.`,'Durante 3 turnos, ningún golpe le quitará más de 1/4 de su vida.');return;}
+    if(k==='cap'){if(u.vol.cap>0){await say('¡Ya tiene los alquileres limitados!');return;}await playFX(id,s);u.vol.cap=3;renderPlates();await say(`${label(u)} limita los alquileres.`,'Durante 3 turnos, ningún golpe le quitará más de 1/5 de su vida.');return;}
     if(k==='otan'){const ch=Math.pow(.5,u.vol.otanCount||0);u.vol.otanCount=(u.vol.otanCount||0)+1;if(azar()>=ch){await say('¡Pero esta vez no le sale! Ha fallado.');return;}await playFX(id,s);u.vol.otan=true;u.vol.otanHit=0;renderPlates();await say(`${label(u)} se pone en guardia.`,'De entrada, no… Si le golpean, devolverá el doble.');return;}
     if(k==='isidoro'){if(u.vol.isidoro>0){await say('¡Ya está en la clandestinidad!');return;}await playFX(id,s);u.vol.isidoro=3;renderPlates();await say(`${label(u)} pasa a la clandestinidad como «Isidoro».`,'3 turnos: le fallan la mitad de los ataques y los suyos son siempre críticos.');return;}
     if(k==='afeitar'){if(u.playa){await say('¡Ya no le queda bigote que afeitar!');return;}await afeitarBigote(s,id);return;}

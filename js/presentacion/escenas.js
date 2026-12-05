@@ -274,27 +274,51 @@ const ESC={
     await all(word('¡NI CASO!',P(W/2,H*.2),{color:'#ffd36b',size:32,d:1500,rot:-5}),rise(['💤','🍽️','🥃'],P(W*.34,H*.5),{n:5,size:22,spread:90}));
     await sale(cp,300);
   },
-  /* ---------- Colau: Stop desahucios ---------- */
-  async colau(c){
-    const {W,H}=dims(),cp=escCapa('linear-gradient(#16261a,#2f4a2c)');await entra(cp);
-    const orden=hijo(cp,'esc-orden','<small>JUZGADO</small><b>ORDEN DE DESAHUCIO</b><i>Ejecución inmediata</i>');
+  /* ---------- Colau: Expropiación. El argumento del rival, con candado, se okupa ---------- */
+  async colau(c,{id,dueno}){
+    const {W,H}=dims(),mv=MOVES[id]||{name:'Argumento',type:'asa',power:0},tp=TYPES[mv.type]||{e:'💬',c:'#888'};
+    const cp=escCapa('radial-gradient(circle at 50% 38%,#2c4426,#0c1409 78%)');await entra(cp);
+    // 1. La «propiedad»: el argumento del rival, con su dueño y un candado
+    const prop=hijo(cp,'esc-prop',`<small>PROPIEDAD PRIVADA</small><div class="pd">${dueno?`<img src="${IMG(dueno.p.id)}" alt="">`:''}<span>${dueno?esc(dueno.name):''}</span></div><b style="--tc:${tp.c}">${esc(mv.name)}</b><i>${tp.e} Pot ${mv.power}</i><span class="cand">🔒</span>`);
     SND.sfx('lock');
-    await anim(orden,[{transform:'translate(-50%,-50%) rotate(8deg) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) rotate(-3deg) scale(1)',opacity:1}],350);
-    await sleep(600);
-    SND.sfx('chant');setTimeout(()=>SND.sfx('whistle'),400);
-    const gente=[...Array(10)].map((_,i)=>rise([i%2?'✊':'🪧'],P(W*(i+.5)/10,H*.92),{n:1,spread:0,size:30,d:1500,delay:i*60}));
-    await all(...gente,...[0,1].map(i=>word('¡SÍ SE PUEDE!',P(W*(.3+i*.4),H*(.25+i*.5)),{color:'#7be08a',size:22,d:800,delay:i*450,rot:azarV(-8,8)})));
-    SND.sfx('rip');shake(300,6);
-    await all(anim(orden,[{transform:'translate(-50%,-50%) rotate(-3deg) scale(1)',opacity:1},{transform:'translate(-50%,-50%) rotate(-40deg) scale(.2)',opacity:0}],400),burst(['📄','📄','🧾'],P(W/2,H*.45),{n:8,r:120,size:24,d:800}));
-    const tiendas=[...Array(6)].map((_,i)=>hijo(cp,'esc-terraza','⛺',`left:${(i+.5)/6*100}%;opacity:0`));
-    for(const t of tiendas){SND.sfx('pop');anim(t,[{transform:'translate(-50%,20px) scale(.3)',opacity:0},{transform:'translate(-50%,0) scale(1)',opacity:1}],250);await sleep(140);}
-    const pancarta=hijo(cp,'esc-pancarta','STOP DESAHUCIOS');
-    SND.sfx('applause');
-    await anim(pancarta,[{transform:'translate(-50%,-160%) rotate(-3deg)'},{transform:'translate(-50%,0) rotate(-3deg)'}],450,{ease:'ease-out'});
-    await sleep(900);await sale(cp,350);
+    await anim(prop,[{transform:'translate(-50%,-50%) scale(.4) rotate(6deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-2deg)',opacity:1}],420,{ease:'cubic-bezier(.2,1.5,.4,1)'});
+    await sleep(500);
+    // 2. Llega Ada con el megáfono y la gente
+    const ada=hijo(cp,'esc-retrato',retrato('colau'),`left:18%;top:78%;height:${Math.round(H*.42)}px`);
+    SND.sfx('megaphone');
+    await anim(ada,[{transform:'translate(-50%,-50%) translateX(-120px)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],380,{ease:'ease-out'});
+    pop('📢',P(W*.32,H*.62),{size:44,d:1500,rot:-12});
+    SND.sfx('chant');setTimeout(()=>SND.sfx('whistle'),350);
+    const gente=[...Array(10)].map((_,i)=>rise([i%3?'✊':'🪧'],P(W*(i+.5)/10,H*.95),{n:1,spread:0,size:28,d:1600,delay:i*55}));
+    await all(...gente,word('¡ES DE TODOS!',P(W*.66,H*.18),{color:'#7be08a',size:24,d:1100,rot:6}),word('¡EXPROPIACIÓN!',P(W*.66,H*.74),{color:'#ffd23f',size:22,d:1000,delay:350,rot:-8}));
+    // 3. Palanca al candado… y fuera
+    const cand=prop.querySelector('.cand');
+    await fly('🔧',P(W*.3,H*.6),P(W*.5+70,H*.4-50),{size:40,d:380,spin:-300,arc:50});
+    SND.sfx('rip');shake(350,8);cand.textContent='🔓';
+    cand.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(-25deg) scale(1.4)'},{transform:'rotate(10deg) scale(1)'}],{duration:350*FXS()});
+    await sleep(300);
+    // 4. ¡EXPROPIADO! Sello rojo, pantallazo y temblor
+    SND.sfx('crit');SND.sfx('thud');
+    await all(flashScr('#ffffff',320),shake(600,12),stamp('EXPROPIADO',P(W/2,H*.4),{d:1500}),burst(['📄','🔑','✊'],P(W/2,H*.4),{n:12,r:120,size:24,d:900}));
+    // 5. El argumento cruza el plató hasta el lado de Ada y se queda con cartel de «OKUPADO»
+    SND.sfx('whoosh');
+    await anim(prop,[{transform:'translate(-50%,-50%) scale(1) rotate(-2deg)'},{transform:`translate(-50%,-50%) translate(${-W*.28}px,${H*.08}px) scale(.62) rotate(-10deg)`}],520,{ease:'ease-in-out'});
+    const cartel=hijo(prop,'okupado','EXPROPIADO');
+    SND.sfx('applause');SND.sfx('fanfare');
+    await all(anim(cartel,[{transform:'translate(-50%,-50%) scale(2.4) rotate(-14deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-14deg)',opacity:1}],300),
+      word('¡ESTO AHORA ES DE TODOS!',P(W/2,H*.14),{color:'#ffffff',size:17,d:1700,rot:-4,delay:150}),
+      rain(['🔑','✊','🪧'],P(W/2,H*.9),{n:18,spread:W,h:H*.9,size:22,stagger:45,d:1000}));
+    await sleep(500);await sale(cp,350);
   }
 };
 
+// El argumento okupado ataca solo (final de cada turno): sale el cartel con su nombre y hace su animación de siempre
+async function fxOkupa(c,id){
+  const mv=MOVES[id];SND.sfx('megaphone');
+  pop(`<div class="okupa-golpe" style="--tc:${TYPES[mv.type].c}"><small>🔑 EXPROPIADO</small><b>${esc(mv.name)}</b></div>`,up(c.a,70),{size:13,d:1400});
+  await sleep(450);SND.move(id);const f=FX[id];
+  if(f)await (Array.isArray(f)?f[rnd(f.length)]:f)(c);else await all(lunge(c),burst(['💥','✨'],c.b,{n:7,r:55,size:24}));
+}
 // Ataques de los momentos: el remate después de la escena
 Object.assign(FX,{
   est_reconquista:async c=>{SND.sfx('hooves');const dir=c.b.x>c.a.x?1:-1;await all(run(galope(140,dir<0),[{transform:T(side(c,-30),.8),opacity:1},{transform:T(c.b,1.25),opacity:1}],620,{ease:'ease-in'}),lunge(c,{dist:60}));await all(shake(500,10),burst(['💥','🛡️','🐎'],c.b,{n:8,r:70,size:26}),word('¡RECONQUISTA!',up(c.b,90),{color:'#3fa34d',size:24,d:1000}));},
@@ -328,6 +352,7 @@ function decoEstrellas(s){
   if(!B||!B.efe)return '';const E=efe(s);let h='';
   if(E.nieve>0)h+='<div class="nieva">'+[...Array(9)].map((_,i)=>`<i style="left:${(i*11+4)%100}%;animation-delay:${-(i*.37)%2}s;animation-duration:${1.6+(i%3)*.4}s">❄</i>`).join('')+'</div>';
   if(E.desahucio>0)h+='<div class="tiendas">⛺🪧⛺</div>';
+  {const O=B.okupa&&B.okupa[s];if(O&&O.n>0)h+=`<div class="okupa-cartel">🪧 ${esc(MOVES[O.id].name)}</div>`;}
   if(E.libertad>0)h+='<div class="farolillos">'+'🍺'.repeat(5)+'</div>';
   return h;
 }
@@ -339,6 +364,7 @@ function chipsEstrellas(s){
   if(E.libertad>0)h+=`<span class="st" style="background:#ffc93d;color:#1c1a24">🍻 LIBERTAD ${E.libertad}</span>`;
   if(E.cielo>0)h+=`<span class="st" style="background:#8a4fe0">✊ ASALTO ${E.cielo}</span>`;
   if(E.desahucio>0)h+=`<span class="st" style="background:#3f9a4f">🪧 STOP ${E.desahucio}</span>`;
+  {const O=B.okupa&&B.okupa[s];if(O&&O.n>0)h+=`<span class="st" style="background:#3f9a4f">🔑 EXPROPIADO ${O.n}</span>`;}
   if(E.nieve>0)h+=`<span class="st" style="background:#9fd8ff;color:#1c1a24">❄️ FILOMENA ${E.nieve}</span>`;
   if(E.hilo>0)h+=`<span class="st" style="background:#1d9bf0">🧵 HILO ${3-E.hilo}/3</span>`;
   return h;

@@ -437,3 +437,9 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 #dexBody .st-c,#dexBody .st-r,#dexBody .st-pj{color:var(--ink)}
 #dexBody .st-h{color:var(--paper)}
 .finesc.salon.v .finsalon{top:auto;bottom:7%}
+.exp-l{display:flex;flex-direction:column;gap:8px}
+.exp-o{display:block;width:100%;text-align:left;border:3px solid var(--tc);border-left-width:10px;border-radius:12px;background:#fff;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.exp-o b{display:block;font-size:16px}
+.exp-o small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
+.exp-o small em{font-style:normal;color:#b3261e;font-weight:800}
+.exp-o[disabled]{opacity:.45;cursor:default}
