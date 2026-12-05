@@ -58,7 +58,15 @@ const HIST=[
 // alSeguir: al pulsar el botón principal; alVolver: «Atrás» (solo en «antes»)
 // Un párrafo de la carta; con «\n» se parte en líneas que salen una detrás de otra (para rematar un chiste)
 const parrafo=(t,d)=>t.split('\n').map((l,j)=>`<p style="animation-delay:${d+j*.9}s">${esc(l)}</p>`).join('');
-function historia(q,alSeguir,alVolver){
+// Precarga de imágenes: la primera vez, que el fondo de la carta no llegue después que el político
+const PRECARGA={};
+function precargar(url){if(!url)return Promise.resolve();
+  return PRECARGA[url]=PRECARGA[url]||new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=url;});}
+// Lo que enseña la carta de una parada (fondo y protagonista)
+const imgsParada=k=>{const p=GIRA[k];return p?[p.fondo&&`img/fondos/${p.fondo}.webp`,IMG(p.jefe)].filter(Boolean):[];};
+async function historia(q,alSeguir,alVolver){
+  // Espera a que estén las imágenes (como mucho un momento, para no dejar al jugador esperando si va lenta la red)
+  if(q.cuando!=='prologo')await Promise.race([Promise.all(imgsParada(q.k).map(precargar)),sleep(900)]);
   let e,cab,cara='',texto,boton;
   if(q.cuando==='prologo'){e=PROLOGO.e;cab=PROLOGO.titulo;texto=PROLOGO.texto;boton=PROLOGO.boton;}
   else{

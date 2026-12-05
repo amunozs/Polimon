@@ -91,6 +91,8 @@ const hayFichable=()=>false;   // ya no se ficha con votos: solo se unen en la g
 
 // ---------- Gira ----------
 function abrirGira(){
+  // Se van cargando por detrás las imágenes de las paradas a las que puedes ir (así la carta sale entera a la primera)
+  setTimeout(()=>{for(let k=0;k<=Math.min(PROG.gira+1,GIRA.length-1);k++)imgsParada(k).forEach(precargar);},300);
   const g=PROG.gira;
   $('#giraBody').innerHTML=`<p class="gira-intro">Recorre España debate a debate. Gana cada parada y su protagonista <b>se une a tu equipo</b>.</p>
     ${g>=GIRA.length?'<button class="btn" type="button" id="verFinal" style="width:100%;margin:0 0 8px">🏁 ¡Gira completada! Ver el final otra vez</button>':''}
