@@ -110,7 +110,7 @@ async function runTurn(acts){
   for(const s of movers){
     if(dead())return;const u=active(s);if(u.hp<=0||u!==start[s])continue;
     await encuentro();if(dead())return;
-    if(acts[s].estrella){active(s).actuo=true;await momentoEstrella(s);B.acted.add(s);await faintCheck();if(dead())return;continue;}
+    if(acts[s].estrella){active(s).actuo=true;await momentoEstrella(s,acts[s]);B.acted.add(s);await faintCheck();if(dead())return;continue;}
     if(B.enVilo===s){await fxRun(c=>all(pop('⏳',up(c.a,60),{size:40,d:1200}),word('EN VILO',up(c.a,96),{color:'#ff6b5a',size:20,d:1200})),s);await say(`${label(u)} sigue esperando a ver qué decide Perro Sanxe…`,'Pierde el turno.');B.acted.add(s);continue;}
     if(s===habla&&u.vol.recien&&!(MOVES[u.moves[acts[s].idx]?.id]?.prio>0))numFlot(s,'🎙️ ¡Tiene la palabra!','palabra');
     delete u.vol.hizo;await useMove(s,acts[s]);B.acted.add(s);

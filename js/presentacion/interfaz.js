@@ -128,7 +128,17 @@ function hojaEstrella(){
   openSheet(`<div class="esthoja"><img src="${IMG(m.p.id)}" alt=""><div><small>⭐ MOMENTO ESTRELLA · uno por combate</small><h2>${E.e} ${esc(E.n)}</h2></div></div>
     <p style="line-height:1.5;margin:8px 0 0">${E.d}</p><p style="line-height:1.45;margin:6px 0 0;color:#6c6577;font-size:13px">Va antes que los ataques normales y gasta el turno. Solo se puede usar una vez en todo el combate, con quien tú elijas.</p>
     <button class="btn" type="button" id="estOk" style="width:100%;margin-top:12px">⭐ ¡Usarlo ahora!</button>`);
-  $('#estOk').onclick=()=>{closeSheet();if(B.resolve&&estrellaDisponible(ME))choose({type:'move',estrella:true});};
+  $('#estOk').onclick=()=>{closeSheet();if(!(B.resolve&&estrellaDisponible(ME)))return;
+    if(m.p.id==='colau')hojaExpropiar();else choose({type:'move',estrella:true});};
+}
+// Ada Okupau: qué argumento del rival se expropia
+function hojaExpropiar(){
+  const u=active(ME),t=active(1-ME);
+  openSheet(`<h2>🔑 ¿Qué argumento expropias?</h2><p style="margin:4px 0 10px;font-size:13.5px;line-height:1.4;color:#6c6577">${esc(t.name)} no podrá volver a usarlo, y durante 3 turnos atacará solo desde tu lado.</p>
+    <div class="exp-l">${t.moves.map(x=>{const mv=MOVES[x.id],ok=expropiable(x),e=ok?eff(mv.type,u.types):1;
+      return `<button class="exp-o" type="button" data-id="${x.id}" ${ok?'':'disabled'} style="--tc:${TYPES[mv.type].c}"><b>${esc(mv.name)}</b>
+        <small>${ok?`${TYPES[mv.type].e} Pot ${mv.power}${e>1?' · <em>te hace ×2</em>':''}`:x.exp?'🔑 Ya expropiado':'De estado: no se puede okupar'}</small></button>`;}).join('')}</div>`);
+  document.querySelectorAll('.exp-o:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');closeSheet();if(B.resolve&&estrellaDisponible(ME))choose({type:'move',estrella:true,exp:b.dataset.id,expDe:B.act[1-ME]});});
 }
 function showMoves(){
   const m=active(ME),foe=active(1-ME);
@@ -140,7 +150,7 @@ function showMoves(){
     const pw=mv.cat==='X'?'Estado':mv.multi?`Pot ${mv.power}×${mv.multi===2?'3-6':'2-5'}`:'Pot '+(mv.eruption?Math.max(1,Math.floor(mv.power*m.hp/m.max)):mv.power);
     return `<button class="move${m.pana?' f82':''}" type="button" data-i="${i}" style="--tc:${TYPES[mv.type].c}" ${x.pp<=0?'disabled':''}>
       ${et?`<span class="ef${e<1?' bad':''}">${et}</span>`:''}<b>${esc(dk?slur(mv.name,true):mv.name)}</b>
-      <small>${shown.cut?'✂️ Recortado':`${TYPES[mv.type].e} ${pw} · PP ${shown.pp}/${mv.pp}`}</small></button>`;}).join('')
+      <small>${shown.exp?'🔑 Expropiado':shown.cut?'✂️ Recortado':`${TYPES[mv.type].e} ${pw} · PP ${shown.pp}/${mv.pp}`}</small></button>`;}).join('')
     :`<button class="move" type="button" data-struggle="1" style="--tc:#c3bcb1;grid-column:1/-1"><b>Pataleta</b><small>Sin PP: patalea y se hace daño</small></button>`;
   const trapped=B.sides[ME].obras>0;
   const canSwitch=!trapped&&B.teams[ME].some((x,i)=>i!==B.act[ME]&&x.hp>0);
