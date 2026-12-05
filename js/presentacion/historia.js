@@ -30,8 +30,8 @@ const HIST=[
   {antes:['Subes a Covadonga entre niebla y vacas. Lugar clave donde Don Pelayo se enfrentó al dominio musulmán de la península. Santi Reconquista ha llegado antes, a caballo, porque el aparcamiento estaba lleno.',
       'Lo quieres porque es el mejor culpando a los moros, y eso funciona sorprendentemente bien en los debates.'],
    despues:['Santi Reconquista se une a la causa.','Se pone a gritar «¡Arriba España!» mientras se golpea el pecho. Os miráis desconcertados sin decir nada. Es un buen fichaje.']},
-  {antes:['Fiesta mayor de Gràcia. Ada Okupau ha montado una acampada en la plaza para que no desalojen… la propia fiesta.',
-      'Necesitas a alguien que sepa plantarse delante de lo que sea con una pancarta y no moverse de ahí.'],
+  {antes:['De activista a alcaldesa, y de alcaldesa a activista. Ada Okupau ha cerrado el círculo y ahora protesta en Gràcia contra todo lo que dejó igual.',
+      'La quieres porque la indignación es su estado natural, y en un debate eso vale más que cualquier argumento.'],
    despues:['Ada Okupau se une al partido, pero solo si la sede es una asamblea abierta.','Primera decisión del partido: votar si se vota. Llevamos tres horas.']},
   {antes:['Llueve en Galicia (noticia de última hora). Núñez Fariña te espera en el puerto, muy tranquilo, contando escaños con los dedos.',
       'Quieres a alguien que sepa ganar elecciones. A ver si esta vez, además, gobierna.'],
@@ -58,7 +58,15 @@ const HIST=[
 // alSeguir: al pulsar el botón principal; alVolver: «Atrás» (solo en «antes»)
 // Un párrafo de la carta; con «\n» se parte en líneas que salen una detrás de otra (para rematar un chiste)
 const parrafo=(t,d)=>t.split('\n').map((l,j)=>`<p style="animation-delay:${d+j*.9}s">${esc(l)}</p>`).join('');
-function historia(q,alSeguir,alVolver){
+// Precarga de imágenes: la primera vez, que el fondo de la carta no llegue después que el político
+const PRECARGA={};
+function precargar(url){if(!url)return Promise.resolve();
+  return PRECARGA[url]=PRECARGA[url]||new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=url;});}
+// Lo que enseña la carta de una parada (fondo y protagonista)
+const imgsParada=k=>{const p=GIRA[k];return p?[p.fondo&&`img/fondos/${p.fondo}.webp`,IMG(p.jefe)].filter(Boolean):[];};
+async function historia(q,alSeguir,alVolver){
+  // Espera a que estén las imágenes (como mucho un momento, para no dejar al jugador esperando si va lenta la red)
+  if(q.cuando!=='prologo')await Promise.race([Promise.all(imgsParada(q.k).map(precargar)),sleep(900)]);
   let e,cab,cara='',texto,boton;
   if(q.cuando==='prologo'){e=PROLOGO.e;cab=PROLOGO.titulo;texto=PROLOGO.texto;boton=PROLOGO.boton;}
   else{

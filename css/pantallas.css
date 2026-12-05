@@ -436,3 +436,4 @@ body.retado #scr-select .sel-head .tag{display:block;font-size:12.5px}
 .ficha-st{margin:4px 0 2px;font-size:13px;opacity:.8}
 #dexBody .st-c,#dexBody .st-r,#dexBody .st-pj{color:var(--ink)}
 #dexBody .st-h{color:var(--paper)}
+.finesc.salon.v .finsalon{top:auto;bottom:7%}
