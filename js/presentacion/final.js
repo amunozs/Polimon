@@ -108,9 +108,9 @@ async function finalJuego(nuevo=false,equipo=null){
     }
     // 3. Salón de la fama, como al ganar la Liga en Pokémon: salen de uno en uno con los flashes
     if(!FIN_SALTAR){
-      escena(`<div class="finsalon"><div class="placa"><h2 id="finSalT">🏛️ SALÓN DE LA FAMA</h2></div></div><div class="finflash" id="finFlash"></div>`,salon,'salon');
-      // De pie al pie de la escalinata, delante del telón (no abajo del todo, que deja el centro vacío)
-      const fe=finEquipo(esc_,eq,vh(760,1000),120,'espera');
+      escena(`<div class="finsalon"><div class="placa"><h2 id="finSalT">🏛️ SALÓN DE LA FAMA</h2></div></div><div class="finflash" id="finFlash"></div>`,salon,'salon'+(FIN_V?' v':''));
+      // De pie al pie de la escalinata, bajo el emblema del sobre (en vertical, la placa del título va abajo, en la alfombra)
+      const fe=finEquipo(esc_,eq,vh(760,1040),120,'espera');
       const flash=()=>{const f=$('#finFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');SND.sfx('pop');};
       SND.sfx('chime');await finEspera(900);
       const huecos=[...fe.querySelectorAll('.fe')],orden=eq.length===3?[1,0,2]:eq.map((_,i)=>i);
