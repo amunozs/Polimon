@@ -257,9 +257,18 @@ async function empezarOnline(teams,me,seed,canal,ses){
     await onEntry(1);await onEntry(0);await checkRivalry();
     const myB=B;
     while(B===myB&&!B.over){
-      const mia=await ONLINE.decide('act',()=>getPlayerAction());if(B!==myB)return;
-      $('#msgText').textContent='Esperando a tu rival…';$('#msgSub').hidden=true;
-      const suya=await ONLINE.espera('act');if(B!==myB)return;
+      let mia,suya;
+      if(mandado(ME)){ // las bases del rival deciden por mí: llegan su acción y la mía
+        $('#msgText').textContent='🗳️ Las bases de tu rival deciden por ti…';$('#msgSub').hidden=true;
+        suya=await ONLINE.espera('act');if(B!==myB)return;mia=await ONLINE.espera('act');if(B!==myB)return;
+      }else if(mandado(R)){ // decido yo por los dos
+        mia=await ONLINE.decide('act',()=>getPlayerAction());if(B!==myB)return;
+        suya=await ONLINE.decide('act',()=>eligeMandado(R));if(B!==myB)return;
+      }else{
+        mia=await ONLINE.decide('act',()=>getPlayerAction());if(B!==myB)return;
+        $('#msgText').textContent='Esperando a tu rival…';$('#msgSub').hidden=true;
+        suya=await ONLINE.espera('act');if(B!==myB)return;
+      }
       const acts=[];acts[ME]=mia;acts[R]=suya;
       await runTurn(acts);
     }

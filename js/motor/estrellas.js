@@ -22,8 +22,8 @@ const ESTRELLAS={
     d:'Cae la gran nevada en el lado rival durante <b>3 turnos</b>: el rival se queda <b>de piedra</b> (aunque sea Épico) y <b>todo el que salga</b> llega congelado. Cuando para de nevar, deshielo.'},
   abascal:   {n:'Reconquista',e:'🐎',c:'#3fa34d',frase:'«¡Santiago y cierra España!»',
     d:'Cruza el plató a caballo: arrolla al rival (Épico, potencia 90) y a <b>todo su banquillo</b>, que pierde un 15% de la vida.'},
-  iglesias:  {n:'Asaltar los cielos',e:'✊',c:'#a56bff',frase:'«El cielo se toma por asalto.»',
-    d:'El plató sube a los cielos durante <b>4 turnos</b>: los ataques ✊ Asamblea de su equipo <b>siempre son súper eficaces</b> (contra cualquiera) y <b>nunca fallan</b>.'},
+  iglesias:  {n:'Consulta a las bases',e:'🗳️',c:'#a56bff',frase:'«Las bases han hablado.»',
+    d:'Consulta (imparcialísima) a las bases. Gane lo que gane, se hace lo que diga Pablo: durante <b>2 turnos tú eliges qué argumento usa el rival</b>, que mientras tanto no puede retirarse ni usar su momento estrella.'},
   yolanda:   {n:'Sumar',e:'💞',c:'#ff6fae',frase:'«Sumamos, no restamos.»',
     d:'Suma a <b>todo su equipo</b>, también a los que ya han caído: <b>cada uno suelta uno de sus ataques al azar</b> contra el rival, todo en el mismo turno.'},
   puigdemont:{n:'Operación Jaula',e:'🚗',c:'#ffcf3d',frase:'«Visca… ¿y ahora dónde estoy?»',
@@ -58,7 +58,7 @@ const noCae=m=>!!(B&&m&&efe(m.side).desahucio>0);
 // ¿Puede el equipo s usar ahora su momento estrella?
 function estrellaDisponible(s){
   if(!B||(B.estrella&&B.estrella[s])||(B.tuto&&!(B.tutoEst&&s===0)))return false;
-  const u=active(s);if(!u||u.hp<=0||!ESTRELLAS[u.p.id]||isAway(u)||u.vol.vase>0)return false;
+  const u=active(s);if(!u||u.hp<=0||!ESTRELLAS[u.p.id]||isAway(u)||u.vol.vase>0||mandado(s))return false;
   const E=ESTRELLAS[u.p.id];
   if(E.mov==='pana'&&u.pana)return false;
   if(E.mov==='afeitar'&&u.playa)return false;
@@ -110,11 +110,13 @@ async function momentoEstrella(s,accion){
       await escena(s,'abascal');marcar(u);
       await attack(s,MOVES.est_reconquista,'est_reconquista');
       break;
-    case 'iglesias':
-      await escena(s,'iglesias');
-      ponEfe(s,'cielo',4);marcar(u);stageEstrellas();
-      await say('Durante 4 turnos, el debate es en los cielos.','Los ataques ✊ Asamblea de su equipo siempre son súper eficaces y nunca fallan.');
-      break;
+    case 'iglesias':{
+      // La pregunta cambia cada vez (con el azar del combate, para que en el multijugador salga la misma en los dos móviles)
+      const q=PREGUNTAS_BASES[rndE(PREGUNTAS_BASES.length)];
+      await escena(s,'iglesias',{q,rival:t.p.id,vota:s===ME&&!ONLINE});
+      B.mando=B.mando||[0,0];B.mando[1-s]=2;B.mandoNuevo=true;renderPlates();
+      await say('Las bases han hablado: se hace lo que diga Pablo.',s===ME?`Durante 2 turnos, tú eliges qué argumento usa ${t.name}.`:`Durante 2 turnos, el rival elige qué argumento usa ${t.name}.`);
+      break;}
     case 'yolanda':{
       // cada uno del equipo (también los caídos) elige uno de sus ataques al azar; Yolanda la primera
       const orden=[u,...B.teams[s].filter(m=>m!==u)];
@@ -162,6 +164,26 @@ async function momentoEstrella(s,accion){
   renderPlates();
 }
 
+// Consulta a las bases (Pablo): preguntas muy imparciales. Gane lo que gane, manda Pablo
+const PREGUNTAS_BASES=[
+  {q:'¿Debe Pablo liderar un Gobierno de la piruleta donde todos seamos felices para siempre?',si:'SÍ, FELICIDAD ETERNA',no:'no, prefiero el caos'},
+  {q:'¿Es Pablo la persona más guapa, más lista y más humilde de España?',si:'SÍ, LAS TRES COSAS',no:'no (me equivoco)'},
+  {q:'¿Debe el partido hacer lo que diga Pablo o lo que diga Pablo?',si:'LO QUE DIGA PABLO',no:'lo que diga Pablo'},
+  {q:'¿Es esta la consulta más democrática de la historia de la humanidad?',si:'SÍ, Y DEL UNIVERSO',no:'no'}];
+const mandado=s=>!!(B&&B.mando&&B.mando[s]>0);
+// Si a un lado lo manejan las bases del otro, sus acciones las elige el rival (o la máquina, el peor argumento posible)
+function aiMandada(s){
+  const u=active(s),t=active(1-s);
+  if(isAway(u))return{type:'move',away:true};if(u.vol.vase>0)return{type:'move',vase:true};if(u.vol.charging)return{type:'move',forced:true};
+  const l=u.moves.map((x,i)=>({...x,i})).filter(x=>x.pp>0);if(!l.length)return{type:'move',struggle:true};
+  return{type:'move',idx:l.map(x=>({i:x.i,v:estDmg(u,t,x.id)})).sort((a,b)=>a.v-b.v)[0].i};
+}
+// Las acciones de un turno: cada uno elige lo suyo, salvo que las bases manden por el otro
+async function accionesTurno(){
+  const a=mandado(0)?aiMandada(0):await getPlayerAction();
+  const ai=mandado(1)?await eligeMandado(1):aiChoose();
+  return[a,ai];
+}
 // Expropiación (Ada Okupau): qué argumentos se pueden okupar y cuál le conviene a la máquina
 const expropiable=x=>{const mv=MOVES[x.id];return !!mv&&!x.exp&&x.pp>0&&mv.cat!=='X'&&mv.power>0;};
 function expMejor(s){const u=active(s),t=active(1-s);const l=t.moves.filter(expropiable);if(!l.length)return null;
@@ -252,6 +274,8 @@ async function finTurnoEstrellas(){
     if(u.vol.rodillo>0&&!EFE_HOY.has(s+'rodillo')){u.vol.rodillo--;if(!u.vol.rodillo){delete u.vol.rodillo;renderPlates();await say('Se acaba la mayoría absoluta.','Vuelta a la realidad: 137 escaños.');}}
   }
   for(const s of [0,1])await okupaAtaca(s);
+  if(B.mando){if(B.mandoNuevo)B.mandoNuevo=false;
+    else for(const s of [0,1])if(B.mando[s]>0){B.mando[s]--;if(!B.mando[s]){renderPlates();if(!B.over)await say(`Se acaba la consulta: ${label(active(s))} vuelve a pensar por sí mismo.`,'Más o menos.');}}}
   for(const s of [0,1]){const E=efe(s);
     // Hilo viral: el 2/3 y el 3/3 se publican solos
     if(E.hilo>0&&!EFE_HOY.has(s+'hilo')){const t=active(1-s);const n=4-E.hilo;

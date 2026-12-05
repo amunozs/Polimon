@@ -172,22 +172,64 @@ const ESC={
     await all(shake(500,8),word('¡SANTIAGO Y CIERRA ESPAÑA!',P(W/2,H*.5),{color:'#fff3c4',size:19,d:1500,rot:-5}),ring(P(W/2,H*.5),{color:'#3fa34d',size:90,d:900}));
     await sale(cp,350);
   },
-  /* ---------- Iglesias: escalera al cielo ---------- */
-  async iglesias(c){
-    const {W,H}=dims(),cp=escCapa('linear-gradient(#1c0838,#5a2a9e 70%,#8c5be0)');await entra(cp);
-    let subiendo=true;
-    const nubes=(async()=>{while(subiendo){run(mk('☁️',azarV(26,50)),[{transform:T(P(azarV(0,W),-30)),opacity:.9},{transform:T(P(azarV(0,W),H+40)),opacity:.9}],azarV(900,1400),{ease:'linear'});await sleep(130);}})();
-    const rot=hijo(cp,'esc-rotulo arriba','');
-    const r=hijo(cp,'esc-retrato',retrato('iglesias'),`left:50%;top:92%;height:${Math.round(H*.4)}px`);
-    await entra(r,300);
-    const t1=typeFx(rot,'El cielo no se toma por consenso…');
-    for(let i=1;i<=6;i++){SND.sfx('beat');const y=92-i*6.5;r.animate([{top:(y+7)+'%'},{top:(y-2)+'%',offset:.6},{top:y+'%'}],{duration:300*FXS(),fill:'forwards'});r.style.top=y+'%';await sleep(380);}
-    await t1;
-    const rot2=hijo(cp,'esc-rotulo arriba b','');await typeFx(rot2,'…se toma por asalto.');
-    subiendo=false;
+  /* ---------- Iglesias: consulta a las bases. Papeleta, voto (que da igual), recuento amañado y marioneta ---------- */
+  async iglesias(c,{q,rival,vota}){
+    const {W,H}=dims(),cp=escCapa('radial-gradient(circle at 50% 28%,#7a37a8,#22093a 78%)');await entra(cp);
+    // Cabecera de «evento histórico»
+    const cab=hijo(cp,'esc-bases-cab','<small>🔴 EN DIRECTO · VOTACIÓN HISTÓRICA</small><b>CONSULTA A LAS BASES</b>');
+    SND.sfx('news');await anim(cab,[{transform:'translate(-50%,-140%)'},{transform:'translate(-50%,0)'}],380,{ease:'cubic-bezier(.2,1.4,.4,1)'});
+    const pablo=hijo(cp,'esc-retrato',retrato('iglesias'),`left:16%;top:88%;height:${Math.round(H*.3)}px`);
+    anim(pablo,[{transform:'translate(-50%,-50%) translateY(80px)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],350,{ease:'ease-out'});
+    // La papeleta
+    const pap=hijo(cp,'esc-papeleta',`<small>PAPELETA OFICIAL · VOTO LIBRE*</small><p>${esc(q.q)}</p>
+      <div class="pb"><button type="button" class="si">${esc(q.si)}</button><button type="button" class="no">${esc(q.no)}</button></div><i>*libre, lo que se dice libre…</i>`);
+    SND.sfx('whoosh');await anim(pap,[{transform:'translate(-50%,-50%) scale(.3) rotate(-12deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-1deg)',opacity:1}],420,{ease:'cubic-bezier(.2,1.5,.4,1)'});
+    const si=pap.querySelector('.si'),no=pap.querySelector('.no');
+    // El «no» se escapa del dedo (y encoge cada vez)
+    let huidas=0;const huye=e=>{if(e)e.preventDefault();huidas++;SND.sfx('wobble');
+      const w=pap.clientWidth,h=pap.clientHeight;no.style.position='absolute';
+      no.style.left=Math.round(8+Math.random()*(w*.55))+'px';no.style.top=Math.round(h*.55+Math.random()*(h*.3))+'px';
+      no.style.transform=`scale(${Math.max(.35,1-huidas*.2)}) rotate(${Math.round(Math.random()*30-15)}deg)`;};
+    let voto;
+    if(vota){
+      no.addEventListener('pointerenter',huye);no.addEventListener('pointerdown',e=>{if(huidas<4)huye(e);});
+      voto=await new Promise(res=>{si.onclick=()=>res('si');no.onclick=()=>{if(huidas>=4)res('no');};setTimeout(()=>res('si'),12000);});
+    }else{
+      // Sin votante (la máquina, o el multijugador): una mano va a por el «no»… que se escapa, y acaba en el «sí»
+      await sleep(600);const r=pap.getBoundingClientRect(),cr=cp.getBoundingClientRect(),ab=no.getBoundingClientRect(),sb=si.getBoundingClientRect();
+      const pn=P(ab.left-cr.left+ab.width/2,ab.top-cr.top+ab.height/2),ps=P(sb.left-cr.left+sb.width/2,sb.top-cr.top+sb.height/2);
+      await fly('👆',P(W*.85,H*.95),pn,{size:40,d:500});huye();await sleep(250);
+      await fly('👆',pn,ps,{size:40,d:380});voto='si';
+    }
+    // Votes lo que votes…
+    (voto==='si'?si:no).classList.add('marcado');SND.sfx('thud');await sleep(350);
+    const urna=hijo(cp,'esc-urna','🗳️');
+    await anim(urna,[{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1)'}],250,{ease:'cubic-bezier(.2,1.6,.4,1)'});
+    SND.sfx('whoosh');
+    await anim(pap,[{transform:'translate(-50%,-50%) scale(1) rotate(-1deg)'},{transform:`translate(-50%,-50%) translateY(${H*.32}px) scale(.08) rotate(25deg)`,opacity:.6}],520,{ease:'ease-in'});
+    pap.remove();SND.sfx('thud');await anim(urna,[{transform:'translate(-50%,-50%) scale(1.3)'},{transform:'translate(-50%,-50%) scale(1)'}],220);
+    // Recuento… muy limpio
+    const rec=hijo(cp,'esc-recuento',`<div class="fila"><span>SÍ</span><i><u class="bs"></u></i><b class="ns">0%</b></div><div class="fila no"><span>NO</span><i><u class="bn"></u></i><b class="nn">0%</b></div><small></small>`);
+    await entra(rec,250);
+    const fin=99+Math.floor(Math.random()*9)/10,ns=rec.querySelector('.ns'),nn=rec.querySelector('.nn'),bs=rec.querySelector('.bs'),bn=rec.querySelector('.bn');
+    for(let k=1;k<=24;k++){const v=fin*k/24;ns.textContent=v.toFixed(1).replace('.',',')+'%';bs.style.width=v+'%';
+      const vn=voto==='no'&&k<8?k*6:Math.max(0,(100-fin)*k/24);nn.textContent=vn.toFixed(1).replace('.',',')+'%';bn.style.width=vn+'%';
+      if(k%2)SND.sfx('blip');await sleep(55);}
+    rec.querySelector('small').textContent='Participación: '+['3 personas y un perro','el primo de Pablo (votó 4 veces)','12 inscritos y medio','toda la asamblea (Pablo)'][Math.floor(Math.random()*4)];
+    await sleep(500);
+    // ¡Lo que diga Pablo!
+    // (el recuento se aparta para que el sello se vea encima de todo)
+    await all(sale(rec,200),sale(urna,200));rec.remove();urna.remove();
     SND.sfx('crit');SND.sfx('chant');
-    await all(flashScr('#c79bff',500),shake(500,9),burst(['✊','⭐','✊','☁️'],P(W/2,H*.55),{n:14,r:130,size:28,d:1100}),word('¡AL ASALTO!',P(W/2,H*.86),{color:'#e2c8ff',size:34,d:1500,rot:-6}));
-    await nubes;await sale(cp,350);
+    await all(flashScr('#e9d2ff',400),shake(500,10),stamp('LO QUE DIGA PABLO',P(W/2,H*.45),{d:1500}),burst(['🗳️','✊','📜'],P(W/2,H*.45),{n:12,r:130,size:26,d:1000}));
+    // El rival, convertido en marioneta de las bases
+    const mar=hijo(cp,'esc-marioneta',`<div class="cruz"></div><div class="hilos"></div><img src="${IMG(rival)}" alt="">`);
+    SND.sfx('rip');
+    await anim(mar,[{transform:'translate(-50%,-50%) translateY(-60px)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],400,{ease:'cubic-bezier(.2,1.4,.4,1)'});
+    mar.querySelector('img').animate([{transform:'rotate(-8deg) translateY(0)'},{transform:'rotate(8deg) translateY(-10px)'},{transform:'rotate(-8deg) translateY(0)'}],{duration:700,iterations:3});
+    SND.sfx('applause');
+    await word('¡LAS BASES HAN HABLADO!',P(W/2,H*.18),{color:'#ffffff',size:22,d:1800,rot:-4});
+    await sale(cp,350);
   },
   /* ---------- Yolanda: suma a todo el equipo y cada uno trae su ataque ---------- */
   async yolanda(c,{golpes}){
@@ -352,6 +394,7 @@ function decoEstrellas(s){
   if(!B||!B.efe)return '';const E=efe(s);let h='';
   if(E.nieve>0)h+='<div class="nieva">'+[...Array(9)].map((_,i)=>`<i style="left:${(i*11+4)%100}%;animation-delay:${-(i*.37)%2}s;animation-duration:${1.6+(i%3)*.4}s">❄</i>`).join('')+'</div>';
   if(E.desahucio>0)h+='<div class="tiendas">⛺🪧⛺</div>';
+  if(B.mando&&B.mando[s]>0)h+='<div class="hilos-mando"><i></i></div>';
   {const O=B.okupa&&B.okupa[s];if(O&&O.n>0)h+=`<div class="okupa-cartel">🪧 ${esc(MOVES[O.id].name)}</div>`;}
   if(E.libertad>0)h+='<div class="farolillos">'+'🍺'.repeat(5)+'</div>';
   return h;
@@ -364,6 +407,7 @@ function chipsEstrellas(s){
   if(E.libertad>0)h+=`<span class="st" style="background:#ffc93d;color:#1c1a24">🍻 LIBERTAD ${E.libertad}</span>`;
   if(E.cielo>0)h+=`<span class="st" style="background:#8a4fe0">✊ ASALTO ${E.cielo}</span>`;
   if(E.desahucio>0)h+=`<span class="st" style="background:#3f9a4f">🪧 STOP ${E.desahucio}</span>`;
+  if(B.mando&&B.mando[s]>0)h+=`<span class="st" style="background:#7d3fb8">🗳️ MANEJADO ${B.mando[s]}</span>`;
   {const O=B.okupa&&B.okupa[s];if(O&&O.n>0)h+=`<span class="st" style="background:#3f9a4f">🔑 EXPROPIADO ${O.n}</span>`;}
   if(E.nieve>0)h+=`<span class="st" style="background:#9fd8ff;color:#1c1a24">❄️ FILOMENA ${E.nieve}</span>`;
   if(E.hilo>0)h+=`<span class="st" style="background:#1d9bf0">🧵 HILO ${3-E.hilo}/3</span>`;

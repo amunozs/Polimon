@@ -118,6 +118,23 @@ function getPlayerAction(){
   if(m.vol.charging)return Promise.resolve({type:'move',forced:true});
   return new Promise(res=>{B.resolve=res;showMoves();});
 }
+// Consulta a las bases: eliges tú el argumento del rival (sin cambios ni momento estrella)
+function eligeMandado(s){
+  const u=active(s);
+  if(isAway(u))return Promise.resolve({type:'move',away:true});if(u.vol.vase>0)return Promise.resolve({type:'move',vase:true});if(u.vol.charging)return Promise.resolve({type:'move',forced:true});
+  return new Promise(res=>{B.resolve=res;
+    const yo=active(1-s),any=u.moves.some(x=>x.pp>0);
+    $('#msgText').textContent=`🗳️ Las bases deciden: ¿qué argumento usa ${dispName(u)}?`;$('#msgSub').textContent='Elige tú. Cuanto peor le venga, mejor.';$('#msgSub').hidden=false;$('#msg').classList.remove('ready','tweet','tilt');
+    const btns=any?u.moves.map((x,i)=>{const mv=MOVES[x.id];const e=mv.cat==='X'?1:eff(mv.type,yo.types);
+      return `<button class="move" type="button" data-i="${i}" style="--tc:${TYPES[mv.type].c}" ${x.pp<=0?'disabled':''}>
+        ${mv.cat!=='X'&&e!==1?`<span class="ef${e>1?' bad':''}">${e>1?'te hace ×2':'te hace ×½'}</span>`:''}<b>${esc(mv.name)}</b>
+        <small>${x.exp?'🔑 Expropiado':`${TYPES[mv.type].e} ${mv.cat==='X'?'Estado':'Pot '+mv.power} · PP ${x.pp}/${mv.pp}`}</small></button>`;}).join('')
+      :`<button class="move" type="button" data-struggle="1" style="--tc:#c3bcb1;grid-column:1/-1"><b>Pataleta</b><small>Sin PP: patalea y se hace daño</small></button>`;
+    $('#controls').className='controls mando';
+    $('#controls').innerHTML=`<div class="mandoh">🗳️ Decides por <b>${esc(u.name)}</b> · le quedan ${B.mando[s]} ${B.mando[s]===1?'turno':'turnos'}</div><div class="moves">${btns}</div>`;
+    $('#controls').querySelectorAll('.move').forEach(b=>b.onclick=()=>{if(b.dataset.struggle)choose({type:'move',struggle:true});else choose({type:'move',idx:+b.dataset.i});});
+  });
+}
 function choose(a){SND.sfx('blip');const r=B.resolve;B.resolve=null;waitControls();if(r)r(a);}
 // Botón «⭐ Momento estrella»: una vez por combate y por equipo (ver estrellas.js)
 function estBtn(){if(B.tuto&&!B.tutoEst)return '';const m=active(ME),E=ESTRELLAS[m.p.id];if(!E)return '';
