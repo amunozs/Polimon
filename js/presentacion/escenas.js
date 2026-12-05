@@ -290,7 +290,7 @@ const ESC={
     pop('📢',P(W*.32,H*.62),{size:44,d:1500,rot:-12});
     SND.sfx('chant');setTimeout(()=>SND.sfx('whistle'),350);
     const gente=[...Array(10)].map((_,i)=>rise([i%3?'✊':'🪧'],P(W*(i+.5)/10,H*.95),{n:1,spread:0,size:28,d:1600,delay:i*55}));
-    await all(...gente,word('¡ES DE TODOS!',P(W*.66,H*.18),{color:'#7be08a',size:24,d:1100,rot:6}),word('¡OKUPA!',P(W*.7,H*.74),{color:'#ffd23f',size:22,d:1000,delay:350,rot:-8}));
+    await all(...gente,word('¡ES DE TODOS!',P(W*.66,H*.18),{color:'#7be08a',size:24,d:1100,rot:6}),word('¡EXPROPIACIÓN!',P(W*.66,H*.74),{color:'#ffd23f',size:22,d:1000,delay:350,rot:-8}));
     // 3. Palanca al candado… y fuera
     const cand=prop.querySelector('.cand');
     await fly('🔧',P(W*.3,H*.6),P(W*.5+70,H*.4-50),{size:40,d:380,spin:-300,arc:50});
@@ -303,7 +303,7 @@ const ESC={
     // 5. El argumento cruza el plató hasta el lado de Ada y se queda con cartel de «OKUPADO»
     SND.sfx('whoosh');
     await anim(prop,[{transform:'translate(-50%,-50%) scale(1) rotate(-2deg)'},{transform:`translate(-50%,-50%) translate(${-W*.28}px,${H*.08}px) scale(.62) rotate(-10deg)`}],520,{ease:'ease-in-out'});
-    const cartel=hijo(prop,'okupado','OKUPADO');
+    const cartel=hijo(prop,'okupado','EXPROPIADO');
     SND.sfx('applause');SND.sfx('fanfare');
     await all(anim(cartel,[{transform:'translate(-50%,-50%) scale(2.4) rotate(-14deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-14deg)',opacity:1}],300),
       word('¡ESTO AHORA ES DE TODOS!',P(W/2,H*.14),{color:'#ffffff',size:17,d:1700,rot:-4,delay:150}),
@@ -315,7 +315,7 @@ const ESC={
 // El argumento okupado ataca solo (final de cada turno): sale el cartel con su nombre y hace su animación de siempre
 async function fxOkupa(c,id){
   const mv=MOVES[id];SND.sfx('megaphone');
-  pop(`<div class="okupa-golpe" style="--tc:${TYPES[mv.type].c}"><small>🔑 OKUPADO</small><b>${esc(mv.name)}</b></div>`,up(c.a,70),{size:13,d:1400});
+  pop(`<div class="okupa-golpe" style="--tc:${TYPES[mv.type].c}"><small>🔑 EXPROPIADO</small><b>${esc(mv.name)}</b></div>`,up(c.a,70),{size:13,d:1400});
   await sleep(450);SND.move(id);const f=FX[id];
   if(f)await (Array.isArray(f)?f[rnd(f.length)]:f)(c);else await all(lunge(c),burst(['💥','✨'],c.b,{n:7,r:55,size:24}));
 }
@@ -364,7 +364,7 @@ function chipsEstrellas(s){
   if(E.libertad>0)h+=`<span class="st" style="background:#ffc93d;color:#1c1a24">🍻 LIBERTAD ${E.libertad}</span>`;
   if(E.cielo>0)h+=`<span class="st" style="background:#8a4fe0">✊ ASALTO ${E.cielo}</span>`;
   if(E.desahucio>0)h+=`<span class="st" style="background:#3f9a4f">🪧 STOP ${E.desahucio}</span>`;
-  {const O=B.okupa&&B.okupa[s];if(O&&O.n>0)h+=`<span class="st" style="background:#3f9a4f">🔑 OKUPA ${O.n}</span>`;}
+  {const O=B.okupa&&B.okupa[s];if(O&&O.n>0)h+=`<span class="st" style="background:#3f9a4f">🔑 EXPROPIADO ${O.n}</span>`;}
   if(E.nieve>0)h+=`<span class="st" style="background:#9fd8ff;color:#1c1a24">❄️ FILOMENA ${E.nieve}</span>`;
   if(E.hilo>0)h+=`<span class="st" style="background:#1d9bf0">🧵 HILO ${3-E.hilo}/3</span>`;
   return h;

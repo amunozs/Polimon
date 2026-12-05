@@ -137,7 +137,7 @@ function hojaExpropiar(){
   openSheet(`<h2>🔑 ¿Qué argumento expropias?</h2><p style="margin:4px 0 10px;font-size:13.5px;line-height:1.4;color:#6c6577">${esc(t.name)} no podrá volver a usarlo, y durante 3 turnos atacará solo desde tu lado.</p>
     <div class="exp-l">${t.moves.map(x=>{const mv=MOVES[x.id],ok=expropiable(x),e=ok?eff(mv.type,u.types):1;
       return `<button class="exp-o" type="button" data-id="${x.id}" ${ok?'':'disabled'} style="--tc:${TYPES[mv.type].c}"><b>${esc(mv.name)}</b>
-        <small>${ok?`${TYPES[mv.type].e} Pot ${mv.power}${e>1?' · <em>te hace ×2</em>':''}`:x.exp?'🔑 Ya expropiado':'De estado: no se puede okupar'}</small></button>`;}).join('')}</div>`);
+        <small>${ok?`${TYPES[mv.type].e} Pot ${mv.power}${e>1?' · <em>te hace ×2</em>':''}`:x.exp?'🔑 Ya expropiado':'De estado: no se puede expropiar'}</small></button>`;}).join('')}</div>`);
   document.querySelectorAll('.exp-o:not([disabled])').forEach(b=>b.onclick=()=>{SND.sfx('blip');closeSheet();if(B.resolve&&estrellaDisponible(ME))choose({type:'move',estrella:true,exp:b.dataset.id,expDe:B.act[1-ME]});});
 }
 function showMoves(){

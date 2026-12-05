@@ -151,7 +151,7 @@ async function momentoEstrella(s,accion){
       let dueno=accion&&B.teams[1-s][accion.expDe];if(!dueno||dueno.hp<=0)dueno=t;
       let id=accion&&accion.exp,slot=dueno.moves.find(x=>x.id===id&&expropiable(x));
       if(!slot){dueno=t;id=expMejor(s);slot=t.moves.find(x=>x.id===id);}
-      if(!slot){await say('No hay nada que expropiar.','El rival no tiene argumentos que valga la pena okupar.');break;}
+      if(!slot){await say('No hay nada que expropiar.','El rival no tiene argumentos que se puedan expropiar.');break;}
       await escena(s,'colau',{id,dueno});
       slot.pp=0;slot.exp=true;
       B.okupa=B.okupa||[null,null];B.okupa[s]={id,dueno,n:3};
@@ -178,10 +178,10 @@ async function okupaAtaca(s){
     await fxRun(c=>fxOkupa(c,O.id),s);
     hurt(t,d);flash(1-s);renderPlates();numFlot(1-s,'-'+d,eff(mv.type,t.types)>1?'super':'dano');
     if(t.hp<=0)B.lastKO={by:active(s),victim:t,move:mv.name};
-    await say(`🔑 El argumento okupado ataca: «${mv.name}».`,`${t===O.dueno?`¡${label(t)} recibe su propio argumento!`:`${label(t)} lo sufre`} · ${d} PS.`);
+    await say(`🔑 El argumento expropiado ataca: «${mv.name}».`,`${t===O.dueno?`¡${label(t)} recibe su propio argumento!`:`${label(t)} lo sufre`} · ${d} PS.`);
     await resistCheck();
   }
-  if(!(O.n>0)){B.okupa[s]=null;renderPlates();if(!B.over)await say('Se acaba la okupación.','El argumento expropiado deja de atacar (pero su dueño sigue sin poder usarlo).');}
+  if(!(O.n>0)){B.okupa[s]=null;renderPlates();if(!B.over)await say('Se acaba la expropiación.','El argumento deja de atacar (pero su dueño sigue sin poder usarlo).');}
 }
 const OKUPA_FUERZA=1.3; // un poco más fuerte que el original: es un golpe extra por turno que además no se puede esquivar
 // Sumar: ataques que se pueden sumar (golpes normales, sin mecánicas raras)
