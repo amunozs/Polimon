@@ -133,7 +133,7 @@ async function finalJuego(nuevo=false,equipo=null){
         ${tengo.map(id=>{const p=POLBY[id];return `<div class="cred"><img src="${IMG(id)}" alt=""><div><b>${esc(p.name)}</b><small>${esc((p.entry||'').replace(/[«»]/g,''))}</small></div></div>`;}).join('')}
         <div class="cred fin1"><div><b>Y tú</b><small>como Presidencia del Gobierno</small></div></div>
         <p class="pie">Parodia sin afiliación. Ningún político ha sido herido en la realización de este juego… salvo en su orgullo.</p></div></div></div>`,null,'creditos');
-      SND.music('title');
+      SND.music('creditos'); // su propia canción mientras pasan los nombres (sigue en el FIN)
       // Las fotos van pasando una a una (la última, la foto de familia, se queda) mientras suben los nombres
       const imgs=[...document.querySelectorAll('#finFotos img')];let fi=0;if(imgs[0])imgs[0].classList.add('on');
       const paso=setInterval(()=>{if(fi>=imgs.length-1){clearInterval(paso);return;}imgs[fi].classList.remove('on');fi++;imgs[fi].classList.add('on');},FOTO_MS);
@@ -143,8 +143,8 @@ async function finalJuego(nuevo=false,equipo=null){
       clearInterval(paso);
     }
   }catch(e){console.error(e);}
-  // 4. FIN
-  SND.music('title');
+  // 4. FIN (sigue sonando la de los créditos)
+  SND.music('creditos');
   escena(`<div class="fintxt"><h1>FIN</h1>
     <p class="sub">Has llegado a La Moncloa.</p>
     <div class="finstats"><span>🏆 <b>${PROG.ganadas||0}</b> debates ganados</span><span>🗳️ <b>${fmtVotos(PROG.votos||0)}</b> votos</span><span>👥 <b>${tengoNormales()+LEGENDS.filter(L=>UNL[L.id]).length}</b> políticos en tu partido</span></div>

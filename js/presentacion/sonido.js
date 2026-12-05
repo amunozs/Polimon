@@ -150,6 +150,9 @@ const SND=(()=>{
     // Épica azul gaviota (forma Rompecorazones de Azores). Melodía original.
     gaviota:{s:.12,mel:'D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . G5 . F#5 . E5 . D5 . B4 . D5 . G5 . F#5 E5 D5 . A4 D5 F#5 . E5 D5 E5 . . A4 C#5 E5 A5 . B5 . A5 . G5 F#5 E5 . F#5 . . . D5 . . .',
       bass:'D3 A2 G2 A2 D3 B2 G2 A2',lead:'sawtooth',bas:'square'},
+    // Créditos: despedida triunfal y algo nostálgica; la segunda mitad retoma la melodía de la portada. Original.
+    creditos:{s:.2,mel:'E5 . G5 . C6 . . B5 A5 . G5 . D5 . . . E5 . A5 . C6 . B5 A5 G5 . F5 . E5 . . . E5 . G5 . C6 . D6 . E6 . D6 C6 B5 . G5 . A5 . C6 . F5 . A5 G5 G5 . . . C5 . . . C5 . E5 G5 . E5 C5 . D5 . F5 A5 . F5 D5 . E5 G5 C6 . B5 . G5 . A5 . G5 . F5 . D5 . E5 . A5 . . G5 E5 . F5 . A5 . C6 . A5 . G5 . . F5 E5 . D5 . C5 . . . . . . .',
+      bass:'C3 G2 A2 F2 C3 G2 F2 G2 C3 F2 C3 G2 A2 F2 G2 C3',lead:'triangle',bas:'triangle'},
     title:{s:.17,mel:'C5 . E5 G5 . E5 C5 . D5 . F5 A5 . F5 D5 . E5 G5 C6 . B5 . G5 . A5 . G5 . F5 . D5 . E5 . C5 . D5 . G4 . C5 . E5 . G5 . E5 . F5 . A5 . G5 . F5 . E5 . D5 . C5 . . .',
       bass:'C3 G2 C3 F2 C3 C3 F2 G2',lead:'triangle',bas:'triangle'}
   };
