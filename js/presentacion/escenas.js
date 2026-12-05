@@ -173,7 +173,7 @@ const ESC={
     await sale(cp,350);
   },
   /* ---------- Iglesias: consulta a las bases. Papeleta, voto (que da igual), recuento amañado y marioneta ---------- */
-  async iglesias(c,{q,rival,vota}){
+  async iglesias(c,{q,rival}){
     const {W,H}=dims(),cp=escCapa('radial-gradient(circle at 50% 28%,#7a37a8,#22093a 78%)');await entra(cp);
     // Cabecera de «evento histórico»
     const cab=hijo(cp,'esc-bases-cab','<small>🔴 EN DIRECTO · VOTACIÓN HISTÓRICA</small><b>CONSULTA A LAS BASES</b>');
@@ -182,25 +182,19 @@ const ESC={
     anim(pablo,[{transform:'translate(-50%,-50%) translateY(80px)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],350,{ease:'ease-out'});
     // La papeleta
     const pap=hijo(cp,'esc-papeleta',`<small>PAPELETA OFICIAL · VOTO LIBRE*</small><p>${esc(q.q)}</p>
-      <div class="pb"><button type="button" class="si">${esc(q.si)}</button><button type="button" class="no">${esc(q.no)}</button></div><i>*libre, lo que se dice libre…</i>`);
+      <div class="pb"><span class="si">${esc(q.si)}</span><span class="no">${esc(q.no)}</span></div><i>*libre, lo que se dice libre…</i>`);
     SND.sfx('whoosh');await anim(pap,[{transform:'translate(-50%,-50%) scale(.3) rotate(-12deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-1deg)',opacity:1}],420,{ease:'cubic-bezier(.2,1.5,.4,1)'});
     const si=pap.querySelector('.si'),no=pap.querySelector('.no');
     // El «no» se escapa del dedo (y encoge cada vez)
-    let huidas=0;const huye=e=>{if(e)e.preventDefault();huidas++;SND.sfx('wobble');
+    let huidas=0;const huye=()=>{huidas++;SND.sfx('wobble');
       const w=pap.clientWidth,h=pap.clientHeight;no.style.position='absolute';
       no.style.left=Math.round(8+Math.random()*(w*.55))+'px';no.style.top=Math.round(h*.55+Math.random()*(h*.3))+'px';
       no.style.transform=`scale(${Math.max(.35,1-huidas*.2)}) rotate(${Math.round(Math.random()*30-15)}deg)`;};
-    let voto;
-    if(vota){
-      no.addEventListener('pointerenter',huye);no.addEventListener('pointerdown',e=>{if(huidas<4)huye(e);});
-      voto=await new Promise(res=>{si.onclick=()=>res('si');no.onclick=()=>{if(huidas>=4)res('no');};setTimeout(()=>res('si'),12000);});
-    }else{
-      // Sin votante (la máquina, o el multijugador): una mano va a por el «no»… que se escapa, y acaba en el «sí»
-      await sleep(600);const r=pap.getBoundingClientRect(),cr=cp.getBoundingClientRect(),ab=no.getBoundingClientRect(),sb=si.getBoundingClientRect();
-      const pn=P(ab.left-cr.left+ab.width/2,ab.top-cr.top+ab.height/2),ps=P(sb.left-cr.left+sb.width/2,sb.top-cr.top+sb.height/2);
-      await fly('👆',P(W*.85,H*.95),pn,{size:40,d:500});huye();await sleep(250);
-      await fly('👆',pn,ps,{size:40,d:380});voto='si';
-    }
+    // Nadie vota: una mano va a por el «no»… que se escapa, y acaba en el «sí»
+    await sleep(600);const cr=cp.getBoundingClientRect(),ab=no.getBoundingClientRect(),sb=si.getBoundingClientRect();
+    const pn=P(ab.left-cr.left+ab.width/2,ab.top-cr.top+ab.height/2),ps=P(sb.left-cr.left+sb.width/2,sb.top-cr.top+sb.height/2);
+    await fly('👆',P(W*.85,H*.95),pn,{size:40,d:500});huye();await sleep(250);
+    await fly('👆',pn,ps,{size:40,d:380});const voto='si';
     // Votes lo que votes…
     (voto==='si'?si:no).classList.add('marcado');SND.sfx('thud');await sleep(350);
     const urna=hijo(cp,'esc-urna','🗳️');

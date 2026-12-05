@@ -113,9 +113,10 @@ async function momentoEstrella(s,accion){
     case 'iglesias':{
       // La pregunta cambia cada vez (con el azar del combate, para que en el multijugador salga la misma en los dos móviles)
       const q=PREGUNTAS_BASES[rndE(PREGUNTAS_BASES.length)];
-      await escena(s,'iglesias',{q,rival:t.p.id,vota:s===ME&&!ONLINE});
-      B.mando=B.mando||[0,0];B.mando[1-s]=2;B.mandoNuevo=true;renderPlates();
-      await say('Las bases han hablado: se hace lo que diga Pablo.',s===ME?`Durante 2 turnos, tú eliges qué argumento usa ${t.name}.`:`Durante 2 turnos, el rival elige qué argumento usa ${t.name}.`);
+      await escena(s,'iglesias',{q,rival:t.p.id});
+      // Empieza ya: si el rival aún no ha actuado este turno, su argumento lo eligen las bases (runTurn lo cambia)
+      B.mando=B.mando||[0,0];B.mando[1-s]=2;B.mandoNuevo=true;B.mandoYa=1-s;renderPlates();
+      await say('Las bases han hablado: se hace lo que diga Pablo.',s===ME?`Desde ya y durante 2 turnos, tú eliges qué argumento usa ${t.name}.`:`Desde ya y durante 2 turnos, el rival elige qué argumento usa ${t.name}.`);
       break;}
     case 'yolanda':{
       // cada uno del equipo (también los caídos) elige uno de sus ataques al azar; Yolanda la primera
@@ -177,6 +178,11 @@ function aiMandada(s){
   if(isAway(u))return{type:'move',away:true};if(u.vol.vase>0)return{type:'move',vase:true};if(u.vol.charging)return{type:'move',forced:true};
   const l=u.moves.map((x,i)=>({...x,i})).filter(x=>x.pp>0);if(!l.length)return{type:'move',struggle:true};
   return{type:'move',idx:l.map(x=>({i:x.i,v:estDmg(u,t,x.id)})).sort((a,b)=>a.v-b.v)[0].i};
+}
+// La acción de un lado manejado elegida a mitad de turno (justo después de la consulta)
+function accionMandada(r){
+  if(ONLINE)return r===ME?ONLINE.espera('mando'):ONLINE.decide('mando',()=>eligeMandado(r));
+  return r===ME?Promise.resolve(aiMandada(r)):eligeMandado(r);
 }
 // Las acciones de un turno: cada uno elige lo suyo, salvo que las bases manden por el otro
 async function accionesTurno(){
