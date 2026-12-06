@@ -124,9 +124,9 @@ function eligeMandado(s){
   if(isAway(u))return Promise.resolve({type:'move',away:true});if(u.vol.vase>0)return Promise.resolve({type:'move',vase:true});if(u.vol.charging)return Promise.resolve({type:'move',forced:true});
   const yo=active(1-s);
   // En el plató: el rival brilla como marioneta y tu político lleva la diana
-  const podR=$('#sp'+s).closest('.pod'),podY=$('#sp'+(1-s)).closest('.pod');podR.classList.add('mando-src');podY.classList.add('mando-obj');
+  const podR=$('#sp'+s).closest('.pod'),podY=$('#sp'+(1-s)).closest('.pod');podR.classList.add('mando-src');podY.classList.add('mando-obj');const scr=$('#scr-battle');scr.classList.add('mandando');
   return new Promise(res0=>{
-    const res=a=>{podR.classList.remove('mando-src');podY.classList.remove('mando-obj');res0(a);};B.resolve=res;
+    const res=a=>{podR.classList.remove('mando-src');podY.classList.remove('mando-obj');scr.classList.remove('mandando');res0(a);};B.resolve=res;
     $('#msgText').innerHTML=`🎮 Manejas a <b>${esc(dispName(u))}</b>. ¿Qué te lanza?`;$('#msgSub').innerHTML=`⚠️ El golpe <b>te lo comes tú</b> (${esc(dispName(yo))}). Elige el que menos duela.`;$('#msgSub').hidden=false;$('#msg').classList.remove('ready','tweet','tilt');
     const l=u.moves.map((x,i)=>({x,i,mv:MOVES[x.id],d:x.pp>0?estDmg(u,yo,x.id):-1}));
     const ok=l.filter(o=>o.x.pp>0),min=ok.length?Math.min(...ok.map(o=>o.d)):0,max=ok.length?Math.max(...ok.map(o=>o.d)):0;
