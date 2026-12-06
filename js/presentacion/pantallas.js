@@ -177,7 +177,7 @@ async function startBattle(ids,opt={}){
     SND.cry(active(0).p.id);if(active(0).p.legend)await legendIntro(0);updateMusic();await say(`¡Adelante, ${active(0).name}!`,null,{bub:{s:0,m:active(0),line:active(0).p.entry}});
     await onEntry(1);await onEntry(0);await checkRivalry();
     const myB=B;
-    while(B===myB&&!B.over){const a=await getPlayerAction();if(B!==myB)return;const ai=aiChoose();await runTurn([a,ai]);}
+    while(B===myB&&!B.over){const acts=await accionesTurno();if(B!==myB)return;await runTurn(acts);}
   }catch(e){if(e!==ABORTERR)console.error(e);}
 }
 function headline(){
@@ -209,7 +209,7 @@ async function jefeAzores(){
     await say('Gánale con lo que te queda para desbloquearlo.','Tus polimones siguen como han acabado el combate.');
     if(active(0).hp<=0)await doSwitch(0,await pedirRelevo(0),true);
     await onEntry(1);await checkRivalry();
-    while(B===myB&&!B.over){const a=await getPlayerAction();if(B!==myB)return;const ai=aiChoose();await runTurn([a,ai]);}
+    while(B===myB&&!B.over){const acts=await accionesTurno();if(B!==myB)return;await runTurn(acts);}
   }catch(e){if(e!==ABORTERR)console.error(e);}
 }
 function finish(won){

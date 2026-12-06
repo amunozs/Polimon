@@ -118,6 +118,31 @@ function getPlayerAction(){
   if(m.vol.charging)return Promise.resolve({type:'move',forced:true});
   return new Promise(res=>{B.resolve=res;showMoves();});
 }
+// Consulta a las bases: eliges tú el argumento del rival (sin cambios ni momento estrella)
+function eligeMandado(s){
+  const u=active(s);
+  if(isAway(u))return Promise.resolve({type:'move',away:true});if(u.vol.vase>0)return Promise.resolve({type:'move',vase:true});if(u.vol.charging)return Promise.resolve({type:'move',forced:true});
+  const yo=active(1-s);
+  // En el plató: el rival brilla como marioneta y tu político lleva la diana
+  const podR=$('#sp'+s).closest('.pod'),podY=$('#sp'+(1-s)).closest('.pod');podR.classList.add('mando-src');podY.classList.add('mando-obj');const scr=$('#scr-battle');scr.classList.add('mandando');
+  return new Promise(res0=>{
+    const res=a=>{podR.classList.remove('mando-src');podY.classList.remove('mando-obj');scr.classList.remove('mandando');res0(a);};B.resolve=res;
+    $('#msgText').innerHTML=`🎮 Manejas a <b>${esc(dispName(u))}</b>. ¿Qué te lanza?`;$('#msgSub').innerHTML=`⚠️ El golpe <b>te lo comes tú</b> (${esc(dispName(yo))}). Elige el que menos duela.`;$('#msgSub').hidden=false;$('#msg').classList.remove('ready','tweet','tilt');
+    const l=u.moves.map((x,i)=>({x,i,mv:MOVES[x.id],d:x.pp>0?estDmg(u,yo,x.id):-1}));
+    const ok=l.filter(o=>o.x.pp>0),min=ok.length?Math.min(...ok.map(o=>o.d)):0,max=ok.length?Math.max(...ok.map(o=>o.d)):0;
+    const btns=ok.length?l.map(({x,i,mv,d})=>{
+      const pct=d>0?Math.max(1,Math.round(d/yo.max*100)):0,ko=d>=yo.hp,col=pct===0?'#9b93a6':pct<20?'#3fbf6a':pct<40?'#f2c14e':'#ff5a4e';
+      const tag=x.pp<=0?'':d===min&&max>min&&ok.filter(o=>o.d===min).length===1?'<span class="mtag bien">👍 El que menos duele</span>':d===max&&max>min?'<span class="mtag mal">☠️ ¡El que más duele!</span>':'';
+      return `<button class="move mmove" type="button" data-i="${i}" ${x.pp<=0?'disabled':''}>${tag}
+        <b>${TYPES[mv.type].e} ${esc(mv.name)}</b>
+        <span class="mdano">${mv.cat==='X'?'🌀 No hace daño (pero algo hará)':ko?'💀 ¡Te deja K.O.!':`💥 Te quita ~${pct}%`}</span>
+        <i class="mbar"><u style="width:${Math.min(100,pct)}%;background:${col}"></u></i></button>`;}).join('')
+      :`<button class="move mmove" type="button" data-struggle="1" style="grid-column:1/-1"><b>Pataleta</b><span class="mdano">Sin PP: patalea y se hace daño él</span></button>`;
+    $('#controls').className='controls mando';
+    $('#controls').innerHTML=`<div class="mandoh"><span class="hilo"></span>🎮 <b>ELIGES EL ATAQUE DEL RIVAL</b><small>${esc(u.name)} te lo lanza a ti · ${B.mando[s]===1?'último turno':'quedan '+B.mando[s]+' turnos'}</small></div><div class="moves">${btns}</div>`;
+    $('#controls').querySelectorAll('.move').forEach(b=>b.onclick=()=>{if(b.dataset.struggle)choose({type:'move',struggle:true});else choose({type:'move',idx:+b.dataset.i});});
+  });
+}
 function choose(a){SND.sfx('blip');const r=B.resolve;B.resolve=null;waitControls();if(r)r(a);}
 // Botón «⭐ Momento estrella»: una vez por combate y por equipo (ver estrellas.js)
 function estBtn(){if(B.tuto&&!B.tutoEst)return '';const m=active(ME),E=ESTRELLAS[m.p.id];if(!E)return '';
