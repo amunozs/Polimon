@@ -33,7 +33,7 @@ const HIST=[
   {antes:['De activista a alcaldesa, y de alcaldesa a activista. Ada Okupau ha cerrado el círculo y ahora protesta en Gràcia contra todo lo que dejó igual.',
       'La quieres porque la indignación es su estado natural, y en un debate eso vale más que cualquier argumento.'],
    despues:['Ada Okupau se une al partido, pero solo si la sede es una asamblea abierta.','Primera decisión del partido: votar si se vota. Llevamos tres horas.']},
-  {antes:['Llueve en Galicia (noticia de última hora). Núñez Fariña te espera en el puerto, muy tranquilo, contando escaños con los dedos.',
+  {antes:['Llueve en Galicia. Núñez Fariña te espera en el puerto, muy tranquilo, contando escaños con los dedos.',
       'Quieres a alguien que sepa ganar elecciones. A ver si esta vez, además, gobierna.'],
    despues:['Núñez Fariña se une al partido.','Sale al balcón a celebrarlo con los brazos en alto. Debajo no hay nadie, pero él saluda igual.']},
   {antes:['Para encontrar a Puchi Esteladas hay que salir de España, cosa que él ya hizo hace tiempo.',
